@@ -16,12 +16,8 @@ from experience_control.selection.common import (
 from experience_control.selection.pair_resolver import PairResolver
 from experience_control.selection.pointwise import PointwiseSelector
 from experience_control.selection.set_conditioned import SetConditionedSelector
+from experience_control.selection.token_counter import fixed_token_count
 from experience_control.task.brief_updater import TaskBriefUpdater
-
-
-def _default_token_counter(text: str) -> int:
-    """Conservative dependency-free unit; experiments may inject a tokenizer."""
-    return len(text)
 
 
 class SelectionController:
@@ -40,7 +36,7 @@ class SelectionController:
         self.set_conditioned_selector = set_conditioned_selector
         self.pair_resolver = pair_resolver
         self.brief_updater = brief_updater
-        self.token_counter = token_counter or _default_token_counter
+        self.token_counter = token_counter or fixed_token_count
 
     def run(self, task: TaskBrief, candidate_pool: CandidatePool) -> SelectionRun:
         context = SelectionRunContext(task, candidate_pool)

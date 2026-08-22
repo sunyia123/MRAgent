@@ -9,6 +9,7 @@ from experience_control.selection.controller import SelectionController
 from experience_control.selection.pair_resolver import PairResolver
 from experience_control.selection.pointwise import PointwiseSelector
 from experience_control.selection.set_conditioned import SetConditionedSelector
+from experience_control.selection.token_counter import fixed_token_count
 
 
 class SequenceModel:
@@ -276,3 +277,8 @@ def test_similarity_topk_uses_frozen_order_without_model_calls():
     assert tuple(item.memory_id for item in result.selected_bundles) == ("M1", "M2")
     assert result.model_call_count == 0
     assert result.stop_reason == "similarity_topk_complete"
+
+
+def test_fixed_token_budget_counter_is_deterministic_for_chinese_and_latin():
+    assert fixed_token_count("访问 March2023!") == 2 + 3 + 1
+    assert fixed_token_count("访问 March2023!") == fixed_token_count("访问 March2023!")

@@ -26,6 +26,7 @@ from experience_control.selection.controller import SelectionController
 from experience_control.selection.pair_resolver import PairResolver
 from experience_control.selection.pointwise import PointwiseSelector
 from experience_control.selection.set_conditioned import SetConditionedSelector
+from experience_control.selection.token_counter import TOKEN_COUNTER_VERSION
 from experience_control.storage.candidate_pool_store import CandidatePoolStore
 from experience_control.task.brief_builder import TaskBriefBuilder, TaskBriefResult
 from experience_control.task.brief_updater import TaskBriefUpdater
@@ -657,6 +658,7 @@ class LongMemEvalControlRunner:
         payload = {
             "config": config.to_dict(),
             "prompt_versions": PROMPT_VERSIONS,
+            "token_counter_version": TOKEN_COUNTER_VERSION,
         }
         return hashlib.sha256(
             json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
@@ -672,6 +674,7 @@ class LongMemEvalControlRunner:
             "max_model_calls": selection.max_model_calls,
             "max_parse_retries": selection.max_parse_retries,
             "selector_temperature": selection.selector_temperature,
+            "token_counter_version": TOKEN_COUNTER_VERSION,
         }
 
     @staticmethod

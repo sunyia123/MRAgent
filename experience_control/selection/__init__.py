@@ -10,6 +10,10 @@ from experience_control.selection.controller import SelectionController
 from experience_control.selection.pair_resolver import PairResolver
 from experience_control.selection.pointwise import PointwiseSelector
 from experience_control.selection.set_conditioned import SetConditionedSelector
+from experience_control.selection.token_counter import (
+    TOKEN_COUNTER_VERSION,
+    fixed_token_count,
+)
 
 __all__ = [
     "MarkdownParseError",
@@ -22,4 +26,6 @@ __all__ = [
     "PairResolver",
     "PointwiseSelector",
     "SetConditionedSelector",
+    "TOKEN_COUNTER_VERSION",
+    "fixed_token_count",
 ]
