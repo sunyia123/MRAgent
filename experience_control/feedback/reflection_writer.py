@@ -50,9 +50,14 @@ def parse_reflection_update(response: str, memory_id: str) -> ReflectionUpdate:
 
 
 class ReflectionWriter:
-    def __init__(self, model, *, temperature: float = 0.1):
+    def __init__(
+        self, model, *, temperature: float = 0.1, max_retries: int = 2
+    ):
+        if not 0 <= max_retries <= 2:
+            raise ValueError("max_retries must be between 0 and 2")
         self.model = model
         self.temperature = temperature
+        self.max_retries = max_retries
 
     def write(
         self,
@@ -87,14 +92,36 @@ class ReflectionWriter:
 关系：
 - combine_with：M-OTHER — 关系说明
 """
-        response = self.model.chat_markdown(
-            [
-                {
-                    "role": "system",
-                    "content": "你将贡献复盘转化为版本化旁路使用规则，不修改原始事实。",
-                },
-                {"role": "user", "content": prompt},
-            ],
-            temperature=self.temperature,
+        messages = [
+            {
+                "role": "system",
+                "content": "你将贡献复盘转化为版本化旁路使用规则，不修改原始事实。",
+            },
+            {"role": "user", "content": prompt},
+        ]
+        last_error = ""
+        for _ in range(self.max_retries + 1):
+            response = self.model.chat_markdown(
+                messages,
+                temperature=self.temperature,
+            )
+            try:
+                return parse_reflection_update(response, bundle.memory_id)
+            except ValueError as error:
+                last_error = str(error)
+                messages.extend(
+                    [
+                        {"role": "assistant", "content": response},
+                        {
+                            "role": "user",
+                            "content": (
+                                f"上次输出无法解析：{last_error}\n"
+                                "请只按原 Markdown 字段格式修正。"
+                            ),
+                        },
+                    ]
+                )
+        raise ValueError(
+            f"reflection response failed after {self.max_retries + 1} attempts: "
+            f"{last_error}"
         )
-        return parse_reflection_update(response, bundle.memory_id)

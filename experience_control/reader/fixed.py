@@ -12,9 +12,18 @@ _FIELD = re.compile(r"^(答案|使用的记忆|依据)\s*[：:]\s*(.*)$", re.MUL
 
 
 class FixedReader:
-    def __init__(self, model: MarkdownChatModel, *, temperature: float = 0.1):
+    def __init__(
+        self,
+        model: MarkdownChatModel,
+        *,
+        temperature: float = 0.1,
+        max_retries: int = 2,
+    ):
+        if not 0 <= max_retries <= 2:
+            raise ValueError("max_retries must be between 0 and 2")
         self.model = model
         self.temperature = temperature
+        self.max_retries = max_retries
 
     @staticmethod
     def _parse(response: str, allowed_ids: set[str]) -> ReaderResult:
@@ -38,17 +47,40 @@ class FixedReader:
         self, task: TaskBrief, bundles: Sequence[MemoryBundle]
     ) -> ReaderResult:
         prompt = render_reader_prompt(task, bundles)
-        response = self.model.chat_markdown(
-            [
-                {
-                    "role": "system",
-                    "content": (
-                        "你是固定 Reader。只能使用给出的历史记忆回答；"
-                        "不得推测未提供的信息，并严格使用要求的 Markdown 字段。"
-                    ),
-                },
-                {"role": "user", "content": prompt},
-            ],
-            temperature=self.temperature,
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "你是固定 Reader。只能使用给出的历史记忆回答；"
+                    "不得推测未提供的信息，并严格使用要求的 Markdown 字段。"
+                ),
+            },
+            {"role": "user", "content": prompt},
+        ]
+        allowed_ids = {bundle.memory_id for bundle in bundles}
+        last_error = ""
+        for _ in range(self.max_retries + 1):
+            response = self.model.chat_markdown(
+                messages,
+                temperature=self.temperature,
+            )
+            try:
+                return self._parse(response, allowed_ids)
+            except ValueError as error:
+                last_error = str(error)
+                messages.extend(
+                    [
+                        {"role": "assistant", "content": response},
+                        {
+                            "role": "user",
+                            "content": (
+                                f"上次输出无法解析：{last_error}\n"
+                                "请只按原 Markdown 字段格式修正。"
+                            ),
+                        },
+                    ]
+                )
+        raise ValueError(
+            f"reader response failed after {self.max_retries + 1} attempts: "
+            f"{last_error}"
         )
-        return self._parse(response, {bundle.memory_id for bundle in bundles})

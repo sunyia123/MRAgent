@@ -102,3 +102,29 @@ def test_sidecar_rejects_full_question_or_reference_answer(tmp_path):
 
     with pytest.raises(ValueError, match="forbidden"):
         FeedbackUpdatePolicy(SidecarStore(tmp_path)).apply(task, review, update)
+
+
+def test_reflection_writer_retries_invalid_markdown():
+    model = QueueModel(
+        [
+            "无法解析",
+            "使用说明：仅用于已完成事件。\n优先级变化：1\n关系：无",
+        ]
+    )
+    review = ContributionReviewer(
+        QueueModel(
+            ["## 记忆 M-D1:1\n判断：有帮助\n依据：used\n以后如何使用：已完成事件"]
+        )
+    ).review(
+        _task(),
+        (_bundle(),),
+        ReaderResult("March 3", ("M-D1:1",), "", "raw"),
+        result_correct=True,
+    ).items[0]
+
+    update = ReflectionWriter(model, max_retries=1).write(
+        _task(), _bundle(), review, result_correct=True
+    )
+
+    assert update.priority_delta == 1
+    assert len(model.messages) == 2

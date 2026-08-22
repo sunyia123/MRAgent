@@ -3,12 +3,16 @@ from experience_control.reader.fixed import FixedReader
 
 
 class FakeMarkdownModel:
-    def __init__(self):
+    def __init__(self, responses=None):
         self.messages = None
+        self.responses = list(
+            responses
+            or ["答案：Two visits\n使用的记忆：M-D1:1, M-NOT-AVAILABLE\n依据：Both dates are cited."]
+        )
 
     def chat_markdown(self, messages, *, temperature):
         self.messages = messages
-        return "答案：Two visits\n使用的记忆：M-D1:1, M-NOT-AVAILABLE\n依据：Both dates are cited."
+        return self.responses.pop(0)
 
 
 def test_fixed_reader_only_exposes_selected_bundle_cards():
@@ -27,3 +31,19 @@ def test_fixed_reader_only_exposes_selected_bundle_cards():
     assert result.cited_memory_ids == ("M-D1:1",)
     assert "99.0" not in prompt
     assert "M-NOT-AVAILABLE" not in prompt
+
+
+def test_fixed_reader_retries_invalid_markdown_with_same_selected_memories():
+    model = FakeMarkdownModel(
+        ["无法解析", "答案：Two visits\n使用的记忆：M-D1:1\n依据：日期记录"]
+    )
+    reader = FixedReader(model, max_retries=1)
+    task = TaskBrief("q", "count", (), (), (), None, "How many?")
+    bundle = MemoryBundle(
+        "M-D1:1", "visit", "one visit", None, ("D1",), ("D1:1",), ("source",)
+    )
+
+    result = reader.answer(task, (bundle,))
+
+    assert result.answer == "Two visits"
+    assert "上次输出无法解析" in model.messages[-1]["content"]
