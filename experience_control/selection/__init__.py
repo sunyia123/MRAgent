@@ -6,7 +6,10 @@ from experience_control.selection.common import (
     SelectionDecision,
     SelectionRun,
 )
-from experience_control.selection.controller import SelectionController
+from experience_control.selection.controller import (
+    SelectionController,
+    build_selection_controller,
+)
 from experience_control.selection.pair_resolver import PairResolver
 from experience_control.selection.pointwise import PointwiseSelector
 from experience_control.selection.set_conditioned import SetConditionedSelector
@@ -22,6 +25,7 @@ __all__ = [
     "PairResolutionRun",
     "SelectionDecision",
     "SelectionController",
+    "build_selection_controller",
     "SelectionRun",
     "PairResolver",
     "PointwiseSelector",

@@ -144,6 +144,44 @@ def test_main_test_is_rejected_before_adapter_data_or_model_access(tmp_path):
     assert touched == []
 
 
+def test_explicit_unseen_main_test_uses_formal_condition_names(tmp_path):
+    (tmp_path / "main.json").write_text(
+        json.dumps(
+            {
+                "dataset": "LongMemEval",
+                "split": "main_test",
+                "status": "frozen_unseen",
+                "freeze_boundary": {
+                    "unseen_main_test": True,
+                    "allowed_for_prompt_or_threshold_tuning": False,
+                },
+                "ids": ["q1"],
+            }
+        ),
+        encoding="utf-8",
+    )
+    events = []
+    fixed_reader = SequenceModel("reader", [reader()], events)
+    runner = LongMemEvalControlRunner(
+        manifest_path=tmp_path / "main.json",
+        adapter=BoundaryAdapter(events),
+        candidate_pool_dir=tmp_path / "unused-pools",
+        raw_log_path=tmp_path / "raw.jsonl",
+        usage_log_path=tmp_path / "usage.jsonl",
+        model_factory=lambda role, task_id: fixed_reader,
+        condition_names={f"D{index}": f"L{index}" for index in range(7)},
+        run_metadata={"git_commit": "formal-commit"},
+        expected_split="main_test",
+    )
+
+    result = runner.run(("D0",))
+
+    assert result["split"] == "main_test"
+    assert result["online_results"][0]["condition_id"] == "L0"
+    assert result["offline_results"][0]["condition_id"] == "L0"
+    assert result["online_results"][0]["run_task_id"] == "L0:q1"
+
+
 def test_eval_labels_load_only_after_reader_and_roles_are_separate(tmp_path):
     write_manifest(tmp_path / "dev.json")
     pool_dir = make_pool(tmp_path)
@@ -285,6 +323,13 @@ def test_task_method_cache_replay_does_not_call_models_again(tmp_path):
         if json.loads(line)["phase"] == "online"
     ]
     assert len(online_lines) == 1
+    offline_lines = [
+        json.loads(line)
+        for line in (tmp_path / "raw.jsonl").read_text(encoding="utf-8").splitlines()
+        if json.loads(line)["phase"] == "offline_evaluation"
+    ]
+    assert len(offline_lines) == 1
+    assert result["offline_results"][0]["cache_replay"] is True
 
 
 def test_d2_requires_frozen_development_fullturn_artifact(tmp_path):

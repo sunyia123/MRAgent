@@ -1,7 +1,9 @@
 # global_methods.py
 
 import os
+import json
 import time
+from pathlib import Path
 from typing import List, Sequence, Optional
 
 # OpenAI Python SDK v1.x
@@ -87,14 +89,56 @@ def get_openai_embedding(
         attempt = 0
         backoff = initial_backoff
         while True:
+            started_at = time.perf_counter()
             try:
                 resp = client.embeddings.create(model=model, input=batch)
+                usage_path = os.getenv("P3_EMBEDDING_USAGE_LOG_PATH", "").strip()
+                if usage_path:
+                    usage = getattr(resp, "usage", None)
+                    record = {
+                        "task_id": os.getenv("P3_EMBEDDING_TASK_ID", "unscoped"),
+                        "role": "shared_preprocess_embedding",
+                        "request_count": 1,
+                        "prompt_tokens": getattr(usage, "prompt_tokens", None),
+                        "completion_tokens": 0,
+                        "retries": 0,
+                        "latency_seconds": time.perf_counter() - started_at,
+                        "model": model,
+                        "status": "succeeded",
+                        "error_type": None,
+                        "status_code": None,
+                    }
+                    usage_file = Path(usage_path)
+                    usage_file.parent.mkdir(parents=True, exist_ok=True)
+                    with usage_file.open("a", encoding="utf-8", newline="\n") as output:
+                        output.write(json.dumps(record, ensure_ascii=False) + "\n")
+                        output.flush()
                 # resp.data order matches the input
                 for item in resp.data:
                     embeddings.append(item.embedding)
                 break  # success; exit the retry loop
 
             except (RateLimitError, APIStatusError, OpenAIError, TimeoutError) as e:
+                usage_path = os.getenv("P3_EMBEDDING_USAGE_LOG_PATH", "").strip()
+                if usage_path:
+                    record = {
+                        "task_id": os.getenv("P3_EMBEDDING_TASK_ID", "unscoped"),
+                        "role": "shared_preprocess_embedding",
+                        "request_count": 1,
+                        "prompt_tokens": None,
+                        "completion_tokens": None,
+                        "retries": 0,
+                        "latency_seconds": time.perf_counter() - started_at,
+                        "model": model,
+                        "status": "failed",
+                        "error_type": type(e).__name__,
+                        "status_code": getattr(e, "status_code", None),
+                    }
+                    usage_file = Path(usage_path)
+                    usage_file.parent.mkdir(parents=True, exist_ok=True)
+                    with usage_file.open("a", encoding="utf-8", newline="\n") as output:
+                        output.write(json.dumps(record, ensure_ascii=False) + "\n")
+                        output.flush()
                 attempt += 1
                 if attempt > max_retries:
                     # return partial results and the error position for the caller to debug

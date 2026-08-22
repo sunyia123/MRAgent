@@ -20,6 +20,37 @@ from experience_control.selection.token_counter import fixed_token_count
 from experience_control.task.brief_updater import TaskBriefUpdater
 
 
+def build_selection_controller(
+    config: SelectionConfig, model
+) -> "SelectionController":
+    kwargs = {
+        "brief_updater": TaskBriefUpdater(
+            model,
+            temperature=config.selector_temperature,
+            max_parse_retries=config.max_parse_retries,
+        )
+    }
+    if config.mode in {"pointwise", "call_budget_control"}:
+        kwargs["pointwise_selector"] = PointwiseSelector(
+            model,
+            temperature=config.selector_temperature,
+            max_parse_retries=config.max_parse_retries,
+        )
+    if config.mode in {"set_conditioned", "pair_aware"}:
+        kwargs["set_conditioned_selector"] = SetConditionedSelector(
+            model,
+            temperature=config.selector_temperature,
+            max_parse_retries=config.max_parse_retries,
+        )
+    if config.mode == "pair_aware":
+        kwargs["pair_resolver"] = PairResolver(
+            model,
+            temperature=config.selector_temperature,
+            max_parse_retries=config.max_parse_retries,
+        )
+    return SelectionController(config, **kwargs)
+
+
 class SelectionController:
     def __init__(
         self,

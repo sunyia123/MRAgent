@@ -22,14 +22,13 @@ from experience_control.evaluation import (
 from experience_control.reader.fixed import FixedReader
 from experience_control.rendering.memory_card import render_memory_card
 from experience_control.rendering.task_brief import render_task_brief
-from experience_control.selection.controller import SelectionController
-from experience_control.selection.pair_resolver import PairResolver
-from experience_control.selection.pointwise import PointwiseSelector
-from experience_control.selection.set_conditioned import SetConditionedSelector
+from experience_control.selection.controller import (
+    SelectionController,
+    build_selection_controller,
+)
 from experience_control.selection.token_counter import TOKEN_COUNTER_VERSION
 from experience_control.storage.candidate_pool_store import CandidatePoolStore
 from experience_control.task.brief_builder import TaskBriefBuilder, TaskBriefResult
-from experience_control.task.brief_updater import TaskBriefUpdater
 from experiments.freeze_candidate_pools import assert_online_only, expected_pool_task_id
 
 
@@ -91,24 +90,43 @@ def default_method_configs() -> dict[str, LongMemEvalMethodConfig]:
     }
 
 
-def load_frozen_development_manifest(path: str | Path) -> dict[str, Any]:
+def load_frozen_longmemeval_manifest(
+    path: str | Path, *, expected_split: str = "development"
+) -> dict[str, Any]:
     manifest = json.loads(Path(path).read_text(encoding="utf-8"))
     boundary = manifest.get("freeze_boundary", {})
-    if (
-        manifest.get("dataset") != "LongMemEval"
-        or manifest.get("split") != "development"
-        or manifest.get("status") != "frozen"
-        or boundary.get("development_only") is not True
+    valid_development = (
+        expected_split == "development"
+        and manifest.get("split") == "development"
+        and manifest.get("status") == "frozen"
+        and boundary.get("development_only") is True
+    )
+    valid_main_test = (
+        expected_split == "main_test"
+        and manifest.get("split") == "main_test"
+        and manifest.get("status") == "frozen_unseen"
+        and boundary.get("unseen_main_test") is True
+        and boundary.get("allowed_for_prompt_or_threshold_tuning") is False
+    )
+    if manifest.get("dataset") != "LongMemEval" or not (
+        valid_development or valid_main_test
     ):
+        requirement = (
+            "development-only" if expected_split == "development" else "unseen main-test"
+        )
         raise ValueError(
-            "LongMemEval control runner requires a frozen development-only manifest"
+            f"LongMemEval control runner requires a frozen {requirement} manifest"
         )
     ids = manifest.get("ids")
     if not isinstance(ids, list) or not ids or len(ids) != len(set(ids)):
-        raise ValueError("development manifest must contain unique non-empty ids")
+        raise ValueError("manifest must contain unique non-empty ids")
     if any(not isinstance(task_id, str) or not task_id for task_id in ids):
-        raise ValueError("development manifest ids must be non-empty strings")
+        raise ValueError("manifest ids must be non-empty strings")
     return manifest
+
+
+def load_frozen_development_manifest(path: str | Path) -> dict[str, Any]:
+    return load_frozen_longmemeval_manifest(path, expected_split="development")
 
 
 class _AppendOnlyArtifactLog:
@@ -163,6 +181,21 @@ class _AppendOnlyArtifactLog:
         ]
         return matches[-1] if matches else None
 
+    def cached_offline(
+        self, run_task_id: str, config_hash: str, input_hash: str
+    ) -> dict[str, Any] | None:
+        matches = [
+            record
+            for record in self.records()
+            if record.get("phase") == "offline_evaluation"
+            and record.get("run_task_id") == run_task_id
+            and record.get("config_hash") == config_hash
+            and record.get("input_hash") == input_hash
+        ]
+        if len(matches) > 1:
+            raise ValueError("duplicate immutable offline cache entries")
+        return matches[0] if matches else None
+
 
 ModelFactory = Callable[[str, str], Any]
 
@@ -182,6 +215,9 @@ class LongMemEvalControlRunner:
         method_configs: Mapping[str, LongMemEvalMethodConfig] | None = None,
         frozen_fullturn_path: str | Path | None = None,
         judge_runner: Any | None = None,
+        condition_names: Mapping[str, str] | None = None,
+        run_metadata: Mapping[str, object] | None = None,
+        expected_split: str = "development",
     ):
         # No files, adapter data, or model providers are read/created here. The
         # manifest gate is deliberately the first operation in run().
@@ -196,9 +232,22 @@ class LongMemEvalControlRunner:
             None if frozen_fullturn_path is None else Path(frozen_fullturn_path)
         )
         self.judge_runner = judge_runner
+        self.condition_names = {
+            method: method for method in METHODS
+        } | dict(condition_names or {})
+        if set(self.condition_names) != set(METHODS):
+            raise ValueError("condition_names must cover exactly D0-D6")
+        if len(set(self.condition_names.values())) != len(METHODS):
+            raise ValueError("condition_names must be unique")
+        self.run_metadata = dict(run_metadata or {})
+        if expected_split not in {"development", "main_test"}:
+            raise ValueError("expected_split must be development or main_test")
+        self.expected_split = expected_split
 
     def run(self, methods: Sequence[str] = METHODS) -> dict[str, Any]:
-        manifest = load_frozen_development_manifest(self.manifest_path)
+        manifest = load_frozen_longmemeval_manifest(
+            self.manifest_path, expected_split=self.expected_split
+        )
         requested = tuple(methods)
         if not requested or any(method not in METHODS for method in requested):
             raise ValueError("methods must be a non-empty subset of D0-D6")
@@ -237,7 +286,7 @@ class LongMemEvalControlRunner:
         )
         return {
             "dataset": "LongMemEval",
-            "split": "development",
+            "split": self.expected_split,
             "methods": list(requested),
             "online_results": online_results,
             "offline_results": offline_results,
@@ -255,6 +304,14 @@ class LongMemEvalControlRunner:
         for online in online_results:
             benchmark_task_id = str(online["task_id"])
             run_task_id = str(online["run_task_id"])
+            cached = self.artifacts.cached_offline(
+                run_task_id,
+                str(online["config_hash"]),
+                str(online["input_hash"]),
+            )
+            if cached is not None:
+                offline_results.append({**cached, "cache_replay": True})
+                continue
             task = tasks_by_id[benchmark_task_id]
             labels = eval_labels[benchmark_task_id]
             reference_answer = str(labels["answer"])
@@ -319,12 +376,16 @@ class LongMemEvalControlRunner:
                 "run_task_id": run_task_id,
                 "benchmark_task_id": benchmark_task_id,
                 "method": online["method"],
+                "condition_id": online["condition_id"],
                 **asdict(metrics),
                 "config_hash": online["config_hash"],
+                "input_hash": online["input_hash"],
                 "prompt_version": json.dumps(
                     PROMPT_VERSIONS, ensure_ascii=False, sort_keys=True
                 ),
                 "raw_trace_path": str(self.artifacts.path.resolve()),
+                "run_metadata": self.run_metadata,
+                "cache_replay": False,
             }
             self.artifacts.append(record)
             offline_results.append(record)
@@ -365,8 +426,15 @@ class LongMemEvalControlRunner:
         artifact = json.loads(self.frozen_fullturn_path.read_text(encoding="utf-8"))
         if (
             artifact.get("status") != "frozen"
-            or artifact.get("split") != "development"
-            or artifact.get("development_only") is not True
+            or artifact.get("split") != self.expected_split
+            or (
+                self.expected_split == "development"
+                and artifact.get("development_only") is not True
+            )
+            or (
+                self.expected_split == "main_test"
+                and artifact.get("unseen_main_test") is not True
+            )
             or artifact.get("turn_policy") not in {"full", "full-turn", "fullturn"}
         ):
             raise ValueError("D2 accepts only frozen development full-turn artifacts")
@@ -385,7 +453,8 @@ class LongMemEvalControlRunner:
         fullturn: Mapping[str, Any] | None,
     ) -> dict[str, Any]:
         config_hash = self._config_hash(config)
-        run_task_id = f"{method}:{task.task_id}"
+        condition_id = self.condition_names[method]
+        run_task_id = f"{condition_id}:{task.task_id}"
         input_hash = self._input_hash(task, pool, fullturn if method == "D2" else None)
         cached = self.artifacts.cached_online(
             task.task_id, method, config_hash, input_hash
@@ -436,6 +505,7 @@ class LongMemEvalControlRunner:
             "task_id": task.task_id,
             "run_task_id": run_task_id,
             "method": method,
+            "condition_id": condition_id,
             "mode": METHOD_MODES[method],
             "config_hash": config_hash,
             "input_hash": input_hash,
@@ -448,6 +518,7 @@ class LongMemEvalControlRunner:
             "selector_call_count": selector_calls,
             "reader_result": asdict(reader),
             "cache_replay": False,
+            "run_metadata": self.run_metadata,
         }
         if method == "D6":
             target = int(record["selection_trace"]["d5_actual_selector_calls"])
@@ -538,32 +609,7 @@ class LongMemEvalControlRunner:
 
     @staticmethod
     def _controller(config: SelectionConfig, model: Any) -> SelectionController:
-        kwargs: dict[str, Any] = {
-            "brief_updater": TaskBriefUpdater(
-                model,
-                temperature=config.selector_temperature,
-                max_parse_retries=config.max_parse_retries,
-            )
-        }
-        if config.mode in {"pointwise", "call_budget_control"}:
-            kwargs["pointwise_selector"] = PointwiseSelector(
-                model,
-                temperature=config.selector_temperature,
-                max_parse_retries=config.max_parse_retries,
-            )
-        if config.mode in {"set_conditioned", "pair_aware"}:
-            kwargs["set_conditioned_selector"] = SetConditionedSelector(
-                model,
-                temperature=config.selector_temperature,
-                max_parse_retries=config.max_parse_retries,
-            )
-        if config.mode == "pair_aware":
-            kwargs["pair_resolver"] = PairResolver(
-                model,
-                temperature=config.selector_temperature,
-                max_parse_retries=config.max_parse_retries,
-            )
-        return SelectionController(config, **kwargs)
+        return build_selection_controller(config, model)
 
     def _run_d6(
         self,
@@ -653,12 +699,12 @@ class LongMemEvalControlRunner:
         )
         return selected, trace, raw_rechecks
 
-    @staticmethod
-    def _config_hash(config: LongMemEvalMethodConfig) -> str:
+    def _config_hash(self, config: LongMemEvalMethodConfig) -> str:
         payload = {
             "config": config.to_dict(),
             "prompt_versions": PROMPT_VERSIONS,
             "token_counter_version": TOKEN_COUNTER_VERSION,
+            "run_metadata": self.run_metadata,
         }
         return hashlib.sha256(
             json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
