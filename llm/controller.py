@@ -2,6 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 import json
 import time
+from pathlib import Path
 from typing import List, Dict, Any, Optional, Callable, Tuple, Union
 from openai import OpenAI, APIStatusError, APIConnectionError, APIResponseValidationError
 from prompts.prompts import Prompts
@@ -11,7 +12,13 @@ import logging
 logger = logging.getLogger(__name__)
 
 class LLM:
-    def __init__(self):
+    def __init__(
+            self,
+            *,
+            usage_log_path: str | None = None,
+            usage_role: str = "unscoped",
+            usage_task_id: str = "unscoped",
+    ):
         self.client = OpenAI(api_key=config.API_KEY,
                              base_url=config.OPENROUTER_URL,
                              timeout=config.LLM_TIMEOUT_SECONDS,
@@ -19,6 +26,43 @@ class LLM:
         self.model = config.MODEL
         self._last_call_attempts = 0
         self._last_markdown_usage = None
+        self.usage_log_path = Path(usage_log_path) if usage_log_path else None
+        self.usage_role = usage_role
+        self.usage_task_id = usage_task_id
+
+    def set_usage_context(self, *, role: str, task_id: str) -> None:
+        self.usage_role = role
+        self.usage_task_id = task_id
+
+    def _record_provider_request(
+            self,
+            *,
+            model: str,
+            latency_seconds: float,
+            response=None,
+            error: Exception | None = None,
+    ) -> None:
+        usage_log_path = getattr(self, "usage_log_path", None)
+        if usage_log_path is None:
+            return
+        usage = getattr(response, "usage", None)
+        record = {
+            "task_id": self.usage_task_id,
+            "role": self.usage_role,
+            "request_count": 1,
+            "prompt_tokens": getattr(usage, "prompt_tokens", None),
+            "completion_tokens": getattr(usage, "completion_tokens", None),
+            "retries": 0,
+            "latency_seconds": latency_seconds,
+            "model": model,
+            "status": "failed" if error else "succeeded",
+            "error_type": type(error).__name__ if error else None,
+            "status_code": getattr(error, "status_code", None) if error else None,
+        }
+        usage_log_path.parent.mkdir(parents=True, exist_ok=True)
+        with usage_log_path.open("a", encoding="utf-8", newline="\n") as output:
+            output.write(json.dumps(record, ensure_ascii=False) + "\n")
+            output.flush()
 
     def _stream_text(self, messages, model, temperature) -> str:
         request = {
@@ -33,14 +77,27 @@ class LLM:
             request["max_tokens"] = config.LLM_MAX_TOKENS
         if config.LLM_DISABLE_THINKING:
             request["extra_body"] = {"enable_thinking": False}
-        stream = self.client.chat.completions.create(**request)
-        parts = []
-        for chunk in stream:
-            if not chunk.choices:
-                continue
-            content = chunk.choices[0].delta.content
-            if content:
-                parts.append(content)
+        started_at = time.perf_counter()
+        try:
+            stream = self.client.chat.completions.create(**request)
+            parts = []
+            for chunk in stream:
+                if not chunk.choices:
+                    continue
+                content = chunk.choices[0].delta.content
+                if content:
+                    parts.append(content)
+        except Exception as error:
+            self._record_provider_request(
+                model=model,
+                latency_seconds=time.perf_counter() - started_at,
+                error=error,
+            )
+            raise
+        self._record_provider_request(
+            model=model,
+            latency_seconds=time.perf_counter() - started_at,
+        )
         return "".join(parts)
 
     def chat_with_tool(
@@ -84,10 +141,21 @@ class LLM:
         last_exc: Optional[Exception] = None
         for attempt in range(1, max_retries + 1):
             self._last_call_attempts = attempt
+            started_at = time.perf_counter()
             try:
                 resp =  self.client.chat.completions.create(**req)
+                self._record_provider_request(
+                    model=model,
+                    latency_seconds=time.perf_counter() - started_at,
+                    response=resp,
+                )
                 return resp
             except APIStatusError as e:
+                self._record_provider_request(
+                    model=model,
+                    latency_seconds=time.perf_counter() - started_at,
+                    error=e,
+                )
                 status = getattr(e, "status_code", None)
                 text = getattr(getattr(e, "response", None), "text", "") or ""
                 logger.warning(f"APIStatusError {status}: {text[:400]}")
@@ -101,6 +169,11 @@ class LLM:
 
 
             except (APIConnectionError, APIResponseValidationError) as e:
+                self._record_provider_request(
+                    model=model,
+                    latency_seconds=time.perf_counter() - started_at,
+                    error=e,
+                )
                 logger.warning(f"Connection/Validation error: {repr(e)}")
                 if attempt < max_retries:
                     time.sleep(backoff ** attempt)
@@ -109,6 +182,11 @@ class LLM:
                 break
 
             except Exception as e:
+                self._record_provider_request(
+                    model=model,
+                    latency_seconds=time.perf_counter() - started_at,
+                    error=e,
+                )
                 logger.warning(f"Unexpected error: {repr(e)}", exc_info=True)
                 if attempt < max_retries:
                     time.sleep(backoff ** attempt)
