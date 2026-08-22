@@ -1,0 +1,85 @@
+from __future__ import annotations
+
+from experience_control.core.models import MemoryBundle, TaskBrief
+from experience_control.core.protocols import MarkdownChatModel
+from experience_control.rendering.memory_card import render_memory_card
+from experience_control.rendering.task_brief import render_task_brief
+from experience_control.selection.common import (
+    SelectionDecision,
+    call_markdown_with_parse_retries,
+)
+from experience_control.selection.parser import parse_selection_decision
+
+
+class PointwiseSelector:
+    """Judge one candidate without access to the current selected set."""
+
+    def __init__(
+        self,
+        model: MarkdownChatModel,
+        *,
+        temperature: float = 0.1,
+        max_parse_retries: int = 2,
+    ):
+        self.model = model
+        self.temperature = temperature
+        self.max_parse_retries = max_parse_retries
+
+    def decide(
+        self,
+        task: TaskBrief,
+        candidate: MemoryBundle,
+        *,
+        max_attempts: int | None = None,
+    ) -> SelectionDecision:
+        prompt = f"""# 任务简报
+
+{render_task_brief(task)}
+
+# 当前候选经验
+
+{render_memory_card(candidate)}
+
+# 判断要求
+
+只判断这一条候选经验对任务是否有用。你看不到当前已选经验或其他候选，
+不得回答当前问题，也不得推测标准答案。处理动作只能选择“纳入”“待组合”或“排除”。
+
+# 输出格式
+
+处理：纳入、待组合或排除
+是否继续检查候选：是或否
+
+理由：一句具体理由
+补全的信息：该经验能补全什么；没有则写“无”
+仍缺信息：还缺什么；没有则写“无”
+"""
+        parsed = call_markdown_with_parse_retries(
+            self.model,
+            system_prompt=(
+                "你是经验 Selector，只判断候选经验的任务价值。"
+                "绝不直接回答问题，严格输出中文自然语言 Markdown。"
+            ),
+            user_prompt=prompt,
+            parser=lambda raw: parse_selection_decision(
+                raw,
+                candidate_id=candidate.memory_id,
+                allow_replace=False,
+            ),
+            temperature=self.temperature,
+            max_retries=self.max_parse_retries,
+            max_attempts=max_attempts,
+        )
+        decision = parsed.value
+        return SelectionDecision(
+            candidate_id=decision.candidate_id,
+            action=decision.action,
+            continue_checking=decision.continue_checking,
+            reason=decision.reason,
+            information_gain=decision.information_gain,
+            missing_information=decision.missing_information,
+            replacement_target_id=None,
+            raw_markdown=decision.raw_markdown,
+            raw_attempts=parsed.raw_attempts,
+        )
+

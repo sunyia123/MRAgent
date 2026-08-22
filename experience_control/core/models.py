@@ -14,6 +14,21 @@ class TaskBrief:
     temporal_anchor: str | None
     raw_question: str
 
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, value: Mapping[str, Any]) -> "TaskBrief":
+        return cls(
+            task_id=str(value["task_id"]),
+            objective=str(value["objective"]),
+            known_information=tuple(value.get("known_information", ())),
+            unresolved_requirements=tuple(value.get("unresolved_requirements", ())),
+            exclusions=tuple(value.get("exclusions", ())),
+            temporal_anchor=value.get("temporal_anchor"),
+            raw_question=str(value["raw_question"]),
+        )
+
 
 @dataclass(frozen=True)
 class MemoryRelation:
