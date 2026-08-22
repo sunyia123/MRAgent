@@ -1,0 +1,58 @@
+from experience_control.audit.derived_labels import (
+    derive_delete_label,
+    pair_is_complementary,
+)
+from experience_control.audit.intervention_runner import InterventionRunner
+from experience_control.core.models import CandidatePool, MemoryBundle, ReaderResult, TaskBrief
+
+
+def _bundle(memory_id):
+    return MemoryBundle(memory_id, memory_id, memory_id, None, ("D1",), ("D1:1",), (memory_id,))
+
+
+class Reader:
+    def answer(self, task, bundles):
+        answer = "+".join(bundle.memory_id for bundle in bundles)
+        return ReaderResult(answer, tuple(bundle.memory_id for bundle in bundles), "", answer)
+
+
+def test_intervention_runner_replays_full_delete_add_and_pair_conditions():
+    pool = CandidatePool(
+        "q1", (_bundle("M1"), _bundle("M2"), _bundle("M3")), 3, "fixed", "commit"
+    )
+    task = TaskBrief("q1", "x", (), (), (), None, "question")
+    runner = InterventionRunner(
+        Reader(),
+        f1_scorer=lambda prediction, reference: float(prediction == reference),
+        judge_scorer=lambda question, reference, prediction: float(reference in prediction),
+    )
+    results = runner.run(
+        task,
+        pool,
+        ("M1", "M2"),
+        reference_answer="M1+M2",
+        addition_memory_ids=("M3",),
+        pair_memory_ids=("M1", "M2"),
+        repeats=3,
+    )
+
+    conditions = {result.condition for result in results}
+    assert conditions == {
+        "full",
+        "delete:M1",
+        "delete:M2",
+        "add:M3",
+        "pair:M1",
+        "pair:M2",
+        "pair:M1+M2",
+    }
+    assert len(results) == 21
+    assert all(result.active_memory_ids for result in results if result.condition != "delete:M1")
+
+
+def test_derived_audit_labels_and_pair_complementarity():
+    assert derive_delete_label(1.0, 0.0) == "有帮助"
+    assert derive_delete_label(0.0, 1.0) == "造成误导"
+    assert derive_delete_label(1.0, 1.0) == "无明显作用"
+    assert pair_is_complementary(0.0, 0.0, 1.0)
+    assert not pair_is_complementary(1.0, 0.0, 1.0)
