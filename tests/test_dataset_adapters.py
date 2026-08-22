@@ -78,3 +78,34 @@ def test_locomo_online_task_has_same_common_type_without_eval_labels(tmp_path):
     assert '"category"' not in serialized
     assert '"evidence"' not in serialized
     assert LoCoMoAdapter(path).eval_labels()[task.task_id]["answer"] == "Alice"
+
+
+def test_locomo_adversarial_eval_label_does_not_require_missing_answer(tmp_path):
+    path = tmp_path / "locomo.json"
+    path.write_text(
+        json.dumps(
+            [
+                {
+                    "sample_id": "conv-26",
+                    "conversation": {
+                        "session_1": [
+                            {"speaker": "A", "dia_id": "D1:1", "text": "Fact"}
+                        ]
+                    },
+                    "qa": [
+                        {
+                            "question": "Unsupported claim?",
+                            "adversarial_answer": "Yes",
+                            "evidence": [],
+                            "category": 5,
+                        }
+                    ],
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    labels = LoCoMoAdapter(path).eval_labels()
+
+    assert labels["conv-26:q1"]["answer"] == "Not mentioned in the conversation"

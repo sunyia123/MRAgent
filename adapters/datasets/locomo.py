@@ -65,8 +65,13 @@ class LoCoMoAdapter:
         labels = {}
         for record in self._records():
             for question_index, qa in enumerate(record["qa"], start=1):
+                answer = (
+                    "Not mentioned in the conversation"
+                    if qa.get("category") == 5
+                    else qa["answer"]
+                )
                 labels[f"{record['sample_id']}:q{question_index}"] = {
-                    "answer": qa["answer"],
+                    "answer": answer,
                     "evidence": qa.get("evidence", []),
                     "category": qa["category"],
                 }
