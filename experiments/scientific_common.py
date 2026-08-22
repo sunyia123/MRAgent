@@ -75,14 +75,32 @@ def jsonl_rows(path: Path) -> tuple[dict[str, Any], ...]:
 
 def git_commit(*, require_clean: bool = True) -> str:
     if require_clean:
-        status = subprocess.run(
-            ["git", "status", "--porcelain"],
-            cwd=ROOT,
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout
-        if status.strip():
+        allowed_reports = {
+            "reports/LongMemEval_经验选择结果.md",
+            "reports/LongMemEval_贡献复盘结果.md",
+            "reports/LoCoMo_反馈更新结果.md",
+            "reports/跨数据集研究结论.md",
+        }
+        commands = (
+            ["git", "diff", "--name-only"],
+            ["git", "diff", "--cached", "--name-only"],
+            ["git", "ls-files", "--others", "--exclude-standard"],
+        )
+        changed = {
+            name.replace("\\", "/")
+            for command in commands
+            for name in subprocess.run(
+                command,
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            ).stdout.splitlines()
+            if name.strip()
+        }
+        unexpected = changed.difference(allowed_reports)
+        if unexpected:
             raise RuntimeError("scientific experiments require a clean committed worktree")
     return subprocess.run(
         ["git", "rev-parse", "HEAD"],

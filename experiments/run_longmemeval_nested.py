@@ -533,6 +533,9 @@ class ExplicitModel:
 
 
 def _configure_siliconflow() -> None:
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env")
     key = (
         os.getenv("SILICONFLOW_API_KEY")
         or os.getenv("OPENAI_COMPATIBLE_API_KEY")
