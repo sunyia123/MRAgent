@@ -208,3 +208,29 @@ def test_intervention_audit_appends_only_for_frozen_development_task(tmp_path):
 
     assert count == 2
     assert len(output_path.read_text(encoding="utf-8").splitlines()) == 2
+
+
+def test_intervention_audit_accepts_frozen_development_audit_subset(tmp_path):
+    manifest_path = tmp_path / "audit-dev.json"
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "split": "development_audit",
+                "freeze_boundary": {"development_only": True},
+                "ids": ["q1"],
+            }
+        ),
+        encoding="utf-8",
+    )
+    runner = InterventionRunner(_Reader())
+
+    count = run_development_intervention_audit(
+        manifest_path=manifest_path,
+        output_path=tmp_path / "audit.jsonl",
+        runner=runner,
+        task=TaskBrief("q1", "question", (), (), (), None, "question"),
+        pool=CandidatePool("q1", (_bundle(),), 1, "fixed", "commit"),
+        selected_memory_ids=("m1",),
+    )
+
+    assert count == 2

@@ -13,7 +13,7 @@ def load_development_manifest(path: str | Path) -> dict:
     manifest = json.loads(Path(path).read_text(encoding="utf-8"))
     boundary = manifest.get("freeze_boundary", {})
     if (
-        manifest.get("split") != "development"
+        manifest.get("split") not in {"development", "development_audit"}
         or boundary.get("development_only") is not True
     ):
         raise ValueError("intervention audits require a development-only manifest")

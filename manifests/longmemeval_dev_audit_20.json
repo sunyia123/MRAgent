@@ -1,0 +1,45 @@
+{
+  "manifest_version": 1,
+  "dataset": "LongMemEval",
+  "split": "development_audit",
+  "status": "frozen",
+  "source_manifest": "manifests/longmemeval_dev_60.json",
+  "selection": {
+    "seed": 20260822,
+    "rule": "Select answerable development tasks by SHA-256(seed:p3-audit:id) with fixed 8/4/4/4 group quotas; never inspect main-test content.",
+    "quotas": {
+      "multi-session": 8,
+      "temporal-reasoning": 4,
+      "knowledge-update": 4,
+      "other": 4
+    },
+    "output_order": "official source order"
+  },
+  "freeze_boundary": {
+    "development_only": true,
+    "excluded_from_main_results": true
+  },
+  "count": 20,
+  "ids": [
+    "60d45044",
+    "86b68151",
+    "gpt4_59c863d7",
+    "d682f1a2",
+    "gpt4_2ba83207",
+    "7405e8b1",
+    "1c549ce4",
+    "bb7c3b45",
+    "f0e564bc",
+    "8e91e7d9",
+    "4dfccbf7",
+    "gpt4_e061b84g",
+    "9a707b82",
+    "993da5e2",
+    "2133c1b5",
+    "db467c8c",
+    "50635ada",
+    "69fee5aa",
+    "8752c811",
+    "e982271f"
+  ]
+}
