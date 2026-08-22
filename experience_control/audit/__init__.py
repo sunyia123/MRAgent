@@ -13,3 +13,16 @@ __all__ = [
     "derive_delete_label",
     "pair_is_complementary",
 ]
+from experience_control.audit.derived_labels import (
+    ContributionAgreement,
+    contribution_agreement,
+    derive_delete_label,
+    pair_is_complementary,
+)
+
+__all__ = [
+    "ContributionAgreement",
+    "contribution_agreement",
+    "derive_delete_label",
+    "pair_is_complementary",
+]

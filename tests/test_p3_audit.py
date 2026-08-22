@@ -1,4 +1,5 @@
 from experience_control.audit.derived_labels import (
+    contribution_agreement,
     derive_delete_label,
     pair_is_complementary,
 )
@@ -56,3 +57,16 @@ def test_derived_audit_labels_and_pair_complementarity():
     assert derive_delete_label(1.0, 1.0) == "无明显作用"
     assert pair_is_complementary(0.0, 0.0, 1.0)
     assert not pair_is_complementary(1.0, 0.0, 1.0)
+
+
+def test_contribution_agreement_compares_with_majority_and_random_baselines():
+    summary = contribution_agreement(
+        ("有帮助", "无明显作用", "造成误导", "有帮助"),
+        ("有帮助", "无明显作用", "造成误导", "无明显作用"),
+    )
+
+    assert summary.item_count == 4
+    assert summary.accuracy == 0.75
+    assert summary.majority_baseline_accuracy == 0.5
+    assert summary.beats_majority is True
+    assert summary.beats_uniform_random is True
