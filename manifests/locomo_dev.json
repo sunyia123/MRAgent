@@ -1,0 +1,31 @@
+{
+  "manifest_version": 1,
+  "dataset": "LoCoMo",
+  "split": "development",
+  "status": "frozen",
+  "source": {
+    "path": "data/official/locomo10.json",
+    "sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+    "record_count": 10,
+    "id_field": "sample_id"
+  },
+  "selection": {
+    "seed": 20260822,
+    "rule": "Use only the two conversations already inspected in P0/P2.",
+    "required_seen_ids": [
+      "conv-26",
+      "conv-30"
+    ],
+    "output_order": "official source order"
+  },
+  "freeze_boundary": {
+    "development_only": true,
+    "allowed_for_prompt_and_threshold_tuning": true,
+    "excluded_from_main_results": true
+  },
+  "count": 2,
+  "ids": [
+    "conv-26",
+    "conv-30"
+  ]
+}

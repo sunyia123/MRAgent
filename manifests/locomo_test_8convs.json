@@ -1,0 +1,35 @@
+{
+  "manifest_version": 1,
+  "dataset": "LoCoMo",
+  "split": "main_test",
+  "status": "frozen_unseen",
+  "source": {
+    "path": "data/official/locomo10.json",
+    "sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+    "record_count": 10,
+    "id_field": "sample_id"
+  },
+  "selection": {
+    "seed": 20260822,
+    "rule": "Use all eight official source-order conversations remaining after excluding conv-26 and conv-30; no content-based manual selection.",
+    "development_manifest": "manifests/locomo_dev.json",
+    "content_inspected_for_selection": false,
+    "output_order": "official source order"
+  },
+  "freeze_boundary": {
+    "unseen_main_test": true,
+    "allowed_for_prompt_or_threshold_tuning": false,
+    "execution_requires_p3_human_acceptance": true
+  },
+  "count": 8,
+  "ids": [
+    "conv-41",
+    "conv-42",
+    "conv-43",
+    "conv-44",
+    "conv-47",
+    "conv-48",
+    "conv-49",
+    "conv-50"
+  ]
+}
