@@ -588,8 +588,25 @@ class Agent:
         task_id = hashlib.sha256(
             f"{question}\n{question_date or ''}".encode("utf-8")
         ).hexdigest()[:16]
-        return MRAgentMemoryBackend(self.memory).build_candidate_pool(
-            task_id, ranked, candidate_k
+        backend = MRAgentMemoryBackend(self.memory)
+        full_pool = backend.build_candidate_pool(
+            task_id, ranked, max(candidate_k, len(ranked))
+        )
+        self.last_candidate_trace = tuple(
+            {
+                "rank": rank,
+                "memory_id": bundle.memory_id,
+                "source_turn_ids": list(bundle.source_turn_ids),
+                "retrieval_scores": dict(bundle.retrieval_scores),
+            }
+            for rank, bundle in enumerate(full_pool.candidates, start=1)
+        )
+        return CandidatePool(
+            task_id=full_pool.task_id,
+            candidates=full_pool.candidates[:candidate_k],
+            candidate_k=candidate_k,
+            retrieval_policy=full_pool.retrieval_policy,
+            source_commit=full_pool.source_commit,
         )
 
     def answer_with_selected_bundles(

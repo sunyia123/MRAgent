@@ -60,6 +60,8 @@ def test_candidate_pool_and_fixed_reader_are_separate_and_markdown_based():
 
     assert pool.candidates[0].memory_id == "M-D1:1"
     assert pool.candidates[0].retrieval_scores["fusion"] > 0
+    assert agent.last_candidate_trace[0]["rank"] == 1
+    assert agent.last_candidate_trace[0]["source_turn_ids"] == ["D1:1"]
     assert result.answer == "She visited a doctor."
     assert llm.markdown_calls == 2
 
