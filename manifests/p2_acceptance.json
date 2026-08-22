@@ -1,0 +1,37 @@
+{
+  "stage": "P2",
+  "status": "PASS_ENGINEERING",
+  "generated_online_only": true,
+  "evidence_audit_timing": "after candidate pools and reader outputs were frozen",
+  "prompt_versions": {
+    "task_brief": "task-brief-v1",
+    "candidate_keys": "candidate-key-markdown-v1",
+    "fixed_reader": "fixed-reader-v1"
+  },
+  "datasets": {
+    "LM": {
+      "task_id": "be6fada9ad6fb3ff",
+      "candidate_pool_sha256": "8d0d19fe6a9015a8d67c51f45c4ab1dbfc2a781661ff4754351aff53e7a52c97",
+      "reader_result_sha256": "fb7f3ed18ba9464ecae323d550d4804b147ec4042d104b5a19b9d5fc6f050378",
+      "candidate_count": 12,
+      "selected_count": 4,
+      "traceable_count": 12,
+      "candidate_evidence_hits": ["D52:5"],
+      "selected_evidence_hits": ["D52:5"],
+      "reader_answer_matches_reference": true
+    },
+    "locomo": {
+      "task_id": "b46803a63d2510a7",
+      "candidate_pool_sha256": "7d5699aae08be70ba08a6b6860b042bc3e934270c7e4d745818200ddef0e27ba",
+      "reader_result_sha256": "3714c776550411fa706ebf08963616e52ab35bc43b64c76eada430565dcf3cd4",
+      "candidate_count": 12,
+      "selected_count": 4,
+      "traceable_count": 12,
+      "candidate_evidence_hits": [],
+      "selected_evidence_hits": [],
+      "reader_answer_matches_reference": false
+    }
+  },
+  "p3_started": false,
+  "full_experiment": false
+}

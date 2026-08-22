@@ -1,0 +1,25 @@
+{
+  "stage": "P0",
+  "status": "PASS",
+  "purpose": "bounded upstream engineering acceptance; not a benchmark result",
+  "upstream_commit": "7441506db984b7c4da32e8dbeb2527f2e351270a",
+  "model": "deepseek-ai/DeepSeek-V4-Flash",
+  "temperature": 0.1,
+  "embedding_model": "BAAI/bge-m3",
+  "longmemeval_turn_policy": "upstream_user_only",
+  "longmemeval_batch": 1,
+  "inputs": {
+    "dataset_LM": "7a9d5befe70dbf909c417690a206c70fc204b8742afa9103e6a517cc5bd3714d",
+    "dataset_locomo": "640590ba0e2ad361848865de4550ee3f9babeea03805e55578357990fcbfd3d3",
+    "online_LM": "7849dd11cdcdd484380f481b07f4a92df09f061c3524c0cbf44bb9ebd0b6e3b9",
+    "online_locomo": "11e7dd312ab27550f0c66de5601687813c6b7c83813ef4eab15d7572ba9088af"
+  },
+  "results": [
+    {"dataset": "LM", "sample_id": "e47becba", "rows": 1, "token_f1": 1.0, "sha256": "4ab8faeb62d96f50e54897f90da7ab38c8ed6529322eb3862083ba66834e7d14"},
+    {"dataset": "LM", "sample_id": "7161e7e2", "rows": 1, "token_f1": 0.0, "sha256": "f5e996286b263ec5ecd658e536fdf8bb0049cc02637e93847106745537d3fc3a"},
+    {"dataset": "locomo", "sample_id": "conv-26", "rows": 1, "token_f1": 1.0, "sha256": "57430827a1413e80c7555e533e0654e8e499964d2dec2810af264ce4b168914f"},
+    {"dataset": "locomo", "sample_id": "conv-30", "rows": 1, "token_f1": 1.0, "sha256": "ae1cc8651568a0c17d89338389ef337f599cea9381be588eb4bdcfe0743612b5"}
+  ],
+  "judge_run": false,
+  "full_experiment": false
+}

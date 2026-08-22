@@ -10,11 +10,12 @@ from openai import OpenAI
 from openai._exceptions import OpenAIError, RateLimitError, APIStatusError
 
 
-# embedding via OpenRouter (proxies /embeddings; text-embedding-3-large returns 3072-d)
+# embedding via an OpenAI-compatible endpoint
 from dotenv import load_dotenv
 load_dotenv()  # read API key from .env
-EMBED_API_KEY = os.getenv("OPENROUTER_API_KEY")
-EMBED_BASE_URL = "https://openrouter.ai/api/v1"
+EMBED_API_KEY = os.getenv("EMBEDDING_API_KEY") or os.getenv("OPENROUTER_API_KEY")
+EMBED_BASE_URL = os.getenv("EMBEDDING_BASE_URL", "https://openrouter.ai/api/v1")
+EMBED_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-large")
 os.environ["OPENAI_API_KEY"] = EMBED_API_KEY or ""  # for set_openai_key() validation
 
 # optional helper
@@ -33,7 +34,7 @@ def set_openai_key(key_env: str = "OPENAI_API_KEY") -> None:
 
 def get_openai_embedding(
     texts: Sequence[str],
-    model: str = "text-embedding-3-large",
+    model: str = EMBED_MODEL,
     *,
     batch_size: int = 96,
     max_retries: int = 5,
@@ -71,7 +72,7 @@ def get_openai_embedding(
     # preprocess: replace newlines with spaces to avoid length/format issues
     clean_texts = [("" if t is None else str(t)).replace("\n", " ").strip() for t in texts]
 
-    client = OpenAI(timeout=timeout, api_key=EMBED_API_KEY, base_url=EMBED_BASE_URL)  # embedding via OpenRouter
+    client = OpenAI(timeout=timeout, api_key=EMBED_API_KEY, base_url=EMBED_BASE_URL)
 
     embeddings: List[List[float]] = []
     n = len(clean_texts)

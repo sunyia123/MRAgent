@@ -14,9 +14,17 @@ log/
 __pycache__/
 *.pyc
 *.pkl
+.coverage
+.pytest_cache/
 
 # secrets
 .env
+
+# local environment + official benchmark downloads + generated experiment state
+.venv/
+data/official/
+runs/
+sidecar/
 
 # local notes / scratch / experiment outputs (not part of the released code)
 MERGE_CHANGES.md

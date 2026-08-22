@@ -14,9 +14,32 @@ class LLM:
     def __init__(self):
         self.client = OpenAI(api_key=config.API_KEY,
                              base_url=config.OPENROUTER_URL,
-                             timeout=120.0,
-                             max_retries=3)
+                             timeout=config.LLM_TIMEOUT_SECONDS,
+                             max_retries=config.LLM_SDK_MAX_RETRIES)
         self.model = config.MODEL
+
+    def _stream_text(self, messages, model, temperature) -> str:
+        request = {
+            "model": model,
+            "messages": messages,
+            "temperature": temperature,
+            "top_p": 1.0,
+            "seed": 66,
+            "stream": True,
+        }
+        if config.LLM_MAX_TOKENS is not None:
+            request["max_tokens"] = config.LLM_MAX_TOKENS
+        if config.LLM_DISABLE_THINKING:
+            request["extra_body"] = {"enable_thinking": False}
+        stream = self.client.chat.completions.create(**request)
+        parts = []
+        for chunk in stream:
+            if not chunk.choices:
+                continue
+            content = chunk.choices[0].delta.content
+            if content:
+                parts.append(content)
+        return "".join(parts)
 
     def chat_with_tool(
             self,
@@ -26,10 +49,10 @@ class LLM:
             tools: Optional[List[Dict[str, Any]]] = None,
             tool_choice: Optional[Any] = "auto",
             use_tool: bool = True,
-            temperature: float = 0.0,
+            temperature: float = config.MODEL_TEMPERATURE,
             top_p: float = 1.0,
             seed: Optional[int] = 66,
-            max_retries: int = 3,
+            max_retries: int = config.LLM_CALL_MAX_ATTEMPTS,
             backoff: float = 1.5,
             **extra  # extra params, e.g. response_format
     ):
@@ -46,6 +69,10 @@ class LLM:
             top_p=top_p,
             seed=seed,
         )
+        if config.LLM_MAX_TOKENS is not None:
+            req["max_tokens"] = config.LLM_MAX_TOKENS
+        if config.LLM_DISABLE_THINKING:
+            req["extra_body"] = {"enable_thinking": False}
         if use_tool:
             req["tools"] = tools
             req["tool_choice"] = tool_choice
@@ -97,7 +124,7 @@ class LLM:
             tools: Optional[List[Dict[str, Any]]] = None,
             tool_choice: Optional[Any] = "auto",
             model: str = config.MODEL,
-            temperature: float = 0.0,
+            temperature: float = config.MODEL_TEMPERATURE,
             # an executor: takes one or a list of tool_calls, returns one or many tool messages (dict or list[dict])
             category: Union[str, int],
             execute_tool: Optional[Callable] = None,
@@ -240,33 +267,35 @@ class LLM:
             tools: Optional[List[Dict[str, Any]]] = None,
             tool_choice: Optional[Any] = "auto",
             model: str = config.MODEL,
-            temperature: float = 0.0,
+            temperature: float = config.MODEL_TEMPERATURE,
             **extra
     ) -> str:
 
-        max_attempts = 3
+        max_attempts = config.LLM_CALL_MAX_ATTEMPTS
         json_out = None
 
         for attempt in range(max_attempts):
-
-            comp = self.chat_with_tool(
-                messages=messages, model=model, tools=tools, tool_choice=tool_choice, use_tool=False,
-                temperature=temperature, **extra
-            )
-            ch0 = comp.choices[0]
-            msg = getattr(ch0, "message", None)
-
-            if msg is not None:
-                c = msg.content
-                if isinstance(c, list):  # rich content structure
-                    text = "".join(
-                        getattr(p, "text", "") for p in c
-                        if getattr(p, "type", "") == "text"
-                    )
-                else:
-                    text = c or ""
+            if config.LLM_STREAM_TEXT:
+                text = self._stream_text(messages, model, temperature)
             else:
-                text = getattr(ch0, "text", "") or ""
+                comp = self.chat_with_tool(
+                    messages=messages, model=model, tools=tools, tool_choice=tool_choice, use_tool=False,
+                    temperature=temperature, **extra
+                )
+                ch0 = comp.choices[0]
+                msg = getattr(ch0, "message", None)
+
+                if msg is not None:
+                    c = msg.content
+                    if isinstance(c, list):  # rich content structure
+                        text = "".join(
+                            getattr(p, "text", "") for p in c
+                            if getattr(p, "type", "") == "text"
+                        )
+                    else:
+                        text = c or ""
+                else:
+                    text = getattr(ch0, "text", "") or ""
 
             try:
                 json_out = json.loads(text)
@@ -280,6 +309,33 @@ class LLM:
                     logger.warning(f"chat_text: failed to parse JSON on attempt {attempt}: {e}")
                     continue
         return json_out
+
+    def chat_markdown(
+            self,
+            messages: List[Dict[str, str]],
+            *,
+            temperature: float = config.MODEL_TEMPERATURE,
+            model: str = config.MODEL,
+    ) -> str:
+        """Return unparsed natural-language Markdown for experience-control calls."""
+        if config.LLM_STREAM_TEXT:
+            return self._stream_text(messages, model, temperature)
+        comp = self.chat_with_tool(
+            messages=messages,
+            model=model,
+            use_tool=False,
+            temperature=temperature,
+        )
+        if comp is None or not getattr(comp, "choices", None):
+            raise RuntimeError("model returned no Markdown response")
+        content = comp.choices[0].message.content
+        if isinstance(content, list):
+            return "".join(
+                getattr(part, "text", "")
+                for part in content
+                if getattr(part, "type", "") == "text"
+            )
+        return content or ""
 
 
 

@@ -28,6 +28,19 @@ from data.embed_rewrite import embed_sample
 
 logger = logging.getLogger(__name__)
 
+
+def jsonl_line_count(path: str) -> int:
+    if not os.path.exists(path):
+        return 0
+    with open(path, encoding="utf-8") as stream:
+        return sum(1 for line in stream if line.strip())
+
+
+def expected_preprocess_records(dataset: str, sample: dict, lm_batch: int) -> int:
+    if dataset == "LM":
+        return (len(sample) + lm_batch - 1) // lm_batch
+    return len(sample)
+
 def get_question(dataset, agent, question_list, sample_id, memory, result_path, question_embeddings=None):
     from concurrent.futures import ThreadPoolExecutor, as_completed
     logger.info(f"---------------{sample_id}-------------------")
@@ -138,7 +151,9 @@ def main():
 
     dataset = config.dataset
     datapath = config.datapath
-    conversation_list, question_list, raw_conversation_list, raw_text_list = get_data(dataset, datapath)
+    conversation_list, question_list, raw_conversation_list, raw_text_list = get_data(
+        dataset, datapath, turn_policy=config.LM_TURN_POLICY
+    )
     i=0
     # category labels per dataset. LM: filter samples by category via --ca (each sample is one category).
     # locomo: reference labels only — a conversation mixes all categories, so run.py runs every question (no --ca filter).
@@ -179,15 +194,40 @@ def main():
                     continue
         with per_sample_log(sample_id=sample_id, dataset=dataset):
             logging.info(f"=== Start processing sample {sample_id} ===")
+            expected_records = expected_preprocess_records(
+                dataset, sample, config.LM_REWRITE_BATCH
+            )
             rewrite_path = config.rewrite_template.format(dataset=dataset, sample_id=sample_id)
-            if not os.path.exists(rewrite_path):
-                agent.rewrite_sample(sample, rewrite_path)
+            rewrite_done = jsonl_line_count(rewrite_path)
+            if rewrite_done > expected_records:
+                raise RuntimeError(
+                    f"rewrite cache has {rewrite_done} rows; expected {expected_records}: {rewrite_path}"
+                )
+            if rewrite_done < expected_records:
+                if rewrite_done:
+                    logging.info(
+                        f"Resuming rewrite at record {rewrite_done + 1}/{expected_records}."
+                    )
+                agent.rewrite_sample(
+                    sample, rewrite_path, session_id_ref=rewrite_done + 1
+                )
             else:
                 logging.info(f"Rewrite for sample {sample_id} already exists, skipping.")
 
             keyword_path = config.keyword_template.format(dataset=dataset, sample_id=sample_id)
-            if not os.path.exists(keyword_path):
-                agent.extract_keyword_sample(keyword_path, rewrite_path)
+            keyword_done = jsonl_line_count(keyword_path)
+            if keyword_done > expected_records:
+                raise RuntimeError(
+                    f"keyword cache has {keyword_done} rows; expected {expected_records}: {keyword_path}"
+                )
+            if keyword_done < expected_records:
+                if keyword_done:
+                    logging.info(
+                        f"Resuming keyword extraction at record {keyword_done + 1}/{expected_records}."
+                    )
+                agent.extract_keyword_sample(
+                    keyword_path, rewrite_path, ref_id=keyword_done
+                )
             else:
                 logging.info(f"Keyword for sample {sample_id} already exists, skipping.")
 

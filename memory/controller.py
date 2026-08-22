@@ -278,7 +278,7 @@ class MemoryController:
         # 1) build a dict: key_id in the question -> {text,type}
         qmap: Dict[str, Dict[str, Any]] = {k["id"]: k for k in query_keys}
         # in LM all events hang under "user"; force-add a "user" query key to recall all user-related events
-        if config.dataset == "LM":
+        if config.dataset == "LM" and config.LM_TURN_POLICY == "upstream_user_only":
             if "user" not in qmap:
                 qmap["user"] = {"id": "user", "alternatives": []}
 

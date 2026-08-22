@@ -1,9 +1,10 @@
 import sys, os
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 import json
+import hashlib
 import random
 import re
-from typing import Dict, Any
+from typing import Dict, Any, Sequence
 import numpy as np
 from prompts import schema as json_scheme
 from prompts.prompts import Prompts
@@ -13,6 +14,8 @@ from llm.controller import LLM
 from memory.controller import MemoryController
 from memory.system import MemorySystem, KeyNode, EpisodeEvent, Link
 from agent.tools import TOOLS, ToolBridge
+from experience_control.core.models import CandidatePool, MemoryBundle, ReaderResult
+from experience_control.core.task_brief import build_task_brief
 import logging
 logger = logging.getLogger(__name__)
 class Agent:
@@ -34,7 +37,7 @@ class Agent:
             tools=self.tools,
             tool_choice="auto",
             execute_tool=self.tool_bridge.call,  # bind tool executor
-            temperature=0.0,
+            temperature=config.MODEL_TEMPERATURE,
             category=category,
             model=config.RE_MODEL
         )
@@ -447,6 +450,162 @@ class Agent:
 
 
 
+    def _extract_candidate_keys_markdown(self, question: str) -> dict:
+        prompt = f"""# 当前问题
+
+{question}
+
+# 任务
+
+提取用于图记忆召回的实体、事件和属性关键词。只有问题明确给出时间范围时，才输出检索时间。
+
+# 输出格式
+
+检索时间：YYYY-MM-DD, YYYY-MM-DD；没有则写“无”
+- 关键词：一个关键词
+  备选：同义词 1、同义词 2；没有则写“无”
+"""
+        response = self.llm.chat_markdown(
+            [
+                {
+                    "role": "system",
+                    "content": "只按给定 Markdown 格式提取召回条件，不回答问题。",
+                },
+                {"role": "user", "content": prompt},
+            ],
+            temperature=config.MODEL_TEMPERATURE,
+            model=config.RE_MODEL,
+        )
+        time_match = re.search(r"^检索时间\s*[：:]\s*(.+)$", response, re.MULTILINE)
+        question_time = None
+        if time_match and time_match.group(1).strip() not in {"无", "None", "none"}:
+            question_time = self.get_time(time_match.group(1).strip())
+
+        keywords = []
+        blocks = re.finditer(
+            r"^-\s*关键词\s*[：:]\s*(.+?)\s*$"
+            r"(?:\r?\n\s*备选\s*[：:]\s*(.+?)\s*$)?",
+            response,
+            re.MULTILINE,
+        )
+        for match in blocks:
+            key = match.group(1).strip()
+            alternatives_text = (match.group(2) or "").strip()
+            alternatives = [] if alternatives_text in {"", "无"} else [
+                value.strip()
+                for value in re.split(r"[、,，]", alternatives_text)
+                if value.strip()
+            ]
+            keywords.append({"id": key, "text": key, "alternatives": alternatives})
+        if not keywords:
+            raise ValueError("candidate key extraction returned no Markdown keyword items")
+        return {"keywords": keywords, "question_time": question_time}
+
+    def retrieve_candidate_events(
+        self,
+        question: str,
+        question_emb: np.ndarray,
+        question_date: str | None,
+        candidate_k: int,
+    ) -> CandidatePool:
+        """Build a fixed event-level candidate pool without access to evaluation labels."""
+        from adapters.memory.mragent_backend import MRAgentMemoryBackend
+
+        self.memory_controller.question_emb = question_emb
+        question_keys = self._extract_candidate_keys_markdown(question)
+        query_answers = self.memory_controller.evaluate_relations_over_graph(
+            question_keys["keywords"]
+        )
+        scores: dict[str, dict[str, float]] = {}
+
+        def add(event_id: str, source: str, score: float) -> None:
+            if event_id not in self.memory.episode_events:
+                return
+            current = scores.setdefault(event_id, {})
+            current[source] = max(current.get(source, float("-inf")), float(score))
+
+        for match in query_answers["full_matches"]:
+            add(match["value_id"], "graph", match["coverage"])
+        for match in query_answers["partial_matches"]:
+            add(match["value_id"], "graph", match["coverage"])
+
+        question_time = question_keys.get("question_time")
+        if question_time:
+            for event_id in self.memory_controller.get_time_event(question_time):
+                add(event_id, "time", 1.0)
+
+        event_ids = []
+        event_embeddings = []
+        for event_id, event in self.memory.episode_events.items():
+            if event.embedding is not None:
+                event_ids.append(event_id)
+                event_embeddings.append(event.embedding)
+        if event_embeddings:
+            top_ids, top_scores, _, _ = topk_answers_by_similarity(
+                question_emb,
+                np.vstack(event_embeddings),
+                event_ids,
+                k=min(config.K1, len(event_ids)),
+            )
+            for event_id, score in zip(top_ids, top_scores):
+                add(event_id, "embedding", score)
+
+        if len(self.memory.topic_embeddings) > 0:
+            topic_ids, _, _, _ = topk_answers_by_similarity(
+                question_emb,
+                np.vstack(self.memory.topic_embeddings),
+                self.memory.topic_id_list,
+                k=min(config.TOPIC_K, len(self.memory.topic_id_list)),
+            )
+            for rank, topic_id in enumerate(topic_ids, start=1):
+                topic = self.memory.topic_dict.get(topic_id)
+                for event_id in topic.event_list if topic else ():
+                    add(event_id, "topic", 1.0 / rank)
+
+        for keyword in question_keys["keywords"]:
+            for graph_key in self.memory_controller.match_query_key_to_graph_keys(
+                keyword["text"], q_alternative=keyword["alternatives"]
+            ):
+                for event_id, _ in self.memory.key_to_values.get(graph_key, set()):
+                    add(event_id, "key_tag", 1.0)
+
+        weights = {
+            "graph": 4.0,
+            "time": 3.0,
+            "embedding": 2.0,
+            "topic": 1.0,
+            "key_tag": 0.5,
+        }
+        for event_scores in scores.values():
+            event_scores["fusion"] = sum(
+                weights[source] * max(value, 0.0)
+                for source, value in event_scores.items()
+                if source in weights
+            )
+        ranked = sorted(
+            scores.items(), key=lambda item: (-item[1]["fusion"], item[0])
+        )
+        task_id = hashlib.sha256(
+            f"{question}\n{question_date or ''}".encode("utf-8")
+        ).hexdigest()[:16]
+        return MRAgentMemoryBackend(self.memory).build_candidate_pool(
+            task_id, ranked, candidate_k
+        )
+
+    def answer_with_selected_bundles(
+        self,
+        question: str,
+        bundles: Sequence[MemoryBundle],
+        category=None,
+        question_date: str | None = None,
+    ) -> ReaderResult:
+        from experience_control.reader.fixed import FixedReader
+
+        task = build_task_brief(question, temporal_anchor=question_date)
+        return FixedReader(
+            self.llm, temperature=config.MODEL_TEMPERATURE
+        ).answer(task, bundles)
+
     def answer_question(self, question: str, category=0, question_emb=None, override_question_time=None, lm_current_date=None) -> Dict[str, Any]:
         self.memory_controller.question_emb = question_emb
         question_keys = self.extract_question_keys(question)
@@ -609,7 +768,7 @@ class Agent:
                         {"role": "system", "content": Prompts.REWRITE_SYSTEM_PROMPT + "The previous run failed with the following error:"  + last_err},
                         {"role": "user", "content": rewrite_prompt},
                     ],
-                    temperature=1.0,
+                    temperature=config.REWRITE_RETRY_TEMPERATURE,
                 )
                 self._normalize_sentence_ids(rewrite_out)  # [batch>1] fix the "-seq" of ids
                 flag, err = json_scheme.check_rewrite_json(rewrite_out, text)
@@ -617,6 +776,11 @@ class Agent:
                     break
                 else:
                     last_err = err  # keep the last error message for logging/handling
+
+        if not flag:
+            raise ValueError(
+                f"rewrite output failed schema validation after {max_tries + 1} attempts: {last_err}"
+            )
 
         return rewrite_out
 
@@ -686,7 +850,7 @@ class Agent:
                         {"role": "system", "content": Prompts.KEYWORD_SYSTEM_PROMPT+ "The previous run failed with the following error:"  + last_err},
                         {"role": "user", "content": keys_prompt},
                     ],
-                    temperature=0.5,
+                    temperature=config.KEYWORD_RETRY_TEMPERATURE,
                 )
                 # [fix] chat_text already returns a parsed dict; drop the redundant json.loads
                 flag, err = json_scheme.check_key_json(keys_out, text)
@@ -694,8 +858,11 @@ class Agent:
                     break
                 else:
                     last_err = err  # keep the last error
-                    if attempt == max_tries:
-                        flag, err = json_scheme.check_key_json(keys_out, text, replace=True)
+
+        if not flag:
+            raise ValueError(
+                f"keyword output failed schema validation after {max_tries + 1} attempts: {last_err}"
+            )
 
         # final safety check: ensure we return a dict object, not a string
         if isinstance(keys_out, str):
@@ -730,6 +897,7 @@ class Agent:
                     # write a null placeholder to keep line-index alignment with store_keyword (store_event_new handles keys=None)
                     logger.warning(f"record_rewrite[{i}] value is None; writing null placeholder")
                     f.write("null\n")
+                    f.flush()
                     continue
                 # feed only {id, text} to extract_keys, dropping the rewrite-stage tag/origin/topic/time,
                 # to avoid leaking existing tag/topic into the keyword-extraction prompt (the LLM would copy them).
@@ -742,6 +910,7 @@ class Agent:
                         filtered_sentences.append(sentence)
                 keys_out = self.extract_keys(filtered_sentences)
                 f.write(json.dumps(keys_out, ensure_ascii=False) + "\n")
+                f.flush()
 
 
 
@@ -803,7 +972,7 @@ class Agent:
                     text = self.memory.raw_text[prefix].get(origin)
 
                 # [LM] for LM, store only the user's sentences
-                if config.dataset == "LM":
+                if config.dataset == "LM" and config.LM_TURN_POLICY == "upstream_user_only":
                     if text is None:
                         continue
                     if text.split(":", 1)[0].strip() != "user":
@@ -820,7 +989,13 @@ class Agent:
 
         self.memory.add_topics(topic_sentences, eid_topic_dict, session_id)
 
-        for ps in personal_sentences:
+        for ps in personal_sentences or []:
+            if not isinstance(ps, dict):
+                logging.warning(
+                    "store_event_new: skipping malformed personal sentence "
+                    f"in session_{session_id}; expected object, got {type(ps).__name__}"
+                )
+                continue
             pid = f"D{session_id}:" + ps.get("id")
             ptext = ps.get("text")
             porigin = ps.get("origin")

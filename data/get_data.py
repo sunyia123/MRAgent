@@ -6,7 +6,9 @@ from typing import List, Dict, Any, Set
 
 logger = logging.getLogger(__name__)
 
-def get_data(dataset: str, data_path: str):
+def get_data(dataset: str, data_path: str, turn_policy: str = "upstream_user_only"):
+    if turn_policy not in {"upstream_user_only", "full"}:
+        raise ValueError(f"unsupported turn policy: {turn_policy}")
     path = Path(data_path)
     data = json.loads(path.read_text(encoding="utf-8"))
 
@@ -59,7 +61,7 @@ def get_data(dataset: str, data_path: str):
                 if not text:
                     continue
                 # [LM] for LM, keep only the user's turns
-                if dataset == "LM" and speaker != "user":
+                if dataset == "LM" and turn_policy == "upstream_user_only" and speaker != "user":
                     continue
                 if dataset == "locomo":
                     if turn.get("blip_caption") != None:
