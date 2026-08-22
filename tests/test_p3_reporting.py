@@ -98,6 +98,42 @@ def test_existing_raw_rows_with_missing_provenance_fail_readiness(tmp_path):
     assert "| raw trace 完整 | FAIL |" in report
 
 
+def test_judge_only_smoke_remains_pending_until_development_tasks_run(tmp_path):
+    usage = UsageRecorder(tmp_path / "usage.jsonl")
+    usage.record(UsageRecord("synthetic", "judge", 1, 10, 2, 0, 0.1))
+    summary = rebuild_offline_summary(
+        tmp_path / "missing-raw.jsonl",
+        tmp_path / "usage.jsonl",
+        tmp_path / "missing-judge.jsonl",
+    )
+
+    report = render_cost_report(summary)
+
+    assert "结论：**PENDING**" in report
+    assert "开发任务尚未运行；当前仅有角色：judge" in report
+
+
+def test_cost_report_renders_frozen_workload_lower_bound(tmp_path):
+    summary = rebuild_offline_summary(
+        tmp_path / "raw.jsonl", tmp_path / "usage.jsonl", tmp_path / "judge.jsonl"
+    )
+    workload = {
+        "longmemeval": {"task_count": 60, "session_count": 10, "visible_turn_count": 20},
+        "locomo": {
+            "conversation_count": 2,
+            "question_count": 304,
+            "session_count": 5,
+            "visible_turn_count": 30,
+        },
+        "preprocessing_model_call_lower_bound": 30,
+    }
+
+    report = render_cost_report(summary, workload)
+
+    assert "## 冻结工作量预检" in report
+    assert "模型调用下界：30" in report
+
+
 def test_reports_keep_missing_evidence_pending_and_explicit_failure(tmp_path):
     gate_path = tmp_path / "gates.jsonl"
     _append_jsonl(

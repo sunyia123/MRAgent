@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
+from typing import Mapping, Any
 
 from experience_control.reporting.p3_report import (
     GateResult,
@@ -77,15 +79,24 @@ def _render_gate_table(gates: tuple[GateResult, ...]) -> str:
 
 def render_gate_report(title: str, gates: tuple[GateResult, ...]) -> str:
     status = overall_status(gates)
+    gate_note = (
+        "所有关键门槛通过并完成人工审阅前，主测试入口必须保持关闭。\n\n"
+        if title == "P3 验收报告" and status != "PASS"
+        else ""
+    )
     return (
         f"# {title}\n\n"
         f"结论：**{status}**\n\n"
+        f"{gate_note}"
         f"{_render_gate_table(gates)}\n\n"
         "本报告仅由本地 append-only JSONL 证据重建；PENDING 不视为通过。\n"
     )
 
 
-def render_cost_report(summary: OfflineEvaluationSummary) -> str:
+def render_cost_report(
+    summary: OfflineEvaluationSummary,
+    workload: Mapping[str, Any] | None = None,
+) -> str:
     gates = cost_readiness_gates(summary)
     role_lines = [
         "| 角色 | 请求数 | Prompt tokens | Completion tokens | 重试 | 延迟（秒） |",
@@ -117,15 +128,38 @@ def render_cost_report(summary: OfflineEvaluationSummary) -> str:
         )
     if not summary.task_roles:
         task_role_lines.append("| 未运行 | 未运行 | 0 | 未提供 | 未提供 | 0 | 0.000 |")
+    readiness_note = (
+        "当前仅完成合成 Judge 冒烟，正式开发任务尚未运行；不得据此估算主实验预算。\n\n"
+        if summary.task_count == 0
+        else ""
+    )
+    workload_section = ""
+    if workload:
+        lm = workload["longmemeval"]
+        locomo = workload["locomo"]
+        workload_section = (
+            "\n\n## 冻结工作量预检\n\n"
+            f"- LongMemEval：{lm['task_count']} 题，{lm['session_count']} 个 session，"
+            f"{lm['visible_turn_count']} 个可见 turn。\n"
+            f"- LoCoMo：{locomo['conversation_count']} 个 conversation，"
+            f"{locomo['question_count']} 题，{locomo['session_count']} 个 session，"
+            f"{locomo['visible_turn_count']} 个可见 turn。\n"
+            "- 仅 rewrite+keyword 预处理的模型调用下界："
+            f"{workload['preprocessing_model_call_lower_bound']}；"
+            "尚未包含候选查询、D0—D6、E0—E6、Reader、Reviewer 与 Judge。"
+        )
     return (
         "# 成本与评价就绪报告\n\n"
         f"结论：**{overall_status(gates)}**\n\n"
+        f"{readiness_note}"
         f"{_render_gate_table(gates)}\n\n"
         "## 按角色观测\n\n"
         + "\n".join(role_lines)
         + "\n\n## 单题、单角色观测\n\n"
         + "\n".join(task_role_lines)
-        + "\n\n费用：未记录，未根据 token 推算。\n"
+        + "\n\n费用：未记录，未根据 token 推算。"
+        + workload_section
+        + "\n"
     )
 
 
@@ -133,6 +167,7 @@ def write_p3_reports(
     output_dir: str | Path,
     gate_evidence_path: str | Path,
     summary: OfflineEvaluationSummary,
+    workload: Mapping[str, Any] | None = None,
 ) -> dict[str, Path]:
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
@@ -152,7 +187,7 @@ def write_p3_reports(
         written[report] = target
 
     cost_target = output / "04_cost_and_evaluation_readiness.md"
-    cost_target.write_text(render_cost_report(summary), encoding="utf-8")
+    cost_target.write_text(render_cost_report(summary, workload), encoding="utf-8")
     written["cost"] = cost_target
     return written
 
@@ -166,12 +201,18 @@ def main() -> None:
     parser.add_argument("--judge", required=True)
     parser.add_argument("--gate-evidence", required=True)
     parser.add_argument("--output-dir", default="reports")
+    parser.add_argument("--workload")
     args = parser.parse_args()
 
     from experience_control.reporting.p3_report import rebuild_offline_summary
 
     summary = rebuild_offline_summary(args.raw_results, args.usage, args.judge)
-    write_p3_reports(args.output_dir, args.gate_evidence, summary)
+    workload = (
+        None
+        if args.workload is None
+        else json.loads(Path(args.workload).read_text(encoding="utf-8"))
+    )
+    write_p3_reports(args.output_dir, args.gate_evidence, summary, workload)
 
 
 if __name__ == "__main__":

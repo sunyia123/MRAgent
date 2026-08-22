@@ -228,7 +228,9 @@ def cost_readiness_gates(
     observed_roles = {role.role for role in summary.roles}
     missing_roles = sorted(set(required_roles) - observed_roles)
     role_status: GateStatus
-    if not summary.roles:
+    if summary.task_count == 0:
+        role_status = "PENDING"
+    elif not summary.roles:
         role_status = "PENDING"
     else:
         role_status = "PASS" if not missing_roles else "FAIL"
@@ -236,7 +238,10 @@ def cost_readiness_gates(
         "模型角色分别统计请求、token、重试和延迟",
         role_status,
         (
-            "已记录角色：" + ", ".join(sorted(observed_roles))
+            "开发任务尚未运行；当前仅有角色："
+            + ", ".join(sorted(observed_roles))
+            if summary.task_count == 0 and summary.roles
+            else "已记录角色：" + ", ".join(sorted(observed_roles))
             if not missing_roles
             else "缺少角色：" + ", ".join(missing_roles)
         )
