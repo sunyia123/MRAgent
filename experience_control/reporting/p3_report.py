@@ -74,7 +74,7 @@ def read_jsonl(path: str | Path) -> tuple[dict, ...]:
 def _task_ids(rows: Iterable[dict]) -> set[str]:
     task_ids = set()
     for row in rows:
-        task_id = row.get("task_id")
+        task_id = row.get("run_task_id", row.get("task_id"))
         if not isinstance(task_id, str) or not task_id:
             raise ValueError("every raw result must have a non-empty task_id")
         task_ids.add(task_id)
@@ -103,7 +103,12 @@ def rebuild_offline_summary(
 ) -> OfflineEvaluationSummary:
     """Rebuild evaluation and role cost coverage without invoking any model."""
 
-    raw_rows = read_jsonl(raw_results_path)
+    raw_rows = tuple(
+        row
+        for row in read_jsonl(raw_results_path)
+        if row.get("phase") == "offline_evaluation"
+        or (row.get("phase") is None and row.get("stage") in {None, "complete"})
+    )
     task_ids = _task_ids(raw_rows)
     metric_fields = {
         "answer_f1",
@@ -111,7 +116,9 @@ def rebuild_offline_summary(
         "turn_evidence_recall",
     }
     metric_task_ids = {
-        row["task_id"] for row in raw_rows if metric_fields.issubset(row)
+        row.get("run_task_id", row["task_id"])
+        for row in raw_rows
+        if metric_fields.issubset(row)
     }
     judge_task_ids = _judge_task_ids(read_jsonl(judge_path))
 
