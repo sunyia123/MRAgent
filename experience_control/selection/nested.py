@@ -25,7 +25,7 @@ from experience_control.selection.token_counter import fixed_token_count
 
 PROMPT_VERSIONS = {
     "static_task": "static-task-v1",
-    "l3_independent": "l3-independent-v1",
+    "l3_independent": "l3-independent-v2-explicit-single-label",
     "l4_incremental": "set-conditioned-selector-v1-no-brief-update",
     "l5_batch_pair": "l5-batch-pair-v1",
     "l6_batch_control": "l6-batch-independent-control-v1",
@@ -140,7 +140,7 @@ class IndependentSelector:
 
 # 输出格式
 
-独立判断：独立充分、可能需要组合或排除
+独立判断：只填写以下三项中的一项——独立充分 / 可能需要组合 / 排除
 理由：一句具体理由
 """
         parsed = call_markdown_with_parse_retries(

@@ -78,6 +78,7 @@ def test_l3_uses_one_static_task_and_never_exposes_selected_or_other_candidates(
     assert result["model_call_count"] == 4
     for index, call in enumerate(model.calls, start=1):
         prompt = call[1]["content"]
+        assert "只填写以下三项中的一项" in prompt
         assert "当前已经选择的经验" not in prompt
         assert f"fact {index}" in prompt
         assert all(
