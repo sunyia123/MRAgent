@@ -9,6 +9,7 @@ from experience_control.reporting.p3_report import (
     read_jsonl,
     rebuild_offline_summary,
 )
+from experience_control.reporting.longmemeval_scientific import write_report
 
 __all__ = [
     "GateResult",
@@ -20,4 +21,5 @@ __all__ = [
     "overall_status",
     "read_jsonl",
     "rebuild_offline_summary",
+    "write_report",
 ]

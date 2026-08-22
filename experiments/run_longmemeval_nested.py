@@ -181,6 +181,8 @@ class NestedLongMemEvalRunner:
         embedder: Embedder,
         model_factory: ModelFactory,
         config: NestedExperimentConfig | None = None,
+        report_path: Path | None = None,
+        report_roots: Sequence[tuple[str, Path, int]] | None = None,
     ):
         self.manifest = dict(manifest)
         self.commit = commit
@@ -190,6 +192,8 @@ class NestedLongMemEvalRunner:
         self.embedder = embedder
         self.model_factory = model_factory
         self.config = config or NestedExperimentConfig()
+        self.report_path = report_path
+        self.report_roots = tuple(report_roots or ())
         expected = list(self.manifest["ids"])
         if [task.task_id for task in self.online_tasks] != expected:
             raise ValueError("online task order must exactly match the frozen manifest")
@@ -480,6 +484,22 @@ class NestedLongMemEvalRunner:
                 row = self._run_task(task, last_success)
                 append_jsonl(results_path, row)
                 last_success = task.task_id
+                completed_count = len(jsonl_rows(results_path))
+                if self.report_path is not None and (
+                    completed_count % 10 == 0
+                    or completed_count == len(self.online_tasks)
+                ):
+                    from experience_control.reporting.longmemeval_scientific import (
+                        write_report,
+                    )
+
+                    write_report(
+                        output_roots=self.report_roots
+                        or (
+                            (str(self.manifest["split"]), self.output_root, len(self.online_tasks)),
+                        ),
+                        report_path=self.report_path,
+                    )
             except Exception as error:
                 append_jsonl(
                     self.output_root / "failures.jsonl",
@@ -600,6 +620,11 @@ def run_cli(split: str, *, limit: int | None = None) -> int:
     by_id = {value["task_id"]: value for value in online_values}
     ordered = [to_online_task(by_id[task_id]) for task_id in manifest["ids"]]
     model_factory, embedder = _real_dependencies()
+    report_roots = (
+        ("development", scientific_output_root(commit, "dev60"), 60),
+    )
+    if split == "main_test":
+        report_roots += (("main_test", output_root, 440),)
     runner = NestedLongMemEvalRunner(
         manifest=manifest,
         commit=commit,
@@ -609,6 +634,8 @@ def run_cli(split: str, *, limit: int | None = None) -> int:
         embedder=embedder,
         model_factory=model_factory,
         config=config,
+        report_path=ROOT / "reports" / "LongMemEval_经验选择结果.md",
+        report_roots=report_roots,
     )
     return runner.run(limit=limit)
 
