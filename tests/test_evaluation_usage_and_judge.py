@@ -121,6 +121,67 @@ def test_role_tracked_model_consumes_provider_usage(tmp_path):
     assert usage.completion_tokens == 1
 
 
+def test_role_tracked_model_records_failed_provider_attempt(tmp_path):
+    class FailingProvider:
+        def chat_markdown(self, messages, *, temperature):
+            raise RuntimeError("provider failed")
+
+        def consume_markdown_usage(self):
+            return {
+                "prompt_tokens": None,
+                "completion_tokens": None,
+                "retries": 1,
+            }
+
+    recorder = UsageRecorder(tmp_path / "usage.jsonl")
+    tracked = RoleTrackedMarkdownModel(
+        FailingProvider(),
+        task_id="q-failed",
+        role="reader",
+        usage_recorder=recorder,
+    )
+
+    with pytest.raises(RuntimeError, match="provider failed"):
+        tracked.chat_markdown([], temperature=0.1)
+
+    usage = recorder.records()[0]
+    assert usage.request_count == 2
+    assert usage.retries == 1
+    assert usage.prompt_tokens is None
+
+
+def test_judge_consumes_plain_provider_usage(tmp_path):
+    class ProviderJudge(SequenceJudgeModel):
+        def __init__(self):
+            super().__init__(["判定：正确\n理由：语义一致。"])
+            self.usage = {
+                "prompt_tokens": 14,
+                "completion_tokens": 3,
+                "retries": 0,
+            }
+
+        def consume_markdown_usage(self):
+            value = self.usage
+            self.usage = None
+            return value
+
+    recorder = UsageRecorder(tmp_path / "usage.jsonl")
+    runner = JudgeRunner(
+        ProviderJudge(), tmp_path / "judge.jsonl", usage_recorder=recorder
+    )
+
+    runner.evaluate_offline(
+        task_id="q-provider",
+        question="去了哪里？",
+        reference_answer="上海",
+        predicted_answer="上海",
+    )
+
+    usage = recorder.records()[0]
+    assert usage.prompt_tokens == 14
+    assert usage.completion_tokens == 3
+
+
 def test_offline_judge_retries_markdown_parse_records_usage_and_caches(
     tmp_path, monkeypatch
 ):

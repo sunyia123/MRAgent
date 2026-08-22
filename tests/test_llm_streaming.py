@@ -64,3 +64,26 @@ def test_nonstream_markdown_exposes_provider_usage_once(monkeypatch):
         "retries": 0,
     }
     assert llm.consume_markdown_usage() is None
+
+
+def test_nonstream_markdown_exposes_failed_attempt_count(monkeypatch):
+    llm = object.__new__(LLM)
+    llm._last_call_attempts = 0
+    llm._last_markdown_usage = None
+
+    def fail_chat_with_tool(**kwargs):
+        llm._last_call_attempts = 2
+        raise RuntimeError("failed")
+
+    llm.chat_with_tool = fail_chat_with_tool
+    monkeypatch.setattr(config, "LLM_STREAM_TEXT", False)
+
+    import pytest
+
+    with pytest.raises(RuntimeError, match="failed"):
+        llm.chat_markdown([], temperature=0.1)
+    assert llm.consume_markdown_usage() == {
+        "prompt_tokens": None,
+        "completion_tokens": None,
+        "retries": 1,
+    }

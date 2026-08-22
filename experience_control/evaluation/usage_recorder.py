@@ -152,7 +152,27 @@ class RoleTrackedMarkdownModel:
         self, messages: list[dict[str, str]], *, temperature: float
     ) -> str:
         started_at = perf_counter()
-        response = self.model.chat_markdown(messages, temperature=temperature)
+        try:
+            response = self.model.chat_markdown(messages, temperature=temperature)
+        except Exception:
+            provider_usage = None
+            consume_usage = getattr(self.model, "consume_markdown_usage", None)
+            if callable(consume_usage):
+                provider_usage = consume_usage()
+            provider_usage = provider_usage or {}
+            retries = int(provider_usage.get("retries", 0))
+            self.usage_recorder.record(
+                UsageRecord(
+                    task_id=self.task_id,
+                    role=self.role,
+                    request_count=retries + 1,
+                    prompt_tokens=provider_usage.get("prompt_tokens"),
+                    completion_tokens=provider_usage.get("completion_tokens"),
+                    retries=retries,
+                    latency_seconds=perf_counter() - started_at,
+                )
+            )
+            raise
         latency_seconds = perf_counter() - started_at
 
         if isinstance(response, MarkdownCallResult):

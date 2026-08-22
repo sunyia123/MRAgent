@@ -47,12 +47,12 @@ class JudgeRunner:
         cache_path: str | Path,
         *,
         usage_recorder: UsageRecorder | None = None,
-        temperature: float = 0.0,
+        temperature: float = 0.1,
         max_parse_retries: int = 2,
         judge_id: str = "fixed-markdown-judge",
     ):
-        if max_parse_retries < 0:
-            raise ValueError("max_parse_retries cannot be negative")
+        if not 0 <= max_parse_retries <= 2:
+            raise ValueError("max_parse_retries must be between 0 and 2")
         self.model = model
         self.cache_path = Path(cache_path)
         self.usage_recorder = usage_recorder
@@ -199,7 +199,20 @@ class JudgeRunner:
                     )
                 else:
                     content = response
-                    token_observations.append((None, None))
+                    provider_usage = None
+                    consume_usage = getattr(
+                        self.model, "consume_markdown_usage", None
+                    )
+                    if callable(consume_usage):
+                        provider_usage = consume_usage()
+                    provider_usage = provider_usage or {}
+                    request_count += int(provider_usage.get("retries", 0))
+                    token_observations.append(
+                        (
+                            provider_usage.get("prompt_tokens"),
+                            provider_usage.get("completion_tokens"),
+                        )
+                    )
                 try:
                     result = self._parse(task_id, content)
                     break

@@ -83,9 +83,9 @@ class LLM:
 
         last_exc: Optional[Exception] = None
         for attempt in range(1, max_retries + 1):
+            self._last_call_attempts = attempt
             try:
                 resp =  self.client.chat.completions.create(**req)
-                self._last_call_attempts = attempt
                 return resp
             except APIStatusError as e:
                 status = getattr(e, "status_code", None)
@@ -324,12 +324,20 @@ class LLM:
         self._last_markdown_usage = None
         if config.LLM_STREAM_TEXT:
             return self._stream_text(messages, model, temperature)
-        comp = self.chat_with_tool(
-            messages=messages,
-            model=model,
-            use_tool=False,
-            temperature=temperature,
-        )
+        try:
+            comp = self.chat_with_tool(
+                messages=messages,
+                model=model,
+                use_tool=False,
+                temperature=temperature,
+            )
+        except Exception:
+            self._last_markdown_usage = {
+                "prompt_tokens": None,
+                "completion_tokens": None,
+                "retries": max(0, self._last_call_attempts - 1),
+            }
+            raise
         if comp is None or not getattr(comp, "choices", None):
             raise RuntimeError("model returned no Markdown response")
         usage = getattr(comp, "usage", None)
