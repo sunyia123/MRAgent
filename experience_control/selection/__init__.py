@@ -11,6 +11,14 @@ from experience_control.selection.controller import (
     build_selection_controller,
 )
 from experience_control.selection.pair_resolver import PairResolver
+from experience_control.selection.nested import (
+    DerivedSelection,
+    IndependentSelector,
+    build_static_task,
+    derive_l5_l6,
+    run_l3,
+    run_l4,
+)
 from experience_control.selection.pointwise import PointwiseSelector
 from experience_control.selection.set_conditioned import SetConditionedSelector
 from experience_control.selection.token_counter import (
@@ -28,6 +36,12 @@ __all__ = [
     "build_selection_controller",
     "SelectionRun",
     "PairResolver",
+    "DerivedSelection",
+    "IndependentSelector",
+    "build_static_task",
+    "derive_l5_l6",
+    "run_l3",
+    "run_l4",
     "PointwiseSelector",
     "SetConditionedSelector",
     "TOKEN_COUNTER_VERSION",
