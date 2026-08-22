@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from time import perf_counter
 
 
 @dataclass(frozen=True)
@@ -127,3 +128,55 @@ class UsageRecorder:
                 latency_seconds=sum(record.latency_seconds for record in records),
             )
         return summaries
+
+
+class RoleTrackedMarkdownModel:
+    """Record one role-scoped usage row for every provider call."""
+
+    def __init__(
+        self,
+        model,
+        *,
+        task_id: str,
+        role: str,
+        usage_recorder: UsageRecorder,
+    ):
+        if not task_id or not role:
+            raise ValueError("task_id and role must be non-empty")
+        self.model = model
+        self.task_id = task_id
+        self.role = role
+        self.usage_recorder = usage_recorder
+
+    def chat_markdown(
+        self, messages: list[dict[str, str]], *, temperature: float
+    ) -> str:
+        started_at = perf_counter()
+        response = self.model.chat_markdown(messages, temperature=temperature)
+        latency_seconds = perf_counter() - started_at
+
+        if isinstance(response, MarkdownCallResult):
+            content = response.content
+            prompt_tokens = response.prompt_tokens
+            completion_tokens = response.completion_tokens
+            retries = response.retries
+        else:
+            content = response
+            prompt_tokens = None
+            completion_tokens = None
+            retries = 0
+
+        if not isinstance(content, str):
+            raise TypeError("chat_markdown must return str or MarkdownCallResult")
+        self.usage_recorder.record(
+            UsageRecord(
+                task_id=self.task_id,
+                role=self.role,
+                request_count=retries + 1,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                retries=retries,
+                latency_seconds=latency_seconds,
+            )
+        )
+        return content

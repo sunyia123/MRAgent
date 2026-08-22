@@ -5,6 +5,7 @@ import pytest
 from experience_control.evaluation import (
     JudgeRunner,
     MarkdownCallResult,
+    RoleTrackedMarkdownModel,
     UsageRecord,
     UsageRecorder,
     compute_task_metrics,
@@ -37,6 +38,58 @@ def test_usage_recorder_keeps_roles_separate_and_preserves_null_tokens(tmp_path)
     assert summaries["selector"].completion_tokens is None
     assert summaries["reader"].prompt_tokens == 8
     assert len(recorder.records()) == 3
+
+
+def test_role_tracked_model_records_provider_usage_and_returns_markdown(
+    tmp_path, monkeypatch
+):
+    model = SequenceJudgeModel(
+        [MarkdownCallResult("判断：纳入", 21, 4, retries=1)]
+    )
+    recorder = UsageRecorder(tmp_path / "usage.jsonl")
+    clock = iter((5.0, 5.75))
+    monkeypatch.setattr(
+        "experience_control.evaluation.usage_recorder.perf_counter",
+        lambda: next(clock),
+    )
+    tracked = RoleTrackedMarkdownModel(
+        model,
+        task_id="q-selector",
+        role="selector",
+        usage_recorder=recorder,
+    )
+
+    response = tracked.chat_markdown(
+        [{"role": "user", "content": "# 判断"}], temperature=0.1
+    )
+
+    assert response == "判断：纳入"
+    usage = recorder.records()[0]
+    assert usage.task_id == "q-selector"
+    assert usage.role == "selector"
+    assert usage.request_count == 2
+    assert usage.retries == 1
+    assert usage.prompt_tokens == 21
+    assert usage.completion_tokens == 4
+    assert usage.latency_seconds == pytest.approx(0.75)
+
+
+def test_role_tracked_model_preserves_unknown_tokens(tmp_path):
+    model = SequenceJudgeModel(["自然语言 Markdown"])
+    recorder = UsageRecorder(tmp_path / "usage.jsonl")
+    tracked = RoleTrackedMarkdownModel(
+        model,
+        task_id="q-reader",
+        role="reader",
+        usage_recorder=recorder,
+    )
+
+    assert (
+        tracked.chat_markdown([], temperature=0.1) == "自然语言 Markdown"
+    )
+    usage = recorder.records()[0]
+    assert usage.prompt_tokens is None
+    assert usage.completion_tokens is None
 
 
 def test_offline_judge_retries_markdown_parse_records_usage_and_caches(

@@ -7,6 +7,7 @@ from experience_control.evaluation.task_metrics import (
 )
 from experience_control.evaluation.usage_recorder import (
     MarkdownCallResult,
+    RoleTrackedMarkdownModel,
     RoleUsageSummary,
     UsageRecord,
     UsageRecorder,
@@ -16,6 +17,7 @@ __all__ = [
     "JudgeResult",
     "JudgeRunner",
     "MarkdownCallResult",
+    "RoleTrackedMarkdownModel",
     "RoleUsageSummary",
     "TaskMetrics",
     "UsageRecord",
