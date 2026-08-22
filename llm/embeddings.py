@@ -92,12 +92,22 @@ def get_openai_embedding(
             started_at = time.perf_counter()
             try:
                 resp = client.embeddings.create(model=model, input=batch)
-                usage_path = os.getenv("P3_EMBEDDING_USAGE_LOG_PATH", "").strip()
+                usage_path = (
+                    os.getenv("EXPERIENCE_EMBEDDING_USAGE_LOG_PATH")
+                    or os.getenv("P3_EMBEDDING_USAGE_LOG_PATH", "")
+                ).strip()
                 if usage_path:
                     usage = getattr(resp, "usage", None)
                     record = {
-                        "task_id": os.getenv("P3_EMBEDDING_TASK_ID", "unscoped"),
-                        "role": "shared_preprocess_embedding",
+                        "task_id": os.getenv(
+                            "EXPERIENCE_EMBEDDING_TASK_ID",
+                            os.getenv("P3_EMBEDDING_TASK_ID", "unscoped"),
+                        ),
+                        "role": (
+                            "embedding"
+                            if os.getenv("EXPERIENCE_EMBEDDING_USAGE_LOG_PATH")
+                            else "shared_preprocess_embedding"
+                        ),
                         "request_count": 1,
                         "prompt_tokens": getattr(usage, "prompt_tokens", None),
                         "completion_tokens": 0,
@@ -119,11 +129,21 @@ def get_openai_embedding(
                 break  # success; exit the retry loop
 
             except (RateLimitError, APIStatusError, OpenAIError, TimeoutError) as e:
-                usage_path = os.getenv("P3_EMBEDDING_USAGE_LOG_PATH", "").strip()
+                usage_path = (
+                    os.getenv("EXPERIENCE_EMBEDDING_USAGE_LOG_PATH")
+                    or os.getenv("P3_EMBEDDING_USAGE_LOG_PATH", "")
+                ).strip()
                 if usage_path:
                     record = {
-                        "task_id": os.getenv("P3_EMBEDDING_TASK_ID", "unscoped"),
-                        "role": "shared_preprocess_embedding",
+                        "task_id": os.getenv(
+                            "EXPERIENCE_EMBEDDING_TASK_ID",
+                            os.getenv("P3_EMBEDDING_TASK_ID", "unscoped"),
+                        ),
+                        "role": (
+                            "embedding"
+                            if os.getenv("EXPERIENCE_EMBEDDING_USAGE_LOG_PATH")
+                            else "shared_preprocess_embedding"
+                        ),
                         "request_count": 1,
                         "prompt_tokens": None,
                         "completion_tokens": None,

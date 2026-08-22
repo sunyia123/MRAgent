@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import re
 from dataclasses import asdict, dataclass
@@ -365,6 +366,12 @@ def _derive(
     cards = "\n\n".join(render_memory_card(bundle) for bundle in pending)
     current = "\n\n".join(render_memory_card(bundle) for bundle in l4.selected_bundles) or "无"
     if condition_id == "L5":
+        pair_lines = "\n".join(
+            f"{index}. {left.memory_id} + {right.memory_id}"
+            for index, (left, right) in enumerate(
+                itertools.combinations(pending, 2), start=1
+            )
+        )
         prompt = f"""# 当前问题
 
 {task.raw_question}
@@ -376,6 +383,10 @@ def _derive(
 # 待组合候选（冻结顺序）
 
 {cards}
+
+# 本次批量检查的候选对（最多六对）
+
+{pair_lines}
 
 # 判断要求
 

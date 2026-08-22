@@ -32,7 +32,9 @@ def _manifest(source, *, split="development", count=1):
 
 def test_online_boundary_rejects_nested_evaluation_fields():
     with pytest.raises(ValueError, match="forbidden online field"):
-        common.assert_online_only({"sessions": [{"turns": [{"gold_answer": "x"}]}]})
+        common.assert_online_only(
+            {"sessions": ({"turns": ({"gold_answer": "x"},)},)}
+        )
 
 
 def test_prepare_writes_separate_immutable_online_and_evaluation(tmp_path, monkeypatch):

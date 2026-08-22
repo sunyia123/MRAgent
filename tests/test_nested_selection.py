@@ -151,6 +151,7 @@ def test_l5_l6_reuse_l4_and_make_one_matched_extra_call_each():
 
     assert len(l4_model.calls) == 3
     assert len(pair_model.calls) == len(control_model.calls) == 1
+    assert "RT-D1-2 + RT-D1-3" in pair_model.calls[0][1]["content"]
     assert l5.extra_model_call_count == l6.extra_model_call_count == 1
     assert l5.extra_trace["candidate_ids"] == l6.extra_trace["candidate_ids"]
     assert [bundle.memory_id for bundle in l5.selected_bundles] == [

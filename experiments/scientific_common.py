@@ -51,7 +51,7 @@ def assert_online_only(value: object, path: str = "online") -> None:
             ):
                 raise ValueError(f"forbidden online field at {path}: {key}")
             assert_online_only(child, f"{path}.{key}")
-    elif isinstance(value, list):
+    elif isinstance(value, (list, tuple)):
         for index, child in enumerate(value):
             assert_online_only(child, f"{path}[{index}]")
 
@@ -139,4 +139,3 @@ def to_online_task(value: Mapping[str, Any]) -> OnlineTask:
         temporal_anchor=value.get("temporal_anchor"),
         sessions=tuple(value.get("sessions", ())),
     )
-
