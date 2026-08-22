@@ -589,24 +589,25 @@ class Agent:
             f"{question}\n{question_date or ''}".encode("utf-8")
         ).hexdigest()[:16]
         backend = MRAgentMemoryBackend(self.memory)
-        full_pool = backend.build_candidate_pool(
-            task_id, ranked, max(candidate_k, len(ranked))
-        )
-        self.last_candidate_trace = tuple(
-            {
-                "rank": rank,
-                "memory_id": bundle.memory_id,
-                "source_turn_ids": list(bundle.source_turn_ids),
-                "retrieval_scores": dict(bundle.retrieval_scores),
-            }
-            for rank, bundle in enumerate(full_pool.candidates, start=1)
-        )
-        return CandidatePool(
-            task_id=full_pool.task_id,
-            candidates=full_pool.candidates[:candidate_k],
-            candidate_k=candidate_k,
-            retrieval_policy=full_pool.retrieval_policy,
-            source_commit=full_pool.source_commit,
+        trace = []
+        seen_bundle_ids = set()
+        for event_id, event_scores in ranked:
+            bundle_id = f"M-{backend._event_prefix(event_id)}"
+            if bundle_id in seen_bundle_ids:
+                continue
+            event = self.memory.episode_events[event_id]
+            trace.append(
+                {
+                    "rank": len(trace) + 1,
+                    "memory_id": bundle_id,
+                    "source_turn_ids": list(backend._origin_ids(event.origin)),
+                    "retrieval_scores": dict(event_scores),
+                }
+            )
+            seen_bundle_ids.add(bundle_id)
+        self.last_candidate_trace = tuple(trace)
+        return backend.build_candidate_pool(
+            task_id, ranked, candidate_k
         )
 
     def answer_with_selected_bundles(
