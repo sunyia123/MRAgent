@@ -92,6 +92,35 @@ def test_role_tracked_model_preserves_unknown_tokens(tmp_path):
     assert usage.completion_tokens is None
 
 
+def test_role_tracked_model_consumes_provider_usage(tmp_path):
+    class ProviderModel(SequenceJudgeModel):
+        def __init__(self):
+            super().__init__(["完成"])
+            self.usage = {
+                "prompt_tokens": 9,
+                "completion_tokens": 1,
+                "retries": 0,
+            }
+
+        def consume_markdown_usage(self):
+            value = self.usage
+            self.usage = None
+            return value
+
+    recorder = UsageRecorder(tmp_path / "usage.jsonl")
+    tracked = RoleTrackedMarkdownModel(
+        ProviderModel(),
+        task_id="q-reviewer",
+        role="reviewer",
+        usage_recorder=recorder,
+    )
+
+    assert tracked.chat_markdown([], temperature=0.1) == "完成"
+    usage = recorder.records()[0]
+    assert usage.prompt_tokens == 9
+    assert usage.completion_tokens == 1
+
+
 def test_offline_judge_retries_markdown_parse_records_usage_and_caches(
     tmp_path, monkeypatch
 ):

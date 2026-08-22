@@ -39,3 +39,28 @@ def test_stream_text_collects_content_and_applies_bounded_provider_options(monke
     assert completions.request["stream"] is True
     assert completions.request["max_tokens"] == 4096
     assert completions.request["extra_body"] == {"enable_thinking": False}
+
+
+def test_nonstream_markdown_exposes_provider_usage_once(monkeypatch):
+    llm = object.__new__(LLM)
+    llm._last_call_attempts = 0
+    llm._last_markdown_usage = None
+    completion = SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content="# 完成"))],
+        usage=SimpleNamespace(prompt_tokens=15, completion_tokens=2),
+    )
+
+    def fake_chat_with_tool(**kwargs):
+        llm._last_call_attempts = 1
+        return completion
+
+    llm.chat_with_tool = fake_chat_with_tool
+    monkeypatch.setattr(config, "LLM_STREAM_TEXT", False)
+
+    assert llm.chat_markdown([], temperature=0.1) == "# 完成"
+    assert llm.consume_markdown_usage() == {
+        "prompt_tokens": 15,
+        "completion_tokens": 2,
+        "retries": 0,
+    }
+    assert llm.consume_markdown_usage() is None

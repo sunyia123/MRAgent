@@ -162,9 +162,14 @@ class RoleTrackedMarkdownModel:
             retries = response.retries
         else:
             content = response
-            prompt_tokens = None
-            completion_tokens = None
-            retries = 0
+            provider_usage = None
+            consume_usage = getattr(self.model, "consume_markdown_usage", None)
+            if callable(consume_usage):
+                provider_usage = consume_usage()
+            provider_usage = provider_usage or {}
+            prompt_tokens = provider_usage.get("prompt_tokens")
+            completion_tokens = provider_usage.get("completion_tokens")
+            retries = int(provider_usage.get("retries", 0))
 
         if not isinstance(content, str):
             raise TypeError("chat_markdown must return str or MarkdownCallResult")

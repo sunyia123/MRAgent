@@ -17,6 +17,8 @@ class LLM:
                              timeout=config.LLM_TIMEOUT_SECONDS,
                              max_retries=config.LLM_SDK_MAX_RETRIES)
         self.model = config.MODEL
+        self._last_call_attempts = 0
+        self._last_markdown_usage = None
 
     def _stream_text(self, messages, model, temperature) -> str:
         request = {
@@ -83,6 +85,7 @@ class LLM:
         for attempt in range(1, max_retries + 1):
             try:
                 resp =  self.client.chat.completions.create(**req)
+                self._last_call_attempts = attempt
                 return resp
             except APIStatusError as e:
                 status = getattr(e, "status_code", None)
@@ -318,6 +321,7 @@ class LLM:
             model: str = config.MODEL,
     ) -> str:
         """Return unparsed natural-language Markdown for experience-control calls."""
+        self._last_markdown_usage = None
         if config.LLM_STREAM_TEXT:
             return self._stream_text(messages, model, temperature)
         comp = self.chat_with_tool(
@@ -328,6 +332,12 @@ class LLM:
         )
         if comp is None or not getattr(comp, "choices", None):
             raise RuntimeError("model returned no Markdown response")
+        usage = getattr(comp, "usage", None)
+        self._last_markdown_usage = {
+            "prompt_tokens": getattr(usage, "prompt_tokens", None),
+            "completion_tokens": getattr(usage, "completion_tokens", None),
+            "retries": max(0, self._last_call_attempts - 1),
+        }
         content = comp.choices[0].message.content
         if isinstance(content, list):
             return "".join(
@@ -336,6 +346,12 @@ class LLM:
                 if getattr(part, "type", "") == "text"
             )
         return content or ""
+
+    def consume_markdown_usage(self):
+        """Return and clear usage for the immediately preceding Markdown call."""
+        usage = self._last_markdown_usage
+        self._last_markdown_usage = None
+        return usage
 
 
 
