@@ -36,6 +36,7 @@ class JudgeResult:
     rationale: str
     raw_response: str
     cached: bool = False
+    cache_key: str = ""
 
 
 class JudgeRunner:
@@ -113,7 +114,9 @@ class JudgeRunner:
             "judge_id": self.judge_id,
             "prompt_version": PROMPT_VERSION,
             "temperature": self.temperature,
-            **judge_input,
+            "question": judge_input["question"],
+            "reference_answer": judge_input["reference_answer"],
+            "predicted_answer": judge_input["predicted_answer"],
         }
         canonical = json.dumps(
             payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
@@ -164,7 +167,9 @@ class JudgeRunner:
         cache_key = self._cache_key(judge_input)
         cached = self._cached(cache_key)
         if cached is not None:
-            return replace(cached, cached=True)
+            return replace(
+                cached, task_id=task_id, cached=True, cache_key=cache_key
+            )
 
         messages = [
             {
@@ -264,5 +269,6 @@ class JudgeRunner:
                 )
 
         assert result is not None
+        result = replace(result, cache_key=cache_key)
         self._store(cache_key, judge_input, result)
         return result
