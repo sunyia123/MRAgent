@@ -16,7 +16,7 @@ from experience_control.selection.common import (
 from experience_control.selection.token_counter import fixed_token_count
 
 
-PROMPT_VERSION = "longmemeval-context-mvp-set-selector-v1"
+PROMPT_VERSION = "longmemeval-context-minimal-set-selector-v2"
 
 _SYSTEM_PROMPTS = {
     "en-US": """You are an experience-set selector. Select experiences only; do not answer the task and do not access gold answers, official evidence labels, official question types, or evaluation results.
@@ -29,6 +29,11 @@ The subset of candidate experiences actually provided to the task executor. It m
 
 Set selection:
 Directly choose the smallest subset of candidate experiences expected to be sufficient for the current task under the fixed item and token budgets. Do not add a second experience when one is sufficient, and select an empty set when no candidate is appropriate.
+
+Minimality requirements:
+1. Task–environment context describes constraints; it is not evidence.
+2. Every selected experience must contribute a distinct fact or constraint that is necessary for answering the task.
+3. If removing one selected experience would leave all required information covered, omit that experience.
 
 Sufficiency:
 The selected set covers the facts, time constraints, entity constraints, and state conditions needed to answer the task, without unresolved critical information.
@@ -45,6 +50,11 @@ Use only the current dynamic input and follow the fixed Markdown output format e
 集合选择：
 在固定经验条数和 token 预算下，直接选择预计足以支持当前任务的最小候选子集。一条经验足够时不要增加第二条，没有合适经验时选择空集。
 
+最小性要求：
+1. 任务—环境信息只描述约束，不是回答证据。
+2. 每条入选经验都必须提供回答所必需且其他入选经验没有提供的事实或约束。
+3. 删除某条经验后若所需信息仍然完整，则必须省略该经验。
+
 充分性：
 所选集合覆盖任务所需的事实、时间约束、实体约束和状态条件，不存在尚未解决的关键信息。
 
@@ -57,6 +67,7 @@ _HEADINGS = {
         "sufficiency": "Set Sufficiency",
         "confidence": "Selection Confidence",
         "missing": "Missing Information",
+        "contributions": "Unique Contribution of Each Selected Experience",
         "rationale": "Selection Rationale",
     },
     "zh-CN": {
@@ -64,6 +75,7 @@ _HEADINGS = {
         "sufficiency": "集合充分性",
         "confidence": "选择置信度",
         "missing": "缺失信息",
+        "contributions": "每条入选经验的独有贡献",
         "rationale": "选择依据",
     },
 }
@@ -94,6 +106,10 @@ class ContextMvpSelectionRun:
             "sufficiency": self.result.sufficiency,
             "confidence": self.result.confidence,
             "missing_information": list(self.result.missing_information),
+            "unique_contributions": [
+                {"memory_id": memory_id, "contribution": contribution}
+                for memory_id, contribution in self.result.unique_contributions
+            ],
             "selection_rationale": self.result.verification_reason,
             "relation_claims": [],
             "matched_rule_ids": [],
@@ -137,6 +153,27 @@ def _bullets(value: str) -> tuple[str, ...]:
     if not items and value.strip() not in {"- None", "- 无"}:
         raise MarkdownParseError("section must use Markdown bullet lines or None")
     return items
+
+
+def _unique_contributions(
+    value: str, selected: tuple[str, ...]
+) -> tuple[tuple[str, str], ...]:
+    if not selected:
+        if value.strip().casefold() not in {"none", "- none", "无", "- 无"}:
+            raise MarkdownParseError("empty selections must report no unique contributions")
+        return ()
+    parsed: list[tuple[str, str]] = []
+    for match in re.finditer(r"^-\s*([^:\s]+)\s*:\s*(.+?)\s*$", value, re.MULTILINE):
+        memory_id, contribution = match.group(1).strip(), match.group(2).strip()
+        if not contribution or contribution.casefold() in {"none", "无"}:
+            raise MarkdownParseError("each selected experience needs a unique contribution")
+        parsed.append((memory_id, contribution))
+    actual = tuple(memory_id for memory_id, _ in parsed)
+    if len(set(actual)) != len(actual) or set(actual) != set(selected):
+        raise MarkdownParseError(
+            "unique contributions must cover each selected experience exactly once"
+        )
+    return tuple(parsed)
 
 
 def parse_context_mvp_selection(
@@ -195,6 +232,9 @@ def parse_context_mvp_selection(
     if not 0 <= confidence <= 1:
         raise MarkdownParseError("selection confidence must be between 0 and 1")
     rationale = _required(sections, headings["rationale"])
+    contributions = _unique_contributions(
+        _required(sections, headings["contributions"]), selected
+    )
     return SetSelectionResult(
         selected_memory_ids=selected,
         sufficiency=sufficiency,
@@ -205,6 +245,7 @@ def parse_context_mvp_selection(
         recommend_verification=False,
         verification_reason=rationale,
         raw_markdown=markdown,
+        unique_contributions=contributions,
     )
 
 
@@ -260,6 +301,10 @@ sufficient | insufficient | uncertain
 - one missing item
 - None
 
+## Unique Contribution of Each Selected Experience
+- M-ID: one fact or constraint supplied only by this selected experience
+- None
+
 ## Selection Rationale
 One brief explanation of why the selected experiences are sufficient or insufficient.
 """
@@ -296,6 +341,10 @@ One brief explanation of why the selected experiences are sufficient or insuffic
 
 ## 缺失信息
 - 一项缺失内容
+- 无
+
+## 每条入选经验的独有贡献
+- M-ID：仅由该条入选经验提供的一项必要事实或约束
 - 无
 
 ## 选择依据
@@ -344,9 +393,9 @@ class ContextMvpSetSelector:
             max_retries=self.max_parse_retries,
             retry_instruction=lambda error: (
                 "The previous response could not be parsed: "
-                f"{error}\nReturn only the five required Markdown sections."
+                f"{error}\nReturn only the six required Markdown sections."
                 if locale == "en-US"
-                else f"上一条输出无法解析：{error}\n请只返回五个固定 Markdown 章节。"
+                else f"上一条输出无法解析：{error}\n请只返回六个固定 Markdown 章节。"
             ),
         )
         by_id = {bundle.memory_id: bundle for bundle in candidates}

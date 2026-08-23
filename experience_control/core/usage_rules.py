@@ -260,6 +260,7 @@ class SetSelectionResult:
     recommend_verification: bool
     verification_reason: str
     raw_markdown: str
+    unique_contributions: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)

@@ -71,7 +71,13 @@ def _usage_summary(usage_rows: tuple[dict, ...]) -> dict[str, object]:
     }
 
 
-def render_context_mvp_report(run_root: Path, *, expected: int = 12) -> str:
+def render_context_mvp_report(
+    run_root: Path,
+    *,
+    expected: int = 12,
+    chat_limit: int = 140,
+    title: str = "LongMemEval 任务—环境信息辅助经验集合选择 MVP",
+) -> str:
     rows = _rows(run_root / "results.jsonl")
     usage = _rows(run_root / "usage.jsonl")
     embedding_usage = _rows(run_root / "embedding_usage.jsonl")
@@ -139,9 +145,28 @@ def render_context_mvp_report(run_root: Path, *, expected: int = 12) -> str:
         for method in (*without, *with_context)
     )
     total_selections = sum(selection_sizes.values())
+    contribution_expected = sum(
+        len(method["selected_memory_ids"]) for method in (*without, *with_context)
+    )
+    contribution_declared = sum(
+        len(method.get("selection", {}).get("unique_contributions", ()))
+        for method in (*without, *with_context)
+    )
+    smaller_with_context = sum(
+        len(right["selected_memory_ids"]) < len(left["selected_memory_ids"])
+        for left, right in paired
+    )
+    same_size_with_context = sum(
+        len(right["selected_memory_ids"]) == len(left["selected_memory_ids"])
+        for left, right in paired
+    )
+    larger_with_context = sum(
+        len(right["selected_memory_ids"]) > len(left["selected_memory_ids"])
+        for left, right in paired
+    )
 
     lines = [
-        "# LongMemEval 任务—环境信息辅助经验集合选择 MVP",
+        f"# {title}",
         "",
         "## 当前进度",
         "",
@@ -189,6 +214,17 @@ def render_context_mvp_report(run_root: Path, *, expected: int = 12) -> str:
                 if total_selections
                 else "- 尚无集合选择结果。"
             ),
+            (
+                f"- 独有贡献声明覆盖：{contribution_declared} / {contribution_expected} "
+                f"({contribution_declared / contribution_expected:.2%})"
+                if contribution_expected
+                else "- 独有贡献声明覆盖：无已选经验。"
+            ),
+            (
+                "- 有环境集合相对无环境集合："
+                f"精简 {smaller_with_context} 题，不变 {same_size_with_context} 题，"
+                f"扩大 {larger_with_context} 题。"
+            ),
             "",
             "## 模型调用与成本",
             "",
@@ -209,7 +245,7 @@ def render_context_mvp_report(run_root: Path, *, expected: int = 12) -> str:
     lines.extend(
         (
             "",
-            f"- Chat API 请求总数：{sum(int(row.get('request_count', 0)) for row in usage)} / 140",
+            f"- Chat API 请求总数：{sum(int(row.get('request_count', 0)) for row in usage)} / {chat_limit}",
             f"- Reader 内容缓存命中率：{_rate(cache_reader)}",
             f"- Judge 内容缓存命中率：{_rate(cache_judge)}",
             f"- Embedding 请求数：{embedding['requests']}；费用：{_cost([embedding['cost_cny']])}",
@@ -255,9 +291,16 @@ def write_context_mvp_report(
     report_path: Path,
     *,
     expected: int = 12,
+    chat_limit: int = 140,
+    title: str = "LongMemEval 任务—环境信息辅助经验集合选择 MVP",
 ) -> Path:
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    content = render_context_mvp_report(run_root, expected=expected)
+    content = render_context_mvp_report(
+        run_root,
+        expected=expected,
+        chat_limit=chat_limit,
+        title=title,
+    )
     with NamedTemporaryFile(
         "w", encoding="utf-8", dir=report_path.parent, delete=False
     ) as output:

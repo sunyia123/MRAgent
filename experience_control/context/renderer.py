@@ -11,6 +11,32 @@ def _lines(values: dict[str, object]) -> str:
 
 def render_context(context: ContextState) -> str:
     value = context.canonical_dict()
+    if context.context_version == "longmemeval-context-v2":
+        constraints = context.constraints
+        entities = ", ".join(context.target_entities) or "Not explicitly named."
+        return f"""# Current task–environment context
+
+Task intent:
+{constraints.get('task_intent_description') or context.task_intent}
+
+Entity scope:
+{entities}
+
+Time scope:
+{constraints.get('time_scope')}
+
+State scope:
+{constraints.get('state_scope')}
+
+Event status:
+{constraints.get('event_scope')}
+
+Must satisfy:
+{constraints.get('must_satisfy')}
+
+Must exclude:
+{constraints.get('must_exclude')}
+"""
     if context.language == "zh-CN":
         return f"""# 当前任务—环境状态
 

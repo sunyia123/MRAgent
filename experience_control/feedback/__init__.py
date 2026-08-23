@@ -22,6 +22,12 @@ from experience_control.feedback.reviewer_cache import (
     CachedSetContributionReview,
     ContentCachedSetContributionReviewer,
 )
+from experience_control.feedback.member_contribution_reviewer import (
+    MemberContributionItem,
+    MemberContributionReview,
+    MemberContributionReviewer,
+    parse_member_contribution_review,
+)
 
 __all__ = [
     "ContributionItem",
@@ -41,4 +47,8 @@ __all__ = [
     "SetRuleProposer",
     "CachedSetContributionReview",
     "ContentCachedSetContributionReviewer",
+    "MemberContributionItem",
+    "MemberContributionReview",
+    "MemberContributionReviewer",
+    "parse_member_contribution_review",
 ]

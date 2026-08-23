@@ -16,6 +16,8 @@ from experience_control.selection.context_mvp_selector import (
     parse_context_mvp_selection,
     render_context_mvp_prompt,
 )
+from experience_control.selection.token_counter import fixed_token_count
+from experience_control.context import render_context
 from experiments.run_longmemeval_context_mvp import (
     METHODS,
     WITH_CONTEXT_FEATURES,
@@ -92,6 +94,12 @@ def _pool(count=3):
 
 def _response(ids=("M1",), *, sufficiency="sufficient"):
     selected = "\n".join(f"- {memory_id}" for memory_id in ids) or "- None"
+    contributions = (
+        "\n".join(
+            f"- {memory_id}: supplies a distinct required fact" for memory_id in ids
+        )
+        or "- None"
+    )
     return f"""## Selected Experience Set
 {selected}
 
@@ -103,6 +111,9 @@ def _response(ids=("M1",), *, sufficiency="sufficient"):
 
 ## Missing Information
 - None
+
+## Unique Contribution of Each Selected Experience
+{contributions}
 
 ## Selection Rationale
 The selected set covers the required historical information.
@@ -149,8 +160,8 @@ def test_selector_prompts_share_candidates_and_only_one_contains_context():
     )
     assert "# Task–environment context" not in without.user_prompt
     assert "# Task–environment context" in with_context.user_prompt
-    assert "Temporal anchor: 2026-08-23" in with_context.user_prompt
-    assert "Task intent: temporal" in with_context.user_prompt
+    assert "Time scope:" in with_context.user_prompt
+    assert "Locate the requested event or state in time." in with_context.user_prompt
     assert "Alice" in with_context.user_prompt
     assert "agent.model" not in with_context.user_prompt
     for memory_id in ("M1", "M2", "M3"):
@@ -163,6 +174,7 @@ def test_selector_prompts_share_candidates_and_only_one_contains_context():
         "combine",
         "replace",
         "avoid",
+        "usage rule",
     ):
         assert forbidden not in without.system_prompt + without.user_prompt
         assert forbidden not in with_context.system_prompt + with_context.user_prompt
@@ -180,6 +192,7 @@ def test_selector_accepts_empty_single_and_multiple_sets(ids):
     assert result.selected_memory_ids == ids
     assert result.relation_claims == ()
     assert result.matched_rule_ids == ()
+    assert tuple(memory_id for memory_id, _ in result.unique_contributions) == ids
 
 
 def test_selector_rejects_extra_sections_and_more_than_four_items():
@@ -197,6 +210,38 @@ def test_selector_rejects_extra_sections_and_more_than_four_items():
             _response(("M1",)) + "\n## Relation Claims\n- None\n",
             locale="en-US",
             candidates=candidates,
+            max_selected_memories=4,
+            max_selected_tokens=2048,
+        )
+
+
+def test_context_v2_is_concise_and_contains_only_actionable_fields():
+    context = ContextBuilder(LongMemEvalContextAdapter()).build(_task())
+    rendered = render_context(context)
+    assert fixed_token_count(rendered) <= 150
+    for required in (
+        "Task intent:",
+        "Entity scope:",
+        "Time scope:",
+        "State scope:",
+        "Event status:",
+        "Must satisfy:",
+        "Must exclude:",
+    ):
+        assert required in rendered
+    for forbidden in ("Domain:", "Agent features", "conversation_id", _task().question):
+        assert forbidden not in rendered
+
+
+def test_minimality_requires_one_unique_contribution_per_selected_memory():
+    invalid = _response(("M1", "M2")).replace(
+        "- M2: supplies a distinct required fact\n", ""
+    )
+    with pytest.raises(MarkdownParseError, match="exactly once"):
+        parse_context_mvp_selection(
+            invalid,
+            locale="en-US",
+            candidates=_pool().candidates,
             max_selected_memories=4,
             max_selected_tokens=2048,
         )
@@ -287,6 +332,7 @@ def test_legacy_result_rows_are_rejected_in_context_mvp_run(tmp_path):
     runner.online_tasks = ()
     runner.manifest = {"ids": []}
     runner.config = ContextMvpConfig()
+    runner.protocol_version = context_mvp_module.PROTOCOL_VERSION
     runner.chat_budget = type("Budget", (), {"used": 0})()
     runner._assert_commit = lambda: None
     (tmp_path / "results.jsonl").write_text(

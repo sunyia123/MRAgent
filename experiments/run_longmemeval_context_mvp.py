@@ -313,6 +313,14 @@ class ContextMvpRunner:
         tokenizer,
         model_factory,
         config: ContextMvpConfig | None = None,
+        protocol_version: str = PROTOCOL_VERSION,
+        manifest_path: Path = MANIFEST_PATH,
+        stage_label: str = "LongMemEval Context MVP dev12",
+        live_report_path: Path = LIVE_REPORT_PATH,
+        final_report_path: Path = FINAL_REPORT_PATH,
+        report_title: str = "LongMemEval 任务—环境信息辅助经验集合选择 MVP",
+        snapshot_prefix: str = "context-mvp",
+        snapshot_counts: Sequence[int] = (6, 12),
     ):
         self.manifest = dict(manifest)
         self.commit = commit
@@ -323,8 +331,16 @@ class ContextMvpRunner:
         self.tokenizer = tokenizer
         self.model_factory = model_factory
         self.config = config or ContextMvpConfig()
+        self.protocol_version = protocol_version
+        self.manifest_path = Path(manifest_path)
+        self.stage_label = stage_label
+        self.live_report_path = Path(live_report_path)
+        self.final_report_path = Path(final_report_path)
+        self.report_title = report_title
+        self.snapshot_prefix = snapshot_prefix
+        self.snapshot_counts = frozenset(snapshot_counts)
         if [task.task_id for task in self.online_tasks] != list(self.manifest["ids"]):
-            raise ValueError("online tasks must exactly match the frozen dev12 manifest order")
+            raise ValueError("online tasks must exactly match the frozen manifest order")
         for task in self.online_tasks:
             assert_online_only(asdict(task))
         self.context_builder = ContextBuilder(LongMemEvalContextAdapter())
@@ -338,9 +354,9 @@ class ContextMvpRunner:
             candidate_k=self.config.candidate_k, rrf_k=self.config.rrf_k
         )
         self.config_payload = {
-            "protocol_version": PROTOCOL_VERSION,
+            "protocol_version": self.protocol_version,
             "git_commit": self.commit,
-            "manifest": MANIFEST_PATH.relative_to(ROOT).as_posix(),
+            "manifest": self.manifest_path.relative_to(ROOT).as_posix(),
             "manifest_hash": canonical_hash(self.manifest),
             "config": self.config.to_dict(),
             "method_features": {
@@ -371,7 +387,7 @@ class ContextMvpRunner:
             raise ValueError("run directory already contains a different configuration")
         atomic_json(config_path, self.config_payload)
         atomic_text(self.output_root / "git_commit.txt", self.commit)
-        atomic_text(self.output_root / "protocol_version.txt", PROTOCOL_VERSION)
+        atomic_text(self.output_root / "protocol_version.txt", self.protocol_version)
         atomic_json(
             self.output_root / "prompt_versions.json",
             self.config_payload["prompt_versions"],
@@ -719,7 +735,7 @@ class ContextMvpRunner:
         )
         row = {
             "status": "complete",
-            "protocol_version": PROTOCOL_VERSION,
+            "protocol_version": self.protocol_version,
             "task_id": task.task_id,
             "git_commit": self.commit,
             "config_hash": self.config_hash,
@@ -764,7 +780,7 @@ class ContextMvpRunner:
             self.output_root / "progress.json",
             {
                 "status": status,
-                "stage": "LongMemEval Context MVP dev12",
+                "stage": self.stage_label,
                 "stage_completed": completed,
                 "stage_expected": len(self.online_tasks),
                 "completed": completed,
@@ -783,13 +799,19 @@ class ContextMvpRunner:
     def _write_reports(self, completed: int, *, force: bool = False) -> None:
         if force or (completed and completed % 3 == 0):
             write_context_mvp_report(
-                self.output_root, LIVE_REPORT_PATH, expected=len(self.online_tasks)
+                self.output_root,
+                self.live_report_path,
+                expected=len(self.online_tasks),
+                chat_limit=self.config.chat_call_limit,
+                title=self.report_title,
             )
-        if completed in {6, 12}:
+        if completed in self.snapshot_counts:
             write_context_mvp_report(
                 self.output_root,
-                ROOT / "reports" / "live" / "snapshots" / f"context-mvp-{completed:02d}.md",
+                ROOT / "reports" / "live" / "snapshots" / f"{self.snapshot_prefix}-{completed:02d}.md",
                 expected=len(self.online_tasks),
+                chat_limit=self.config.chat_call_limit,
+                title=self.report_title,
             )
 
     def run(self, *, task_ids: Sequence[str] | None = None) -> int:
@@ -799,7 +821,7 @@ class ContextMvpRunner:
         complete: dict[str, dict] = {}
         for row in existing_rows:
             if (
-                row.get("protocol_version") != PROTOCOL_VERSION
+                row.get("protocol_version") != self.protocol_version
                 or row.get("git_commit") != self.commit
                 or row.get("config_hash") != self.config_hash
             ):
@@ -811,7 +833,7 @@ class ContextMvpRunner:
         requested = set(task_ids or self.manifest["ids"])
         unknown = requested.difference(self.manifest["ids"])
         if unknown:
-            raise ValueError(f"task IDs are outside the frozen dev12 manifest: {sorted(unknown)}")
+            raise ValueError(f"task IDs are outside the frozen manifest: {sorted(unknown)}")
         pending = [
             task
             for task in self.online_tasks
@@ -926,7 +948,11 @@ class ContextMvpRunner:
         self._write_reports(completed_total, force=True)
         if completed_total == len(self.online_tasks) or hard_stop:
             write_context_mvp_report(
-                self.output_root, FINAL_REPORT_PATH, expected=len(self.online_tasks)
+                self.output_root,
+                self.final_report_path,
+                expected=len(self.online_tasks),
+                chat_limit=self.config.chat_call_limit,
+                title=self.report_title,
             )
         if failure_count:
             raise RuntimeError(
@@ -957,13 +983,9 @@ def _configure_siliconflow() -> None:
 
 
 def _real_dependencies():
-    _configure_siliconflow()
-    from llm.controller import LLM
+    model_factory = _real_model_factory()
     from llm.embeddings import get_openai_embedding
     from transformers import AutoTokenizer
-
-    def model_factory(task_id: str, role: str):
-        return ExplicitMarkdownModel(LLM(), MODEL_ID)
 
     def embedder(texts: Sequence[str]):
         return get_openai_embedding(
@@ -974,6 +996,16 @@ def _real_dependencies():
     if not getattr(tokenizer, "is_fast", False):
         raise RuntimeError("Context MVP requires a fast BGE-M3 tokenizer")
     return model_factory, embedder, tokenizer
+
+
+def _real_model_factory():
+    _configure_siliconflow()
+    from llm.controller import LLM
+
+    def model_factory(task_id: str, role: str):
+        return ExplicitMarkdownModel(LLM(), MODEL_ID)
+
+    return model_factory
 
 
 def _ensure_development_inputs(dev_manifest: Mapping[str, Any]) -> Path:

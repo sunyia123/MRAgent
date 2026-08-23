@@ -30,8 +30,8 @@ def detect_language(text: str, default: str = "en-US") -> str:
 def task_intent(question: str) -> str:
     value = question.casefold()
     patterns = (
+        ("temporal", r"\bwhen\b|\bbefore\b|\bafter\b|\bhow long\b|\bhow many days\b|\bdays ago\b|何时|什么时候|之前|之后|多久"),
         ("count", r"\bhow many\b|\bnumber of\b|多少|几(?:个|次|项)"),
-        ("temporal", r"\bwhen\b|\bbefore\b|\bafter\b|\bhow long\b|何时|什么时候|之前|之后|多久"),
         ("preference", r"\bprefer\b|\bfavou?rite\b|\blike most\b|偏好|最喜欢"),
         ("comparison", r"\bcompare\b|\bdifference\b|\bwhich .* more\b|比较|区别|哪个"),
         ("knowledge_update", r"\blatest\b|\bcurrent\b|\bnow\b|\bupdate\b|最新|当前|现在|更新"),
