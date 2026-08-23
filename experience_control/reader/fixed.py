@@ -31,12 +31,18 @@ class FixedReader:
         *,
         temperature: float = 0.1,
         max_retries: int = 2,
+        locale: str | None = None,
+        include_usage_metadata: bool = True,
     ):
         if not 0 <= max_retries <= 2:
             raise ValueError("max_retries must be between 0 and 2")
         self.model = model
         self.temperature = temperature
         self.max_retries = max_retries
+        if locale not in {None, "zh-CN", "en-US"}:
+            raise ValueError("Reader locale must be zh-CN or en-US")
+        self.locale = locale
+        self.include_usage_metadata = include_usage_metadata
 
     @staticmethod
     def render_messages(
@@ -44,8 +50,47 @@ class FixedReader:
         bundles: Sequence[MemoryBundle],
         *,
         context: ContextState | None = None,
+        locale: str | None = None,
+        include_usage_metadata: bool = True,
     ) -> list[dict[str, str]]:
         if context is None:
+            if locale == "en-US":
+                experiences = "\n\n".join(
+                    render_memory_card(
+                        bundle,
+                        locale="en-US",
+                        include_usage_metadata=include_usage_metadata,
+                    )
+                    for bundle in bundles
+                ) or "No experience selected."
+                return [
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are the fixed task executor. Use only the current "
+                            "question and the final experience set. Do not infer "
+                            "unsupported historical facts, and follow the required "
+                            "Markdown fields exactly."
+                        ),
+                    },
+                    {
+                        "role": "user",
+                        "content": f"""# Task
+
+{task.raw_question}
+
+# Final experience set
+
+{experiences}
+
+# Fixed output format
+
+Answer: concise answer or no information available
+Used experience IDs: M1, M2 or None
+Rationale: one sentence grounded in the provided experience set
+""",
+                    },
+                ]
             return [
                 {
                     "role": "system",
@@ -77,7 +122,12 @@ class FixedReader:
             if value is not None
         ) or ("- 无" if locale == "zh-CN" else "- None")
         experiences = "\n\n".join(
-            render_memory_card(bundle, locale=locale) for bundle in bundles
+            render_memory_card(
+                bundle,
+                locale=locale,
+                include_usage_metadata=include_usage_metadata,
+            )
+            for bundle in bundles
         ) or ("未选择经验。" if locale == "zh-CN" else "No experience selected.")
         contract = build_prompt_contract(
             "reader",
@@ -162,11 +212,18 @@ class FixedReader:
         *,
         context: ContextState | None = None,
     ) -> ReaderResult:
-        messages = self.render_messages(task, bundles, context=context)
+        messages = self.render_messages(
+            task,
+            bundles,
+            context=context,
+            locale=self.locale,
+            include_usage_metadata=self.include_usage_metadata,
+        )
+        active_locale = context.language if context is not None else self.locale
         parser = (
             (lambda value, ids: self._parse(value, ids))
-            if context is None
-            else (lambda value, ids: self._parse_contextual(value, ids, context.language))
+            if active_locale in {None, "zh-CN"} and context is None
+            else (lambda value, ids: self._parse_contextual(value, ids, active_locale or "zh-CN"))
         )
         allowed_ids = {bundle.memory_id for bundle in bundles}
         last_error = ""
@@ -186,9 +243,9 @@ class FixedReader:
                             "role": "user",
                             "content": (
                                 markdown_repair_instruction(
-                                    context.language, error
+                                    active_locale or "zh-CN", error
                                 )
-                                if context is not None
+                                if active_locale is not None
                                 else (
                                     f"上次输出无法解析：{last_error}\n"
                                     "请只按原 Markdown 字段格式修正。"

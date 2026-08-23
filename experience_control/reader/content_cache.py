@@ -34,6 +34,8 @@ class ContentCachedReader:
         temperature: float = 0.1,
         max_retries: int = 2,
         prompt_version: str = READER_PROMPT_VERSION,
+        locale: str = "zh-CN",
+        include_usage_metadata: bool = True,
     ):
         self.model = model
         self.cache_path = Path(cache_path)
@@ -41,6 +43,10 @@ class ContentCachedReader:
         self.temperature = temperature
         self.max_retries = max_retries
         self.prompt_version = prompt_version
+        if locale not in {"zh-CN", "en-US"}:
+            raise ValueError("Reader locale must be zh-CN or en-US")
+        self.locale = locale
+        self.include_usage_metadata = include_usage_metadata
 
     def _key(
         self,
@@ -49,9 +55,14 @@ class ContentCachedReader:
         context: ContextState | None = None,
     ) -> tuple[str, tuple[MemoryBundle, ...], dict]:
         ordered = tuple(sorted(bundles, key=lambda bundle: bundle.memory_id))
-        locale = "zh-CN" if context is None else context.language
+        locale = self.locale if context is None else context.language
         rendered = "\n\n".join(
-            render_memory_card(bundle, locale=locale) for bundle in ordered
+            render_memory_card(
+                bundle,
+                locale=locale,
+                include_usage_metadata=self.include_usage_metadata,
+            )
+            for bundle in ordered
         )
         memory_text_hash = hashlib.sha256(rendered.encode("utf-8")).hexdigest()
         payload = {
@@ -110,6 +121,8 @@ class ContentCachedReader:
             self.model,
             temperature=self.temperature,
             max_retries=self.max_retries,
+            locale=self.locale,
+            include_usage_metadata=self.include_usage_metadata,
         ).answer(task, ordered, context=context)
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
         with self.cache_path.open("a", encoding="utf-8", newline="\n") as output:

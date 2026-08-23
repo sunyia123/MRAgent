@@ -47,6 +47,13 @@ from experience_control.selection.relation_blind_set_control import (
     RelationBlindSetControl,
     RelationBlindSetRun,
 )
+from experience_control.selection.context_mvp_selector import (
+    ContextMvpPrompt,
+    ContextMvpSelectionRun,
+    ContextMvpSetSelector,
+    parse_context_mvp_selection,
+    render_context_mvp_prompt,
+)
 
 __all__ = [
     "MarkdownParseError",
@@ -82,4 +89,9 @@ __all__ = [
     "ContextualSetVerifier",
     "RelationBlindSetControl",
     "RelationBlindSetRun",
+    "ContextMvpPrompt",
+    "ContextMvpSelectionRun",
+    "ContextMvpSetSelector",
+    "parse_context_mvp_selection",
+    "render_context_mvp_prompt",
 ]

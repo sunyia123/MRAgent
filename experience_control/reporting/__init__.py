@@ -23,3 +23,9 @@ __all__ = [
     "rebuild_offline_summary",
     "write_report",
 ]
+from experience_control.reporting.context_mvp import (
+    render_context_mvp_report,
+    write_context_mvp_report,
+)
+
+__all__ += ["render_context_mvp_report", "write_context_mvp_report"]

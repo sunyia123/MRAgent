@@ -1,7 +1,12 @@
 from experience_control.core.models import MemoryBundle
 
 
-def render_memory_card(bundle: MemoryBundle, *, locale: str = "zh-CN") -> str:
+def render_memory_card(
+    bundle: MemoryBundle,
+    *,
+    locale: str = "zh-CN",
+    include_usage_metadata: bool = True,
+) -> str:
     session_ids = ", ".join(bundle.source_session_ids) or "unknown"
     source = "、".join(bundle.source_turn_ids) or "未知"
     evidence = "\n".join(f"> {text}" for text in bundle.source_texts) or "> 无"
@@ -15,7 +20,12 @@ def render_memory_card(bundle: MemoryBundle, *, locale: str = "zh-CN") -> str:
         usage = "\n".join(f"- {note}" for note in bundle.usage_notes) or "None."
         relation_section = (
             f"\n\nHistorical experience relations:\n{relations}"
-            if relations
+            if relations and include_usage_metadata
+            else ""
+        )
+        usage_section = (
+            f"\n\nHistorical usage guidance:\n{usage}{relation_section}"
+            if include_usage_metadata
             else ""
         )
         return f"""## Candidate experience {bundle.memory_id}
@@ -26,16 +36,18 @@ Source sessions: {session_ids}
 Source turns: {source}
 
 Original source text:
-{evidence}
-
-Historical usage guidance:
-{usage}{relation_section}
+{evidence}{usage_section}
 """
     if locale != "zh-CN":
         raise ValueError("memory-card locale must be zh-CN or en-US")
     usage = "\n".join(f"- {note}" for note in bundle.usage_notes) or "暂无。"
     relation_section = (
         f"\n\n历史经验关系：\n{relations}" if relations else ""
+    )
+    usage_section = (
+        f"\n\n历史使用说明：\n{usage}{relation_section}"
+        if include_usage_metadata
+        else ""
     )
     return f"""## 候选记忆 {bundle.memory_id}
 
@@ -46,8 +58,5 @@ Historical usage guidance:
 {bundle.summary}
 
 原始依据：
-{evidence}
-
-历史使用说明：
-{usage}{relation_section}
+{evidence}{usage_section}
 """
