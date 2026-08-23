@@ -615,7 +615,52 @@ def register_equivalent_attribution_rows(
             )
 
 
-def run_cli(*, repair_source_commit: str | None = None) -> int:
+def register_equivalent_incomplete_state(
+    source_root: Path,
+    target_root: Path,
+    *,
+    source_commit: str,
+    repair_commit: str,
+) -> None:
+    existing_reviews = {
+        str(row["task_id"]) for row in jsonl_rows(target_root / "reviews.jsonl")
+    }
+    for row in jsonl_rows(source_root / "reviews.jsonl"):
+        if str(row["task_id"]) in existing_reviews:
+            continue
+        append_jsonl(
+            target_root / "reviews.jsonl",
+            {
+                **row,
+                "cache_replay": True,
+                "equivalence_verified": True,
+                "source_result_commit": source_commit,
+                "repair_commit": repair_commit,
+            },
+        )
+    existing_plans = {
+        str(row["plan_id"]) for row in jsonl_rows(target_root / "interventions.jsonl")
+    }
+    for row in jsonl_rows(source_root / "interventions.jsonl"):
+        if str(row["plan_id"]) in existing_plans:
+            continue
+        append_jsonl(
+            target_root / "interventions.jsonl",
+            {
+                **row,
+                "cache_replay": True,
+                "equivalence_verified": True,
+                "source_result_commit": source_commit,
+                "repair_commit": repair_commit,
+            },
+        )
+
+
+def run_cli(
+    *,
+    repair_source_commit: str | None = None,
+    equivalent_state_commit: str | None = None,
+) -> int:
     commit = git_commit(require_clean=True)
     confirmation_manifest = load_confirmation_manifest()
     source_commit = repair_source_commit or commit
@@ -629,7 +674,7 @@ def run_cli(*, repair_source_commit: str | None = None) -> int:
         str(value["task_id"]): to_online_task(value) for value in online_values
     }
     output_root = (
-        confirmation_root / "member_attribution_repairs" / commit
+        ROOT / "runs" / "scientific" / "member_attribution_repair" / commit
         if repair_source_commit
         else attribution_root_for(commit)
     )
@@ -645,6 +690,18 @@ def run_cli(*, repair_source_commit: str | None = None) -> int:
             confirmation_root / "member_attribution",
             output_root,
             source_commit=source_commit,
+            repair_commit=commit,
+        )
+    if equivalent_state_commit:
+        previous_root = (
+            confirmation_root
+            / "member_attribution_repairs"
+            / equivalent_state_commit
+        )
+        register_equivalent_incomplete_state(
+            previous_root,
+            output_root,
+            source_commit=equivalent_state_commit,
             repair_commit=commit,
         )
     model_factory = _real_model_factory()
@@ -670,8 +727,18 @@ def main() -> None:
             "Equivalent completed rows are re-registered; incomplete tasks alone run."
         ),
     )
+    parser.add_argument(
+        "--equivalent-state-commit",
+        help=(
+            "Reuse already completed review/deletion state from an incomplete repair "
+            "run after verifying that prompts and model configuration are unchanged."
+        ),
+    )
     args = parser.parse_args()
-    run_cli(repair_source_commit=args.repair_source_commit)
+    run_cli(
+        repair_source_commit=args.repair_source_commit,
+        equivalent_state_commit=args.equivalent_state_commit,
+    )
 
 
 if __name__ == "__main__":

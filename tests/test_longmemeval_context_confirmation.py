@@ -14,6 +14,7 @@ from experiments.run_longmemeval_member_attribution import (
     deletion_effect_label,
     freeze_attribution_manifest,
     register_equivalent_attribution_rows,
+    register_equivalent_incomplete_state,
 )
 import experiments.run_longmemeval_member_attribution as attribution_module
 from experiments.run_longmemeval_context_mvp import build_task_brief
@@ -256,3 +257,32 @@ def test_repair_reregisters_only_complete_source_tasks(tmp_path):
     assert [row["task_id"] for row in copied_reviews] == ["q1"]
     assert copied_results[0]["cache_replay"] is True
     assert copied_results[0]["equivalence_verified"] is True
+
+
+def test_repair_can_reregister_completed_state_from_incomplete_task(tmp_path):
+    source = tmp_path / "source"
+    target = tmp_path / "target"
+    source.mkdir()
+    (source / "reviews.jsonl").write_text(
+        json.dumps({"task_id": "q2", "review": {}}) + "\n",
+        encoding="utf-8",
+    )
+    (source / "interventions.jsonl").write_text(
+        json.dumps({"task_id": "q2", "plan_id": "q2:d1"}) + "\n",
+        encoding="utf-8",
+    )
+    register_equivalent_incomplete_state(
+        source,
+        target,
+        source_commit="a" * 40,
+        repair_commit="b" * 40,
+    )
+    review = json.loads(
+        (target / "reviews.jsonl").read_text(encoding="utf-8").strip()
+    )
+    intervention = json.loads(
+        (target / "interventions.jsonl").read_text(encoding="utf-8").strip()
+    )
+    assert review["task_id"] == intervention["task_id"] == "q2"
+    assert review["equivalence_verified"] is True
+    assert intervention["cache_replay"] is True
