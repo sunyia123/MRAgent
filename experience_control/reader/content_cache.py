@@ -6,8 +6,11 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Sequence
 
+from experience_control.core.context import ContextState
 from experience_control.core.models import MemoryBundle, ReaderResult, TaskBrief
 from experience_control.reader.fixed import FixedReader
+from experience_control.prompts.concepts import CONCEPT_CONTRACT_VERSION
+from experience_control.prompts.contracts import PROMPT_CONTRACT_VERSION
 from experience_control.rendering.memory_card import render_memory_card
 
 
@@ -40,10 +43,16 @@ class ContentCachedReader:
         self.prompt_version = prompt_version
 
     def _key(
-        self, task: TaskBrief, bundles: Sequence[MemoryBundle]
+        self,
+        task: TaskBrief,
+        bundles: Sequence[MemoryBundle],
+        context: ContextState | None = None,
     ) -> tuple[str, tuple[MemoryBundle, ...], dict]:
         ordered = tuple(sorted(bundles, key=lambda bundle: bundle.memory_id))
-        rendered = "\n\n".join(render_memory_card(bundle) for bundle in ordered)
+        locale = "zh-CN" if context is None else context.language
+        rendered = "\n\n".join(
+            render_memory_card(bundle, locale=locale) for bundle in ordered
+        )
         memory_text_hash = hashlib.sha256(rendered.encode("utf-8")).hexdigest()
         payload = {
             "question": task.raw_question,
@@ -52,6 +61,16 @@ class ContentCachedReader:
             "reader_model": self.model_id,
             "reader_prompt_version": self.prompt_version,
             "temperature": self.temperature,
+            "language": locale,
+            "context_constraints_hash": (
+                None if context is None else context.context_hash()
+            ),
+            "prompt_contract_version": (
+                None if context is None else PROMPT_CONTRACT_VERSION
+            ),
+            "concept_contract_version": (
+                None if context is None else CONCEPT_CONTRACT_VERSION
+            ),
         }
         canonical = json.dumps(
             payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
@@ -77,9 +96,13 @@ class ContentCachedReader:
         return None
 
     def answer(
-        self, task: TaskBrief, bundles: Sequence[MemoryBundle]
+        self,
+        task: TaskBrief,
+        bundles: Sequence[MemoryBundle],
+        *,
+        context: ContextState | None = None,
     ) -> CachedReaderResult:
-        key, ordered, payload = self._key(task, bundles)
+        key, ordered, payload = self._key(task, bundles, context)
         cached = self._cached(key)
         if cached is not None:
             return CachedReaderResult(cached, key, True)
@@ -87,7 +110,7 @@ class ContentCachedReader:
             self.model,
             temperature=self.temperature,
             max_retries=self.max_retries,
-        ).answer(task, ordered)
+        ).answer(task, ordered, context=context)
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
         with self.cache_path.open("a", encoding="utf-8", newline="\n") as output:
             output.write(

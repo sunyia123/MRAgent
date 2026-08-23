@@ -26,3 +26,14 @@ __all__ = [
     "derive_delete_label",
     "pair_is_complementary",
 ]
+from experience_control.audit.relation_intervention_validator import (
+    InterventionPlan,
+    InterventionVariant,
+    RelationInterventionValidator,
+)
+
+__all__ = [
+    "InterventionPlan",
+    "InterventionVariant",
+    "RelationInterventionValidator",
+]

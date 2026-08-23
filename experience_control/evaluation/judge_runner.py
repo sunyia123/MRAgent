@@ -17,7 +17,7 @@ from experience_control.evaluation.usage_recorder import (
 
 PROMPT_VERSION = "judge-markdown-v1"
 _FIELD = re.compile(
-    r"^\s*(?:[-*]\s*)?(?:\*\*)?(判定|理由)(?:\*\*)?\s*[：:]\s*(.*?)\s*$",
+    r"^\s*(?:[-*]\s*)?(?:\*\*)?(判定|理由|Verdict|Rationale)(?:\*\*)?\s*[：:]\s*(.*?)\s*$",
     re.MULTILINE,
 )
 
@@ -51,6 +51,7 @@ class JudgeRunner:
         temperature: float = 0.1,
         max_parse_retries: int = 2,
         judge_id: str = "fixed-markdown-judge",
+        model_id: str | None = None,
     ):
         if not 0 <= max_parse_retries <= 2:
             raise ValueError("max_parse_retries must be between 0 and 2")
@@ -60,11 +61,41 @@ class JudgeRunner:
         self.temperature = temperature
         self.max_parse_retries = max_parse_retries
         self.judge_id = judge_id
+        self.model_id = model_id or judge_id
 
     @staticmethod
     def _render_prompt(
-        question: str, reference_answer: str, predicted_answer: str
+        question: str,
+        reference_answer: str,
+        predicted_answer: str,
+        language: str = "zh-CN",
     ) -> str:
+        if language == "en-US":
+            return f"""# Offline answer evaluation
+
+## Question
+
+{question}
+
+## Reference answer
+
+{reference_answer}
+
+## Answer to evaluate
+
+{predicted_answer}
+
+## Rule
+
+Decide whether the answer correctly addresses the question. Wording and date formats may differ, but unsupported key facts are not allowed.
+
+## Output format
+
+Verdict: CORRECT or WRONG
+Rationale: one short natural-language reason
+"""
+        if language != "zh-CN":
+            raise ValueError("Judge language must be zh-CN or en-US")
         return f"""# 离线答案评价
 
 ## 问题
@@ -97,26 +128,29 @@ class JudgeRunner:
                 raise ValueError(f"judge response contains conflicting {name} fields")
             fields[name] = value.strip()
         labels = {"正确": True, "错误": False, "CORRECT": True, "WRONG": False}
-        label = fields.get("判定", "")
+        label = fields.get("判定", fields.get("Verdict", ""))
         if label not in labels:
             raise ValueError("judge response is missing a valid 判定 field")
-        if not fields.get("理由"):
+        rationale = fields.get("理由", fields.get("Rationale", ""))
+        if not rationale:
             raise ValueError("judge response is missing the 理由 field")
         return JudgeResult(
             task_id=task_id,
             correct=labels[label],
-            rationale=fields["理由"],
+            rationale=rationale,
             raw_response=response,
         )
 
     def _cache_key(self, judge_input: dict[str, str]) -> str:
         payload = {
             "judge_id": self.judge_id,
+            "judge_model": self.model_id,
             "prompt_version": PROMPT_VERSION,
             "temperature": self.temperature,
             "question": judge_input["question"],
             "reference_answer": judge_input["reference_answer"],
             "predicted_answer": judge_input["predicted_answer"],
+            "language": judge_input["language"],
         }
         canonical = json.dumps(
             payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
@@ -155,6 +189,7 @@ class JudgeRunner:
         question: str,
         reference_answer: str,
         predicted_answer: str,
+        language: str = "zh-CN",
     ) -> JudgeResult:
         """Evaluate a completed task; this API is not part of online selection."""
 
@@ -163,6 +198,7 @@ class JudgeRunner:
             "question": question,
             "reference_answer": reference_answer,
             "predicted_answer": predicted_answer,
+            "language": language,
         }
         cache_key = self._cache_key(judge_input)
         cached = self._cached(cache_key)
@@ -175,14 +211,18 @@ class JudgeRunner:
             {
                 "role": "system",
                 "content": (
-                    "你是离线 Judge。只评价已经完成的答案，不参与经验选择，"
-                    "并严格使用要求的 Markdown 字段。"
+                    (
+                        "你是离线 Judge。只评价已经完成的答案，不参与经验选择，"
+                        "并严格使用要求的 Markdown 字段。"
+                        if language == "zh-CN"
+                        else "You are the offline Judge. Evaluate only completed answers, never participate in experience selection, and use the required Markdown fields."
+                    )
                 ),
             },
             {
                 "role": "user",
                 "content": self._render_prompt(
-                    question, reference_answer, predicted_answer
+                    question, reference_answer, predicted_answer, language
                 ),
             },
         ]
@@ -231,8 +271,9 @@ class JudgeRunner:
                             "role": "user",
                             "content": (
                                 "上一次回复无法解析。请仅按以下 Markdown 字段重答：\n\n"
-                                "判定：正确或错误\n"
-                                "理由：一句简短理由"
+                                "判定：正确或错误\n理由：一句简短理由"
+                                if language == "zh-CN"
+                                else "The previous response could not be parsed. Reply only with:\n\nVerdict: CORRECT or WRONG\nRationale: one short reason"
                             ),
                         },
                     ]

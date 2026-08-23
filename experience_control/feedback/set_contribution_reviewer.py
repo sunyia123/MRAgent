@@ -1,10 +1,19 @@
 from __future__ import annotations
 
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Sequence
 
-from experience_control.core.models import MemoryBundle, ReaderResult, TaskBrief
+from experience_control.context.renderer import render_context
+from experience_control.core.context import ContextState
+from experience_control.core.models import MemoryBundle, OnlineTask, ReaderResult, TaskBrief
+from experience_control.core.usage_rules import (
+    RelationClaim,
+    SetContributionReview as ContextualSetContributionReview,
+)
+from experience_control.feedback.review_parser import parse_contextual_set_review
+from experience_control.prompts.contracts import PromptContract, build_prompt_contract
+from experience_control.prompts.locale import markdown_repair_instruction
 from experience_control.rendering.memory_card import render_memory_card
 from experience_control.selection.common import (
     MarkdownParseError,
@@ -13,6 +22,7 @@ from experience_control.selection.common import (
 
 
 PROMPT_VERSION = "set-contribution-reviewer-v1"
+CONTEXTUAL_PROMPT_VERSION = "contextual-set-contribution-reviewer-v1"
 REVIEW_LABELS = {"有帮助", "无明显作用", "造成误导"}
 CONFIDENCE_LABELS = {"高", "中", "低"}
 RELATION_TYPES = {"combine_with", "prefer_over", "avoid_for"}
@@ -215,8 +225,153 @@ class SetContributionReviewer:
             parsed.raw_attempts,
         )
 
+    def review_contextual(
+        self,
+        task: OnlineTask,
+        context: ContextState,
+        bundles: Sequence[MemoryBundle],
+        reader_result: ReaderResult,
+        *,
+        result_correct: bool,
+        relation_claims: Sequence[RelationClaim] = (),
+        max_proposed_rules: int = 3,
+    ) -> ContextualSetContributionReview:
+        """Review every selected member and relation in one model call."""
+        if task.task_id != context.task_id:
+            raise ValueError("task and context IDs do not match")
+        locale = context.language
+        relations = "\n".join(
+            f"- {', '.join(claim.participant_memory_ids)}: "
+            f"{claim.relation_type} ({claim.confidence:.2f}) — {claim.rationale}"
+            for claim in relation_claims
+        ) or ("- 无" if locale == "zh-CN" else "- None")
+        output_format = _contextual_review_format(locale, max_proposed_rules)
+        contract = build_prompt_contract(
+            "reviewer",
+            locale=locale,
+            values={
+                "context": render_context(context),
+                "experiences": "\n\n".join(
+                    render_memory_card(bundle, locale=locale) for bundle in bundles
+                ),
+                "relation_claims": relations,
+                "reader_trace": _reader_trace(reader_result, locale),
+                "outcome": (
+                    "正确" if result_correct and locale == "zh-CN" else
+                    "错误" if locale == "zh-CN" else
+                    "correct" if result_correct else "incorrect"
+                ),
+                "review_output_format": output_format,
+            },
+        )
+        expected = tuple(bundle.memory_id for bundle in bundles)
+        parsed = call_markdown_with_parse_retries(
+            self.model,
+            system_prompt=contract.system_prompt,
+            user_prompt=contract.user_prompt,
+            parser=lambda raw: parse_contextual_set_review(
+                raw,
+                locale=locale,
+                expected_memory_ids=expected,
+                task_id=task.task_id,
+                max_proposed_rules=max_proposed_rules,
+            ),
+            temperature=self.temperature,
+            max_retries=self.max_parse_retries,
+            retry_instruction=lambda error: markdown_repair_instruction(locale, error),
+        )
+        return replace(
+            parsed.value,
+            raw_markdown=parsed.raw_attempts[-1],
+            raw_attempts=parsed.raw_attempts,
+            prompt_version=CONTEXTUAL_PROMPT_VERSION,
+        )
+
+
+def _reader_trace(result: ReaderResult, locale: str) -> str:
+    if locale == "zh-CN":
+        return (
+            f"答案：{result.answer}\n"
+            f"引用经验：{', '.join(result.cited_memory_ids) or '无'}\n"
+            f"依据：{result.rationale}"
+        )
+    return (
+        f"Answer: {result.answer}\n"
+        f"Cited experiences: {', '.join(result.cited_memory_ids) or 'None'}\n"
+        f"Rationale: {result.rationale}"
+    )
+
+
+def _contextual_review_format(locale: str, max_rules: int) -> str:
+    if locale == "zh-CN":
+        return f"""# 固定输出格式
+
+每条已选经验恰好输出一次：
+
+## 成员 M-ID
+判断：有帮助 | 无明显作用 | 造成误导
+置信度：高 | 中 | 低
+证据充分：是 | 否
+依据：一句可观察依据
+适用环境：field operator value；无则写无
+不适用环境：field operator value；无则写无
+使用说明：一句条件化说明
+
+仅对有依据的关系输出：
+
+## 关系 M1, M2
+类型：互补 | 冗余 | 替代 | 冲突
+评估：可能得到支持 | 证据不足 | 可能不受支持
+置信度：高 | 中 | 低
+依据：一句可观察依据
+适用环境：field operator value；无则写无
+请求验证：删除 | 添加 | 替换 | 组合 | 无
+
+最多输出 {max_rules} 条临时规则；没有则不输出规则节：
+
+## 提议规则 R-ID
+参与经验：M1:member, M2:member
+动作：联合使用 | 优先使用 | 替代 | 避免使用 | 降低优先级
+条件：field operator value；无则写无
+任务范围：任务意图或领域；无则写无
+置信度：0 到 1
+状态：临时"""
+    return f"""# Fixed output format
+
+Output every selected experience exactly once:
+
+## Member M-ID
+Label: helpful | no clear effect | misleading
+Confidence: high | medium | low
+Evidence sufficient: yes | no
+Rationale: one observable reason
+Applicable context: field operator value; write None when absent
+Inapplicable context: field operator value; write None when absent
+Usage guidance: one conditional instruction
+
+Output only supported relation attributions:
+
+## Relation M1, M2
+Type: complementary | redundant | replacement | conflicting
+Assessment: likely supported | insufficient evidence | likely unsupported
+Confidence: high | medium | low
+Rationale: one observable reason
+Applicable context: field operator value; write None when absent
+Requested validation: deletion | addition | replacement | combination | none
+
+Output at most {max_rules} tentative rules; omit rule sections when there are none:
+
+## Proposed rule R-ID
+Participants: M1:member, M2:member
+Action: combine | prefer | replace | avoid | downweight
+Conditions: field operator value; write None when absent
+Task scope: task intent or domain; write None when absent
+Confidence: 0 to 1
+Status: tentative"""
+
 
 __all__ = [
+    "CONTEXTUAL_PROMPT_VERSION",
     "PROMPT_VERSION",
     "SetContributionItem",
     "SetContributionRelation",
