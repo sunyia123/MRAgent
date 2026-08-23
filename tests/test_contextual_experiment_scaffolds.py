@@ -213,7 +213,7 @@ def test_locomo_runner_does_not_load_evaluation_labels_during_construction(tmp_p
 def test_relation_attribution_uses_the_specified_independent_run_root():
     commit = "a" * 40
     assert relation_attribution_output_root(commit) == (
-        ROOT / "runs" / "scientific" / "relation_attribution" / commit
+        ROOT / "runs" / "scientific" / "relation_attribution" / commit / "test120"
     )
 
 

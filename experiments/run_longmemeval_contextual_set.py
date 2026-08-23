@@ -88,8 +88,8 @@ from experiments.scientific_common import (
     git_commit,
     jsonl_rows,
     load_manifest,
+    longmemeval_formal_output_root,
     scientific_input_root,
-    scientific_output_root,
     to_online_task,
 )
 
@@ -910,13 +910,17 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
                 ),
             )
         if split == "main_test" and completed == expected:
-            development_root = scientific_output_root(self.commit, "dev60")
+            development_root = longmemeval_formal_output_root(self.commit, "dev60")
             write_longmemeval_contextual_report(
                 output_roots=(
                     ("development", development_root, 60),
                     (split, self.output_root, expected),
                 ),
-                report_path=ROOT / "reports" / "LongMemEval_任务环境条件化集合选择.md",
+                report_path=(
+                    ROOT
+                    / "reports"
+                    / "LongMemEval_任务环境条件化经验集合选择_正式结果.md"
+                ),
             )
 
 
@@ -995,7 +999,7 @@ def _ensure_inputs(split: str, root: Path) -> None:
 
 
 def freeze_completed_development(commit: str, config: ContextualLongMemEvalConfig) -> Path:
-    root = scientific_output_root(commit, "dev60")
+    root = longmemeval_formal_output_root(commit, "dev60")
     rows = jsonl_rows(root / "results.jsonl")
     if len(rows) != 60 or len({row.get("task_id") for row in rows}) != 60:
         raise RuntimeError("development configuration can freeze only after 60 unique complete tasks")
@@ -1033,7 +1037,7 @@ def freeze_completed_development(commit: str, config: ContextualLongMemEvalConfi
 
 
 def _require_main_configuration(commit: str, config: ContextualLongMemEvalConfig) -> None:
-    path = scientific_output_root(commit, "dev60").parent / "frozen_configuration.json"
+    path = longmemeval_formal_output_root(commit, "dev60").parent / "frozen_configuration.json"
     if not path.is_file():
         raise RuntimeError("main_test requires a frozen complete dev60 configuration")
     value = json.loads(path.read_text(encoding="utf-8"))
@@ -1080,7 +1084,7 @@ def run_cli(
     runner = ContextualLongMemEvalRunner(
         manifest=manifest,
         commit=commit,
-        output_root=scientific_output_root(commit, output_name),
+        output_root=longmemeval_formal_output_root(commit, output_name),
         online_tasks=ordered,
         evaluation_loader=_load_evaluation(input_root / "evaluation.json"),
         embedder=embedder,

@@ -78,9 +78,9 @@ from experiments.scientific_common import (
     canonical_hash,
     git_commit,
     jsonl_rows,
+    longmemeval_formal_output_root,
     relation_attribution_output_root,
     scientific_input_root,
-    scientific_output_root,
     to_online_task,
 )
 
@@ -103,7 +103,7 @@ def _call_evidence(role: str) -> str | None:
 
 
 AUDIT_MANIFEST = ROOT / "manifests" / "longmemeval_set_contribution_120.json"
-REPORT_PATH = ROOT / "reports" / "LongMemEval_成员关系归因与消融.md"
+REPORT_PATH = ROOT / "reports" / "LongMemEval_经验成员关系归因与受控重放_正式结果.md"
 
 ATTRIBUTION_REVIEW_CONDITIONS = {
     "without_reader_trace": (
@@ -544,7 +544,7 @@ class RelationAttributionRunner:
         started = perf_counter()
         usage_before = len(self.usage.records())
         source_task_root = (
-            scientific_output_root(self.commit, "test440")
+            longmemeval_formal_output_root(self.commit, "test440")
             / "tasks"
             / safe_task_name(task_id)
         )
@@ -718,7 +718,7 @@ class RelationAttributionRunner:
                 "cache_replay": True,
                 "source_result_path": str(
                     (
-                        scientific_output_root(self.commit, "test440")
+                        longmemeval_formal_output_root(self.commit, "test440")
                         / "tasks"
                         / safe_task_name(task_id)
                     ).relative_to(ROOT)
@@ -754,7 +754,7 @@ class RelationAttributionRunner:
 
     def _task_artifacts(self, row: Mapping[str, Any]) -> Mapping[str, object]:
         source_task_root = (
-            scientific_output_root(self.commit, "test440")
+            longmemeval_formal_output_root(self.commit, "test440")
             / "tasks"
             / safe_task_name(str(row["task_id"]))
         )
@@ -981,7 +981,7 @@ def run_cli(*, limit: int | None = None, allow_attribution: bool = False) -> int
         raise RuntimeError("relation attribution requires --allow-attribution")
     commit = git_commit(require_clean=True)
     audit = load_audit_manifest()
-    main_root = scientific_output_root(commit, "test440")
+    main_root = longmemeval_formal_output_root(commit, "test440")
     formal_rows = jsonl_rows(main_root / "results.jsonl")
     if len(formal_rows) != 440:
         raise RuntimeError("attribution starts only after one complete 440-task run")

@@ -99,7 +99,7 @@ CALL_EVIDENCE = {
     "embedding": "LoCoMo 候选召回与成本分析",
 }
 TRANSFER_MANIFEST = ROOT / "manifests" / "locomo_conditional_transfer_chains.json"
-REPORT_PATH = ROOT / "reports" / "LoCoMo_条件化使用规则与迁移.md"
+REPORT_PATH = ROOT / "reports" / "LoCoMo_条件化经验使用规则与选择性迁移_正式结果.md"
 
 
 @dataclass(frozen=True)
@@ -1214,7 +1214,8 @@ def _real_dependencies():
 
 
 def _scope_output(commit: str, split: str) -> Path:
-    return ROOT / "runs" / "scientific" / "locomo" / commit / ("dev2" if split == "development" else "test8")
+    scope = "development" if split == "development" else "main_test"
+    return ROOT / "runs" / "scientific" / "locomo_conditional_rules" / commit / scope
 
 
 def freeze_completed_development(commit: str, config: LoCoMoConditionalConfig) -> Path:

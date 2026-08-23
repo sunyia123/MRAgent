@@ -93,6 +93,12 @@ def git_commit(*, require_clean: bool = True) -> str:
             "reports/LongMemEval_成员关系归因与消融.md",
             "reports/LoCoMo_条件化使用规则与迁移.md",
             "reports/跨数据集消融与结论.md",
+            "reports/LongMemEval_任务环境条件化经验集合选择_正式结果.md",
+            "reports/LongMemEval_经验成员关系归因与受控重放_正式结果.md",
+            "reports/LoCoMo_条件化经验使用规则与选择性迁移_正式结果.md",
+            "reports/跨数据集方法与消融总结.md",
+            "reports/API成本与上下文压缩总结.md",
+            "reports/典型案例与失败类型.md",
         }
         commands = (
             ["git", "-c", "core.quotePath=false", "diff", "--name-only"],
@@ -179,8 +185,12 @@ def scientific_output_root(commit: str, output_name: str) -> Path:
     return ROOT / "runs" / "scientific" / "longmemeval" / commit / output_name
 
 
+def longmemeval_formal_output_root(commit: str, output_name: str) -> Path:
+    return ROOT / "runs" / "scientific" / "longmemeval_formal" / commit / output_name
+
+
 def relation_attribution_output_root(commit: str) -> Path:
-    return ROOT / "runs" / "scientific" / "relation_attribution" / commit
+    return ROOT / "runs" / "scientific" / "relation_attribution" / commit / "test120"
 
 
 def to_online_task(value: Mapping[str, Any]) -> OnlineTask:

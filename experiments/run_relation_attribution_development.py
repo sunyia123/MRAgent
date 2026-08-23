@@ -41,8 +41,8 @@ from experiments.scientific_common import (
     git_commit,
     jsonl_rows,
     load_manifest,
+    longmemeval_formal_output_root,
     scientific_input_root,
-    scientific_output_root,
     to_online_task,
 )
 
@@ -672,7 +672,7 @@ def _write_report(rows, summary, path: Path) -> None:
 
 def run_cli(*, source_selection_commit: str, freeze_manifest: bool = False) -> int:
     development, _, _ = load_manifest("development")
-    selection_root = scientific_output_root(source_selection_commit, "dev60")
+    selection_root = longmemeval_formal_output_root(source_selection_commit, "dev60")
     selection_rows = jsonl_rows(selection_root / "results.jsonl")
     input_root = scientific_input_root(development, "development")
     _ensure_development_inputs(development)
