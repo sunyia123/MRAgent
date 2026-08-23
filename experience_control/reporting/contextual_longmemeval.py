@@ -7,6 +7,10 @@ from statistics import mean
 from tempfile import NamedTemporaryFile
 from typing import Any, Iterable, Mapping, Sequence
 
+from experience_control.reporting.formal_statistics import (
+    paired_bootstrap_interval,
+    pareto_frontier,
+)
 from experiments.ablation_registry import LONGMEMEVAL_CONDITIONS
 from experiments.scientific_common import jsonl_rows
 
@@ -73,6 +77,86 @@ def _stratified_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
             f"{_rate(row['methods']['relation_blind_batch']['judge']['correct'] for row in values)} |"
         )
     return lines
+
+
+def _evidence_count_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
+    grouped: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    for row in rows:
+        diagnostic = row["candidate_diagnostic"]
+        count = len(
+            diagnostic.get("reference_turn_ids")
+            or diagnostic.get("reference_session_ids")
+            or ()
+        )
+        bucket = "0" if count == 0 else "1" if count == 1 else "2" if count == 2 else "3+"
+        grouped[bucket].append(row)
+    lines = [
+        "| 官方 evidence 数量 | N | 条件化集合 Accuracy | Top-4 Accuracy |",
+        "|---|---:|---:|---:|",
+    ]
+    for bucket in ("0", "1", "2", "3+"):
+        values = grouped.get(bucket, ())
+        if values:
+            lines.append(
+                f"| {bucket} | {len(values)} | "
+                f"{_rate(row['methods']['contextual_set']['judge']['correct'] for row in values)} | "
+                f"{_rate(row['methods']['hybrid_top4']['judge']['correct'] for row in values)} |"
+            )
+    return lines
+
+
+def _paired_interval_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
+    comparisons = (
+        ("Context − Top-4", "contextual_set", "hybrid_top4"),
+        ("Context − 关系盲批量评分", "contextual_set", "relation_blind_batch"),
+        ("Verifier − 基础集合", "contextual_verified", "contextual_set"),
+        ("Verifier − 等调用关系盲控制", "contextual_verified", "equal_call_relation_blind"),
+    )
+    lines = [
+        "| 配对比较 | Accuracy 差值 [95% CI] | F1 差值 [95% CI] |",
+        "|---|---:|---:|",
+    ]
+    for label, left, right in comparisons:
+        accuracy = paired_bootstrap_interval(
+            [float(row["methods"][left]["judge"]["correct"]) for row in rows],
+            [float(row["methods"][right]["judge"]["correct"]) for row in rows],
+        )
+        f1 = paired_bootstrap_interval(
+            [float(row["methods"][left]["metrics"]["answer_f1"]) for row in rows],
+            [float(row["methods"][right]["metrics"]["answer_f1"]) for row in rows],
+        )
+        lines.append(
+            f"| {label} | {accuracy['estimate']:.4f} "
+            f"[{accuracy['lower']:.4f}, {accuracy['upper']:.4f}] | "
+            f"{f1['estimate']:.4f} [{f1['lower']:.4f}, {f1['upper']:.4f}] |"
+        )
+    return lines
+
+
+def _pareto_lines(rows: Sequence[Mapping[str, Any]]) -> list[str]:
+    points = []
+    names = {}
+    for condition in LONGMEMEVAL_CONDITIONS:
+        values = [
+            row["methods"][condition.condition_id]
+            for row in rows
+            if condition.condition_id in row["methods"]
+        ]
+        if not values:
+            continue
+        points.append(
+            (
+                condition.condition_id,
+                mean(float(value["selected_token_count"]) for value in values),
+                mean(float(value["judge"]["correct"]) for value in values),
+            )
+        )
+        names[condition.condition_id] = condition.display_name
+    frontier = pareto_frontier(points)
+    return [
+        "- 非支配方法（上下文 token 越低、Accuracy 越高）："
+        + "、".join(names[value] for value in frontier)
+    ]
 
 
 def _cost_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
@@ -309,6 +393,24 @@ def write_longmemeval_contextual_report(
                 "### 环境敏感题型分层",
                 "",
                 *_stratified_table(rows),
+                "",
+                "### Evidence 数量分层",
+                "",
+                *_evidence_count_table(rows),
+                "",
+                "### 质量—上下文成本帕累托前沿",
+                "",
+                *_pareto_lines(rows),
+                *(
+                    (
+                        "",
+                        "### 正式配对差异与 Bootstrap 区间",
+                        "",
+                        *_paired_interval_table(rows),
+                    )
+                    if len(rows) == expected and not unresolved_failures
+                    else ()
+                ),
                 "",
                 "### API 成本与缓存",
                 "",
