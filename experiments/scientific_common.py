@@ -82,9 +82,23 @@ def git_commit(*, require_clean: bool = True) -> str:
             "reports/跨数据集研究结论.md",
         }
         commands = (
-            ["git", "diff", "--name-only"],
-            ["git", "diff", "--cached", "--name-only"],
-            ["git", "ls-files", "--others", "--exclude-standard"],
+            ["git", "-c", "core.quotePath=false", "diff", "--name-only"],
+            [
+                "git",
+                "-c",
+                "core.quotePath=false",
+                "diff",
+                "--cached",
+                "--name-only",
+            ],
+            [
+                "git",
+                "-c",
+                "core.quotePath=false",
+                "ls-files",
+                "--others",
+                "--exclude-standard",
+            ],
         )
         changed = {
             name.replace("\\", "/")
