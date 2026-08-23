@@ -149,6 +149,8 @@ class ContextualSetSelector:
             reasons.append("low_confidence")
         if result.sufficiency != "sufficient" or result.missing_information:
             reasons.append("information_gap")
+        if result.recommend_verification:
+            reasons.append("model_recommended")
         selected_ids = set(result.selected_memory_ids)
         if any(
             match.rule.status == "validated"

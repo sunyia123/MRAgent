@@ -68,6 +68,7 @@ from experiments.run_longmemeval_set_selection import (
     SetSelectionExperimentConfig,
     SetSelectionLongMemEvalRunner,
 )
+from experiments.report_contextual_results import write_live_api_cost_report
 from experiments.scientific_common import (
     EMBEDDING_MODEL_ID,
     MODEL_ID,
@@ -531,7 +532,7 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
         for condition_id, method in row["methods"].items():
             prefix = f"methods/{condition_id}"
             trace = method["selection_trace"]
-            artifacts[f"{prefix}/selection.json"] = trace
+            artifacts[f"{prefix}/selection_result.json"] = trace
             artifacts[f"{prefix}/final_set.json"] = {
                 "selected_memory_ids": method["selected_memory_ids"],
                 "selected_token_count": method["selected_token_count"],
@@ -765,6 +766,7 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
                 output_roots=roots,
                 report_path=ROOT / "reports" / "live" / live_name,
             )
+            write_live_api_cost_report(self.commit)
         if completed and completed % 10 == 0:
             snapshot = ROOT / "reports" / "live" / "snapshots" / f"{split}-{completed:03d}.md"
             write_longmemeval_contextual_report(output_roots=roots, report_path=snapshot)

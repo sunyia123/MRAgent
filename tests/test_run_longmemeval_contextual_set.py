@@ -214,9 +214,14 @@ def test_development_completion_writes_live_report_but_not_formal_report(
     tmp_path, monkeypatch
 ):
     calls = []
+    cost_calls = []
     monkeypatch.setattr(
         "experiments.run_longmemeval_contextual_set.write_longmemeval_contextual_report",
         lambda **kwargs: calls.append(kwargs["report_path"]),
+    )
+    monkeypatch.setattr(
+        "experiments.run_longmemeval_contextual_set.write_live_api_cost_report",
+        lambda commit: cost_calls.append(commit),
     )
     runner = ContextualLongMemEvalRunner(
         manifest={"ids": ["q1"], "split": "development"},
@@ -238,3 +243,4 @@ def test_development_completion_writes_live_report_but_not_formal_report(
 
     assert len(calls) == 1
     assert calls[0].name == "LongMemEval_开发集进度.md"
+    assert cost_calls == ["a" * 40]

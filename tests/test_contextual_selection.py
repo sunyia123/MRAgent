@@ -183,10 +183,47 @@ def test_contextual_selector_and_verifier_each_use_at_most_one_call():
         _task(), context, _pool(), (), selector, max_selected_tokens=10000
     )
     assert selector.model_call_count == verifier.model_call_count == 1
-    assert selector.verification_reasons == ("selected_multiple", "relation_declared")
+    assert selector.verification_reasons == (
+        "selected_multiple",
+        "relation_declared",
+        "model_recommended",
+    )
     assert [bundle.memory_id for bundle in verifier.selected_bundles] == ["M1"]
     assert len(selector_model.calls) == len(verifier_model.calls) == 1
     assert "gold answers" in selector.contract.system_prompt
+
+
+def test_explicit_model_recommendation_triggers_the_optional_verifier():
+    response = """## Final experience set
+- M1
+
+## Sufficiency
+sufficient
+
+## Confidence
+0.90
+
+## Relation claims
+- None
+
+## Matched rule IDs used
+- None
+
+## Missing information
+- None
+
+## Recommend verification
+yes
+
+## Verification reason
+Check whether the temporal scope is exact.
+"""
+    context = ContextBuilder(LongMemEvalContextAdapter()).build(_task())
+    selection = ContextualSetSelector(SequenceModel([response])).select(
+        _task(), context, _pool(), (), max_selected_tokens=10000
+    )
+
+    assert selection.verification_reasons == ("model_recommended",)
 
 
 def test_relation_blind_control_uses_the_same_programmatic_trigger():

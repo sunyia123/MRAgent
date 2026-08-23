@@ -10,6 +10,7 @@ from typing import Any, Mapping, Sequence
 from adapters.context.longmemeval import LongMemEvalContextAdapter
 from experience_control.audit import RelationInterventionValidator
 from experience_control.context import ContextBuilder
+from experience_control.context.renderer import render_context
 from experience_control.core.models import CandidatePool, MemoryBundle, OnlineTask, ReaderResult
 from experience_control.core.usage_rules import (
     RelationClaim,
@@ -35,8 +36,13 @@ from experience_control.reader import ContentCachedReader, FixedReader
 from experience_control.reporting.relation_attribution import (
     write_relation_attribution_report,
 )
-from experience_control.reporting.task_artifacts import atomic_json, write_task_artifacts
+from experience_control.reporting.task_artifacts import (
+    atomic_json,
+    safe_task_name,
+    write_task_artifacts,
+)
 from experience_control.rules import RuleConsolidator, UsageRuleStore
+from experience_control.rules.matcher import MATCHER_VERSION
 from experience_control.selection.contextual_set_selector import (
     PROMPT_VERSION as SELECTOR_PROMPT_VERSION,
     ContextualSetSelector,
@@ -52,6 +58,7 @@ from experiments.run_longmemeval_contextual_set import (
     _contract_trace,
     build_contextual_task,
 )
+from experiments.report_contextual_results import write_live_api_cost_report
 from experiments.ablation_registry import BY_ID, MECHANISM_ABLATIONS
 from experiments.run_longmemeval_nested import ExplicitModel, _configure_siliconflow
 from experiments.scientific_common import (
@@ -63,6 +70,7 @@ from experiments.scientific_common import (
     canonical_hash,
     git_commit,
     jsonl_rows,
+    relation_attribution_output_root,
     scientific_input_root,
     scientific_output_root,
     to_online_task,
@@ -181,6 +189,17 @@ class RelationAttributionRunner:
             for task_id in ids
         ):
             raise ValueError("attribution requires complete contextual selection results from one commit")
+        formal_config_hashes = {
+            str(self.formal_rows[task_id]["config_hash"]) for task_id in ids
+        }
+        if len(formal_config_hashes) != 1:
+            raise ValueError("attribution source rows must share one formal configuration")
+        retrieval_policies = {
+            str(self.formal_rows[task_id]["candidate_pool"]["retrieval_policy"])
+            for task_id in ids
+        }
+        if len(retrieval_policies) != 1:
+            raise ValueError("attribution source rows must share one retrieval policy")
         self.usage = UsageRecorder(self.output_root / "usage.jsonl")
         self.validator = RelationInterventionValidator(
             effect_threshold=self.config.effect_threshold
@@ -192,6 +211,7 @@ class RelationAttributionRunner:
             "audit_manifest_hash": canonical_hash(self.audit_manifest),
             "config": self.config.to_dict(),
             "formal_selection_protocol": SELECTION_PROTOCOL,
+            "formal_selection_config_hash": next(iter(formal_config_hashes)),
             "mechanism_ablation_features": {
                 condition.condition_id: condition.features.to_dict()
                 for condition in MECHANISM_ABLATIONS
@@ -202,6 +222,14 @@ class RelationAttributionRunner:
             },
             "concept_contract_version": CONCEPT_CONTRACT_VERSION,
             "prompt_contract_version": PROMPT_CONTRACT_VERSION,
+            "prompt_versions": {
+                "selector": SELECTOR_PROMPT_VERSION,
+                "reviewer": self.config.reviewer_prompt_version,
+                "reader": self.config.reader_prompt_version,
+                "judge": self.config.judge_prompt_version,
+            },
+            "retrieval_policy": next(iter(retrieval_policies)),
+            "rule_matcher_version": MATCHER_VERSION,
         }
         self.config_hash = canonical_hash(self.config_payload)
 
@@ -585,10 +613,33 @@ class RelationAttributionRunner:
             "config": self.config_payload,
             "context_hash": context.context_hash(),
             "context": context.canonical_dict(),
+            "context_rendered": render_context(context),
             "candidate_pool": pool.to_dict(),
             "candidate_pool_hash": canonical_hash(pool.to_dict()),
             "selected_memory_ids": list(selected_ids),
             "formal_result_hash": canonical_hash(method),
+            "formal_result_reuse": {
+                "reused_from_commit": self.commit,
+                "input_equivalence_hash": canonical_hash(
+                    {
+                        "task_id": task_id,
+                        "context_hash": formal["context_hash"],
+                        "candidate_pool_hash": formal["candidate_pool_hash"],
+                        "formal_config_hash": formal["config_hash"],
+                        "selected_memory_ids": list(selected_ids),
+                        "reader_cache_key": method["reader"].get("cache_key"),
+                        "judge_cache_key": method["judge"].get("cache_key"),
+                    }
+                ),
+                "cache_replay": True,
+                "source_result_path": str(
+                    (
+                        scientific_output_root(self.commit, "test440")
+                        / "tasks"
+                        / safe_task_name(task_id)
+                    ).relative_to(ROOT)
+                ).replace("\\", "/"),
+            },
             "formal_baselines": {
                 condition_id: formal["methods"][condition_id]
                 for condition_id in ("contextual_set", "contextual_verified")
@@ -620,6 +671,7 @@ class RelationAttributionRunner:
     def _task_artifacts(self, row: Mapping[str, Any]) -> Mapping[str, object]:
         artifacts: dict[str, object] = {
             "context.json": row["context"],
+            "context_rendered.md": row["context_rendered"],
             "candidate_pool.json": row["candidate_pool"],
             "candidate_pool_hash.txt": str(row["candidate_pool_hash"]),
             "final_set.json": {
@@ -631,6 +683,7 @@ class RelationAttributionRunner:
             "intervention_plans.json": row["plans"],
             "mechanism_ablations.json": row["mechanism_ablations"],
             "rule_update.json": row["rule_update"],
+            "formal_result_reuse.json": row["formal_result_reuse"],
             "usage.json": row["api_usage"],
             "config.json": row["config"],
             "config_hash.txt": str(row["config_hash"]),
@@ -680,6 +733,8 @@ class RelationAttributionRunner:
             pending = pending[:limit]
         completed = 0
         failures = []
+        repeated_signature = None
+        repeated_count = 0
         for task_id in pending:
             try:
                 row = self._run_task(task_id)
@@ -701,16 +756,24 @@ class RelationAttributionRunner:
                     {"status": "complete", "task_id": task_id},
                 )
                 completed += 1
+                repeated_signature = None
+                repeated_count = 0
                 write_relation_attribution_report(
                     output_root=self.output_root,
                     report_path=ROOT / "reports" / "live" / "成员关系归因进度.md",
                 )
+                write_live_api_cost_report(self.commit)
                 if len(existing) + completed == len(self.audit_manifest["ids"]):
                     write_relation_attribution_report(
                         output_root=self.output_root,
                         report_path=REPORT_PATH,
                     )
             except Exception as error:
+                signature = (type(error).__name__, str(error))
+                repeated_count = (
+                    repeated_count + 1 if signature == repeated_signature else 1
+                )
+                repeated_signature = signature
                 failure = {
                     "task_id": task_id,
                     "git_commit": self.commit,
@@ -720,6 +783,8 @@ class RelationAttributionRunner:
                 }
                 append_jsonl(self.output_root / "failures.jsonl", failure)
                 failures.append(failure)
+                if repeated_count >= 2:
+                    break
         if failures:
             raise RuntimeError("relation attribution has isolated failures")
         if len(existing) + completed == len(self.audit_manifest["ids"]):
@@ -761,7 +826,7 @@ def run_cli(*, limit: int | None = None, allow_attribution: bool = False) -> int
         formal_rows=formal_rows,
         online_tasks=online,
         evaluation=evaluation,
-        output_root=main_root / "relation_attribution",
+        output_root=relation_attribution_output_root(commit),
         model_factory=_real_model_factory(),
     )
     return runner.run(limit=limit)

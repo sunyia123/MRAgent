@@ -174,6 +174,10 @@ def scientific_output_root(commit: str, output_name: str) -> Path:
     return ROOT / "runs" / "scientific" / "longmemeval" / commit / output_name
 
 
+def relation_attribution_output_root(commit: str) -> Path:
+    return ROOT / "runs" / "scientific" / "relation_attribution" / commit
+
+
 def to_online_task(value: Mapping[str, Any]) -> OnlineTask:
     assert_online_only(value)
     return OnlineTask(

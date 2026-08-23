@@ -8,9 +8,36 @@ from experience_control.reporting.cross_dataset import write_cross_dataset_repor
 from experiments.scientific_common import ROOT
 
 
+def scientific_report_roots(commit: str) -> tuple[tuple[str, Path], ...]:
+    longmemeval = ROOT / "runs" / "scientific" / "longmemeval" / commit
+    return (
+        ("LongMemEval 开发集经验选择", longmemeval / "dev60"),
+        ("LongMemEval 主测试经验选择", longmemeval / "test440"),
+        (
+            "LongMemEval 成员关系归因",
+            ROOT / "runs" / "scientific" / "relation_attribution" / commit,
+        ),
+        (
+            "LoCoMo 开发集条件化规则",
+            ROOT / "runs" / "scientific" / "locomo" / commit / "dev2",
+        ),
+        (
+            "LoCoMo 测试集条件化规则",
+            ROOT / "runs" / "scientific" / "locomo" / commit / "test8",
+        ),
+    )
+
+
+def write_live_api_cost_report(commit: str) -> Path:
+    return write_api_cost_report(
+        roots=scientific_report_roots(commit),
+        report_path=ROOT / "reports" / "live" / "API成本与缓存命中.md",
+    )
+
+
 def write_reports(commit: str) -> None:
     longmemeval = ROOT / "runs" / "scientific" / "longmemeval" / commit / "test440"
-    attribution = longmemeval / "relation_attribution"
+    attribution = ROOT / "runs" / "scientific" / "relation_attribution" / commit
     locomo = ROOT / "runs" / "scientific" / "locomo" / commit / "test8"
     write_cross_dataset_report(
         longmemeval_root=longmemeval,
@@ -18,14 +45,7 @@ def write_reports(commit: str) -> None:
         locomo_root=locomo,
         report_path=ROOT / "reports" / "跨数据集消融与结论.md",
     )
-    write_api_cost_report(
-        roots=(
-            ("LongMemEval 经验选择", longmemeval),
-            ("LongMemEval 成员关系归因", attribution),
-            ("LoCoMo 条件化规则", locomo),
-        ),
-        report_path=ROOT / "reports" / "live" / "API成本与缓存命中.md",
-    )
+    write_live_api_cost_report(commit)
 
 
 def main() -> None:

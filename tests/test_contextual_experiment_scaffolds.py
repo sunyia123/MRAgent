@@ -18,7 +18,11 @@ from experiments.run_locomo_conditional_rules import (
     build_rule_branches,
     run_cli as run_locomo,
 )
-from experiments.run_relation_attribution import run_cli as run_attribution
+from experiments.run_relation_attribution import (
+    RelationAttributionRunner,
+    run_cli as run_attribution,
+)
+from experiments.scientific_common import ROOT, relation_attribution_output_root
 
 
 def _rule(action="combine"):
@@ -142,12 +146,14 @@ def test_locomo_runner_does_not_load_evaluation_labels_during_construction(tmp_p
                     "matched_question_id": "matched",
                     "mismatched_question_id": "mismatched",
                     "unrelated_question_id": "unrelated",
+                    "source_evidence_turn_ids": ["D1:1"],
+                    "answer_hashes": {"source": "hidden"},
                 }
             ]
         },
     }
 
-    LoCoMoConditionalRuleRunner(
+    runner = LoCoMoConditionalRuleRunner(
         split="development",
         commit="a" * 40,
         transfer_manifest=manifest,
@@ -158,3 +164,61 @@ def test_locomo_runner_does_not_load_evaluation_labels_during_construction(tmp_p
         tokenizer=object(),
         model_factory=lambda task_id, role: None,
     )
+    online_chain = runner.manifest["chains"]["conv-26"][0]
+    assert "source_evidence_turn_ids" not in online_chain
+    assert "answer_hashes" not in online_chain
+
+
+def test_relation_attribution_uses_the_specified_independent_run_root():
+    commit = "a" * 40
+    assert relation_attribution_output_root(commit) == (
+        ROOT / "runs" / "scientific" / "relation_attribution" / commit
+    )
+
+
+def test_relation_attribution_stops_after_two_identical_system_failures(tmp_path):
+    runner = object.__new__(RelationAttributionRunner)
+    runner.output_root = tmp_path / "attribution"
+    runner.config_hash = "config"
+    runner.commit = "a" * 40
+    runner.audit_manifest = {"ids": ["q1", "q2", "q3"]}
+    calls = []
+
+    def fail(task_id):
+        calls.append(task_id)
+        raise RuntimeError("endpoint unavailable")
+
+    runner._run_task = fail
+    with pytest.raises(RuntimeError, match="isolated failures"):
+        runner.run()
+
+    assert calls == ["q1", "q2"]
+
+
+def test_locomo_stops_after_two_identical_system_failures(tmp_path):
+    runner = object.__new__(LoCoMoConditionalRuleRunner)
+    runner.output_root = tmp_path / "locomo"
+    runner.config_hash = "config"
+    runner.commit = "a" * 40
+    runner.split = "development"
+    runner.conversations = ("conv-26",)
+    runner.manifest = {
+        "chains": {
+            "conv-26": [
+                {"chain_id": "c1"},
+                {"chain_id": "c2"},
+                {"chain_id": "c3"},
+            ]
+        }
+    }
+    calls = []
+
+    def fail(conversation, chain):
+        calls.append((conversation, chain["chain_id"]))
+        raise RuntimeError("endpoint unavailable")
+
+    runner._run_chain = fail
+    with pytest.raises(RuntimeError, match="isolated failures"):
+        runner.run()
+
+    assert calls == [("conv-26", "c1"), ("conv-26", "c2")]

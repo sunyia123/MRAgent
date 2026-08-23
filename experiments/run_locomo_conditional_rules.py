@@ -13,6 +13,7 @@ from adapters.context.locomo import LoCoMoContextAdapter
 from adapters.datasets.locomo import LoCoMoAdapter
 from adapters.memory.raw_turn_backend import RawTurnMemoryBackend
 from experience_control.context import ContextBuilder
+from experience_control.context.renderer import render_context
 from experience_control.core.feature_flags import MethodFeatures
 from experience_control.core.models import CandidatePool, MemoryBundle, OnlineTask, ReaderResult, TaskBrief
 from experience_control.core.usage_rules import (
@@ -60,6 +61,7 @@ from experience_control.storage import CachedMarkdownModel
 from experiments.ablation_registry import BY_ID, LOCOMO_CONDITIONS
 from experiments.run_longmemeval_nested import ExplicitModel, _configure_siliconflow
 from experiments.run_longmemeval_set_selection import QUERY_PREPROCESSING_VERSION
+from experiments.report_contextual_results import write_live_api_cost_report
 from experiments.scientific_common import (
     EMBEDDING_MODEL_ID,
     MODEL_ID,
@@ -235,7 +237,6 @@ class LoCoMoConditionalRuleRunner:
             raise ValueError("split must be development or main_test")
         self.split = split
         self.commit = commit
-        self.manifest = dict(transfer_manifest)
         self.tasks = dict(tasks)
         self.evaluation_loader = evaluation_loader
         self.output_root = Path(output_root)
@@ -244,19 +245,29 @@ class LoCoMoConditionalRuleRunner:
         self.model_factory = model_factory
         self.config = config or LoCoMoConditionalConfig()
         self.conversations = tuple(
-            self.manifest[
+            transfer_manifest[
                 "development_conversations" if split == "development" else "unseen_test_conversations"
             ]
         )
-        keys = (
+        question_keys = (
             "source_question_id", "matched_question_id",
             "mismatched_question_id", "unrelated_question_id",
         )
+        keys = ("chain_id", *question_keys)
+        self.manifest = {
+            "chains": {
+                conversation: tuple(
+                    {key: str(chain[key]) for key in keys}
+                    for chain in transfer_manifest["chains"][conversation]
+                )
+                for conversation in self.conversations
+            }
+        }
         required = {
             chain[key]
             for conversation in self.conversations
             for chain in self.manifest["chains"][conversation]
-            for key in keys
+            for key in question_keys
         }
         if not required.issubset(self.tasks):
             raise ValueError("online tasks do not cover the frozen transfer chains")
@@ -275,7 +286,7 @@ class LoCoMoConditionalRuleRunner:
             "protocol": PROTOCOL,
             "git_commit": commit,
             "split": split,
-            "manifest_hash": canonical_hash(self.manifest),
+            "manifest_hash": canonical_hash(transfer_manifest),
             "config": self.config.to_dict(),
             "conditions": {
                 condition.condition_id: condition.features.to_dict()
@@ -501,6 +512,7 @@ class LoCoMoConditionalRuleRunner:
             },
             "artifact_trace": {
                 "context": online["context"].canonical_dict(),
+                "context_rendered": render_context(online["context"]),
                 "candidate_pool": online["candidate_pool"].to_dict(),
                 "candidate_pool_hash": canonical_hash(
                     online["candidate_pool"].to_dict()
@@ -694,6 +706,9 @@ class LoCoMoConditionalRuleRunner:
         def add_execution(prefix: str, result: Mapping[str, Any]) -> None:
             trace = result["artifact_trace"]
             artifacts[f"{prefix}/context.json"] = trace["context"]
+            artifacts[f"{prefix}/context_rendered.md"] = trace[
+                "context_rendered"
+            ]
             artifacts[f"{prefix}/candidate_pool.json"] = trace["candidate_pool"]
             artifacts[f"{prefix}/candidate_pool_hash.txt"] = trace[
                 "candidate_pool_hash"
@@ -747,6 +762,8 @@ class LoCoMoConditionalRuleRunner:
             pending = pending[:limit]
         completed = 0
         failures = []
+        repeated_signature = None
+        repeated_count = 0
         expected_chains = sum(
             len(self.manifest["chains"][conversation])
             for conversation in self.conversations
@@ -765,12 +782,15 @@ class LoCoMoConditionalRuleRunner:
                     {"status": "complete", "chain_id": chain["chain_id"]},
                 )
                 completed += 1
+                repeated_signature = None
+                repeated_count = 0
                 expected = len(self.conversations)
                 write_locomo_conditional_report(
                     output_root=self.output_root,
                     report_path=ROOT / "reports" / "live" / "LoCoMo_条件化规则进度.md",
                     expected_conversations=expected,
                 )
+                write_live_api_cost_report(self.commit)
                 total_completed = len(existing) + completed
                 if total_completed and total_completed % 5 == 0:
                     write_locomo_conditional_report(
@@ -791,6 +811,11 @@ class LoCoMoConditionalRuleRunner:
                         expected_conversations=expected,
                     )
             except Exception as error:
+                signature = (type(error).__name__, str(error))
+                repeated_count = (
+                    repeated_count + 1 if signature == repeated_signature else 1
+                )
+                repeated_signature = signature
                 failure = {
                     "chain_id": chain["chain_id"],
                     "conversation_id": conversation,
@@ -801,6 +826,8 @@ class LoCoMoConditionalRuleRunner:
                 }
                 append_jsonl(self.output_root / "failures.jsonl", failure)
                 failures.append(failure)
+                if repeated_count >= 2:
+                    break
         if failures:
             raise RuntimeError("LoCoMo conditional-rule run has isolated failures")
         if self.split == "main_test" and len(existing) + completed == expected_chains:
