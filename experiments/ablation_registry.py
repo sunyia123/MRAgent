@@ -116,6 +116,32 @@ BY_ID = {
     for condition in (*LONGMEMEVAL_CONDITIONS, *MECHANISM_ABLATIONS)
 }
 
+LOCOMO_CONDITIONS = (
+    ExperimentCondition("no_writeback", "不进行反馈写回", "locomo_no_writeback", BASE),
+    ExperimentCondition("numeric_priority", "只更新数值优先级", "locomo_numeric_priority", BASE),
+    ExperimentCondition("unconditional_rules", "写入无条件使用规则", "locomo_unconditional_rules", BASE),
+    ExperimentCondition("conditional_rules", "写入带环境条件的使用规则", "locomo_conditional_rules", BASE),
+    ExperimentCondition(
+        "conditional_expansion",
+        "条件化规则进一步扩展候选",
+        "locomo_conditional_expansion",
+        MethodFeatures(allow_relation_expansion=True, locale="en-US"),
+    ),
+    ExperimentCondition(
+        "nonpersistent_rules",
+        "生成相同规则但不持久化",
+        "locomo_nonpersistent_rules",
+        MethodFeatures(persist_rules=False, locale="en-US"),
+    ),
+    ExperimentCondition(
+        "shuffled_bindings",
+        "打乱规则成员和环境条件后写回",
+        "locomo_shuffled_bindings",
+        BASE,
+    ),
+)
+BY_ID.update({condition.condition_id: condition for condition in LOCOMO_CONDITIONS})
+
 
 __all__ = [
     "BASE",
@@ -123,4 +149,5 @@ __all__ = [
     "ExperimentCondition",
     "LONGMEMEVAL_CONDITIONS",
     "MECHANISM_ABLATIONS",
+    "LOCOMO_CONDITIONS",
 ]

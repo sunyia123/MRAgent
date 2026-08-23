@@ -47,9 +47,7 @@ class RuleConsolidator:
             relevant = tuple(
                 item
                 for item in evidence
-                if set(item.participant_memory_ids).issubset(
-                    {participant.memory_id for participant in proposal.participants}
-                )
+                if self._evidence_matches_rule(proposal, item)
             )
             support = sum(item.supported for item in relevant)
             contradictions = sum(not item.supported for item in relevant)
@@ -106,6 +104,25 @@ class RuleConsolidator:
             retired_rule_ids=tuple(retired),
             skipped_rule_ids=tuple(skipped),
             validation_ids=tuple(dict.fromkeys(validation_ids)),
+        )
+
+    @staticmethod
+    def _evidence_matches_rule(
+        rule: ConditionalUsageRule, evidence: ValidationEvidence
+    ) -> bool:
+        expected_types = {
+            "combine": {"combination"},
+            "replace": {"replacement"},
+            "prefer": {"deletion", "replacement"},
+            "avoid": {"deletion", "addition"},
+            "downweight": {"deletion", "addition"},
+        }[rule.action]
+        participant_ids = {
+            participant.memory_id for participant in rule.participants
+        }
+        return (
+            evidence.validation_type in expected_types
+            and set(evidence.participant_memory_ids) == participant_ids
         )
 
 

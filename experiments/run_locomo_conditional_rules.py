@@ -1,0 +1,713 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from dataclasses import asdict, dataclass, replace
+from pathlib import Path
+from time import perf_counter
+from typing import Any, Mapping, Sequence
+
+from adapters.context.locomo import LoCoMoContextAdapter
+from adapters.datasets.locomo import LoCoMoAdapter
+from adapters.memory.raw_turn_backend import RawTurnMemoryBackend
+from experience_control.context import ContextBuilder
+from experience_control.core.feature_flags import MethodFeatures
+from experience_control.core.models import CandidatePool, MemoryBundle, OnlineTask, ReaderResult, TaskBrief
+from experience_control.core.usage_rules import (
+    ConditionalUsageRule,
+    RuleCondition,
+    RuleParticipant,
+    SetContributionReview,
+)
+from experience_control.evaluation import (
+    JudgeRunner,
+    RoleTrackedMarkdownModel,
+    UsageRecorder,
+    answer_f1,
+)
+from experience_control.feedback import (
+    ContentCachedSetContributionReviewer,
+    SetRuleProposer,
+)
+from experience_control.pipeline import ContextualSelectionPipeline
+from experience_control.reader import ContentCachedReader
+from experience_control.reporting.locomo_conditional_rules import (
+    write_locomo_conditional_report,
+)
+from experience_control.reporting.task_artifacts import atomic_json
+from experience_control.retrieval import EmbeddingCache
+from experience_control.retrieval.hybrid_retriever import HybridRetriever
+from experience_control.retrieval.token_chunker import PREPROCESSING_VERSION, TokenChunker
+from experience_control.rules import UsageRuleStore
+from experience_control.selection.contextual_set_selector import (
+    PROMPT_VERSION as SELECTOR_PROMPT_VERSION,
+    ContextualSetSelector,
+)
+from experience_control.selection.contextual_set_verifier import (
+    PROMPT_VERSION as VERIFIER_PROMPT_VERSION,
+    ContextualSetVerifier,
+)
+from experience_control.storage import CachedMarkdownModel
+from experiments.ablation_registry import BY_ID, LOCOMO_CONDITIONS
+from experiments.run_longmemeval_nested import ExplicitModel, _configure_siliconflow
+from experiments.run_longmemeval_set_selection import QUERY_PREPROCESSING_VERSION
+from experiments.scientific_common import (
+    EMBEDDING_MODEL_ID,
+    MODEL_ID,
+    ROOT,
+    TEMPERATURE,
+    append_jsonl,
+    assert_online_only,
+    canonical_hash,
+    git_commit,
+    jsonl_rows,
+)
+
+
+PROTOCOL = "locomo-conditional-rules-v1"
+TRANSFER_MANIFEST = ROOT / "manifests" / "locomo_conditional_transfer_chains.json"
+REPORT_PATH = ROOT / "reports" / "LoCoMo_条件化使用规则与迁移.md"
+
+
+@dataclass(frozen=True)
+class LoCoMoConditionalConfig:
+    retrieval_depth: int = 50
+    candidate_k: int = 12
+    selected_k: int = 4
+    selected_token_limit: int = 2048
+    rrf_k: int = 60
+    max_relation_claims: int = 4
+    verification_confidence_threshold: float = 0.7
+    max_parse_retries: int = 2
+    priority_step: float = 0.0001
+    random_seed: int = 20260822
+    model_id: str = MODEL_ID
+    embedding_model_id: str = EMBEDDING_MODEL_ID
+    temperature: float = TEMPERATURE
+    chunker_version: str = PREPROCESSING_VERSION
+    query_preprocessing_version: str = QUERY_PREPROCESSING_VERSION
+
+    def to_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class RuleBranch:
+    condition_id: str
+    persisted_rules: tuple[ConditionalUsageRule, ...]
+    generated_rules: tuple[ConditionalUsageRule, ...]
+    numeric_priorities: Mapping[str, int]
+    features: MethodFeatures
+
+
+def _shuffled_rules(
+    rules: Sequence[ConditionalUsageRule],
+    selected_memory_ids: Sequence[str],
+) -> tuple[ConditionalUsageRule, ...]:
+    ids = tuple(selected_memory_ids)
+    rotated = ids[1:] + ids[:1] if len(ids) > 1 else ids
+    mapping = dict(zip(ids, rotated))
+    values = []
+    for rule in rules:
+        participants = tuple(
+            replace(
+                participant,
+                memory_id=mapping.get(participant.memory_id, participant.memory_id),
+            )
+            for participant in rule.participants
+        )
+        conditions = tuple(
+            replace(condition, value=f"shuffled:{condition.value}")
+            for condition in rule.conditions
+        ) or (RuleCondition("environment.shuffled_binding", "eq", True),)
+        values.append(
+            replace(
+                rule,
+                rule_id=f"{rule.rule_id}-shuffled",
+                participants=participants,
+                conditions=conditions,
+            )
+        )
+    return tuple(values)
+
+
+def build_rule_branches(
+    review: SetContributionReview,
+    normalized_rules: Sequence[ConditionalUsageRule],
+    selected_memory_ids: Sequence[str],
+) -> tuple[RuleBranch, ...]:
+    rules = tuple(normalized_rules)
+    priorities = {
+        item.memory_id: {
+            "helpful": 1,
+            "no_clear_effect": 0,
+            "misleading": -1,
+        }[item.label]
+        for item in review.member_attributions
+    }
+    unconditional = tuple(
+        replace(rule, conditions=(), task_scope=()) for rule in rules
+    )
+    shuffled = _shuffled_rules(rules, selected_memory_ids)
+    values = {
+        "no_writeback": ((), (), {}, BY_ID["no_writeback"].features),
+        "numeric_priority": ((), (), priorities, BY_ID["numeric_priority"].features),
+        "unconditional_rules": (unconditional, unconditional, {}, BY_ID["unconditional_rules"].features),
+        "conditional_rules": (rules, rules, {}, BY_ID["conditional_rules"].features),
+        "conditional_expansion": (rules, rules, {}, BY_ID["conditional_expansion"].features),
+        "nonpersistent_rules": ((), rules, {}, BY_ID["nonpersistent_rules"].features),
+        "shuffled_bindings": (shuffled, shuffled, {}, BY_ID["shuffled_bindings"].features),
+    }
+    return tuple(
+        RuleBranch(condition.condition_id, *values[condition.condition_id])
+        for condition in LOCOMO_CONDITIONS
+    )
+
+
+def load_transfer_manifest(path: Path = TRANSFER_MANIFEST) -> dict[str, Any]:
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if (
+        value.get("dataset") != "LoCoMo"
+        or value.get("manifest_version") != 2
+        or value.get("status") != "frozen_before_method_results"
+        or tuple(value.get("development_conversations", ())) != ("conv-26", "conv-30")
+        or len(value.get("unseen_test_conversations", ())) != 8
+    ):
+        raise ValueError("invalid frozen LoCoMo conditional-transfer manifest")
+    return value
+
+
+def _brief(task: OnlineTask) -> TaskBrief:
+    return TaskBrief(
+        task.task_id,
+        "Answer from the final selected experience set.",
+        (), (),
+        ("No gold answer, official evidence, category, or Judge result is visible online.",),
+        task.temporal_anchor,
+        task.question,
+    )
+
+
+def _result_value(value) -> dict[str, object]:
+    return {
+        **asdict(value.result),
+        "cache_key": value.cache_key,
+        "cached": value.cached,
+    }
+
+
+class LoCoMoConditionalRuleRunner:
+    def __init__(
+        self,
+        *,
+        split: str,
+        commit: str,
+        transfer_manifest: Mapping[str, Any],
+        tasks: Mapping[str, OnlineTask],
+        evaluation: Mapping[str, Mapping[str, Any]],
+        output_root: Path,
+        embedder,
+        tokenizer,
+        model_factory,
+        config: LoCoMoConditionalConfig | None = None,
+    ):
+        if split not in {"development", "main_test"}:
+            raise ValueError("split must be development or main_test")
+        self.split = split
+        self.commit = commit
+        self.manifest = dict(transfer_manifest)
+        self.tasks = dict(tasks)
+        self.evaluation = dict(evaluation)
+        self.output_root = Path(output_root)
+        self.embedder = embedder
+        self.tokenizer = tokenizer
+        self.model_factory = model_factory
+        self.config = config or LoCoMoConditionalConfig()
+        self.conversations = tuple(
+            self.manifest[
+                "development_conversations" if split == "development" else "unseen_test_conversations"
+            ]
+        )
+        keys = (
+            "source_question_id", "matched_question_id",
+            "mismatched_question_id", "unrelated_question_id",
+        )
+        required = {
+            chain[key]
+            for conversation in self.conversations
+            for chain in self.manifest["chains"][conversation]
+            for key in keys
+        }
+        if not required.issubset(self.tasks) or not required.issubset(self.evaluation):
+            raise ValueError("tasks and evaluation do not cover the frozen transfer chains")
+        for task_id in required:
+            assert_online_only(asdict(self.tasks[task_id]))
+        self.usage = UsageRecorder(self.output_root / "usage.jsonl")
+        self.embedding_usage_path = self.output_root / "embedding_usage.jsonl"
+        self.embedding_cache = EmbeddingCache(
+            ROOT / "runs" / "scientific" / "cache" / "embeddings"
+        )
+        self.retriever = HybridRetriever(
+            candidate_k=self.config.retrieval_depth,
+            rrf_k=self.config.rrf_k,
+        )
+        self.config_payload = {
+            "protocol": PROTOCOL,
+            "git_commit": commit,
+            "split": split,
+            "manifest_hash": canonical_hash(self.manifest),
+            "config": self.config.to_dict(),
+            "conditions": {
+                condition.condition_id: condition.features.to_dict()
+                for condition in LOCOMO_CONDITIONS
+            },
+            "source_computation": "shared_once_before_rule_branches",
+        }
+        self.config_hash = canonical_hash(self.config_payload)
+
+    def _model(self, task_id: str, role: str, prompt_version: str):
+        tracked = RoleTrackedMarkdownModel(
+            self.model_factory(task_id, role),
+            task_id=task_id,
+            role=role,
+            usage_recorder=self.usage,
+        )
+        return CachedMarkdownModel(
+            tracked,
+            self.output_root / "raw_trace.jsonl",
+            model_id=self.config.model_id,
+            prompt_version=prompt_version,
+        )
+
+    def _reader(self, task_id: str) -> ContentCachedReader:
+        return ContentCachedReader(
+            self._model(task_id, "reader", "contextual-fixed-reader-v1"),
+            self.output_root / "cache" / "reader_results.jsonl",
+            model_id=self.config.model_id,
+            temperature=self.config.temperature,
+            max_retries=self.config.max_parse_retries,
+            prompt_version="contextual-fixed-reader-v1",
+        )
+
+    def _judge(self, task_id: str) -> JudgeRunner:
+        return JudgeRunner(
+            self.model_factory(task_id, "judge"),
+            self.output_root / "cache" / "judge_results.jsonl",
+            usage_recorder=self.usage,
+            temperature=self.config.temperature,
+            max_parse_retries=self.config.max_parse_retries,
+            judge_id="fixed-markdown-judge",
+            model_id=self.config.model_id,
+        )
+
+    def _pool(
+        self,
+        task: OnlineTask,
+        numeric_priorities: Mapping[str, int],
+    ):
+        os.environ["EXPERIENCE_EMBEDDING_USAGE_LOG_PATH"] = str(self.embedding_usage_path)
+        os.environ["EXPERIENCE_EMBEDDING_TASK_ID"] = task.task_id
+        bundles = RawTurnMemoryBackend().build(task)
+        chunked = TokenChunker(self.tokenizer).chunk(bundles)
+        turns = self.embedding_cache.texts(
+            [chunk.text for chunk in chunked.chunks],
+            model=self.config.embedding_model_id,
+            preprocessing_version=self.config.chunker_version,
+            embedder=self.embedder,
+            batch_size=96,
+            normalize=True,
+        )
+        query = self.embedding_cache.texts(
+            [task.question],
+            model=self.config.embedding_model_id,
+            preprocessing_version=self.config.query_preprocessing_version,
+            embedder=self.embedder,
+            batch_size=1,
+            normalize=True,
+        )
+        retrieval = self.retriever.retrieve(
+            task_id=task.task_id,
+            question=task.question,
+            temporal_anchor=task.temporal_anchor,
+            chunked=chunked,
+            chunk_embeddings=turns.vectors,
+            query_embedding=query.vectors,
+        )
+        ranked = tuple(
+            replace(
+                bundle,
+                retrieval_scores={
+                    **bundle.retrieval_scores,
+                    "numeric_priority_delta": numeric_priorities.get(bundle.memory_id, 0) * self.config.priority_step,
+                },
+            )
+            for bundle in retrieval.ranked_bundles
+        )
+        ranked = tuple(
+            bundle for _, bundle in sorted(
+                enumerate(ranked),
+                key=lambda item: (
+                    -float(item[1].retrieval_scores.get("rrf", 0.0))
+                    - float(item[1].retrieval_scores.get("numeric_priority_delta", 0.0)),
+                    item[0],
+                ),
+            )
+        )
+        pool = CandidatePool(
+            task.task_id,
+            ranked[: self.config.candidate_k],
+            self.config.candidate_k,
+            f"{retrieval.pool.retrieval_policy}+numeric-priority-control-v1",
+            retrieval.pool.source_commit,
+        )
+        return pool, ranked, {
+            "turn_cache_hits": list(turns.cache_hits),
+            "query_cache_hit": query.cache_hit,
+            "highest_chunk_ids": list(retrieval.highest_chunk_ids),
+        }
+
+    def _execute_online(self, task: OnlineTask, branch: RuleBranch):
+        context = ContextBuilder(LoCoMoContextAdapter()).build(task)
+        pool, ranked, retrieval = self._pool(task, branch.numeric_priorities)
+        selector = ContextualSetSelector(
+            self._model(task.task_id, "contextual_selector", SELECTOR_PROMPT_VERSION),
+            temperature=self.config.temperature,
+            max_parse_retries=self.config.max_parse_retries,
+            confidence_threshold=self.config.verification_confidence_threshold,
+        )
+        verifier = ContextualSetVerifier(
+            self._model(task.task_id, "contextual_verifier", VERIFIER_PROMPT_VERSION),
+            temperature=self.config.temperature,
+            max_parse_retries=self.config.max_parse_retries,
+        )
+        pipeline = ContextualSelectionPipeline(
+            selector, verifier,
+            candidate_k=self.config.candidate_k,
+        )
+        preparation = pipeline.prepare(
+            context,
+            pool,
+            branch.persisted_rules,
+            features=branch.features,
+            ranked_candidates=ranked,
+            retrieval_trace=retrieval,
+        )
+        selection = pipeline.run(
+            task,
+            preparation,
+            features=branch.features,
+            max_selected_memories=self.config.selected_k,
+            max_selected_tokens=self.config.selected_token_limit,
+            max_relation_claims=self.config.max_relation_claims,
+        )
+        reader = self._reader(task.task_id).answer(
+            _brief(task), selection.final_bundles, context=preparation.context
+        )
+        return {
+            "task": task,
+            "context": preparation.context,
+            "candidate_pool": preparation.candidate_pool,
+            "matched_rules": preparation.matched_rules,
+            "selection": selection,
+            "reader": reader,
+            "retrieval": retrieval,
+        }
+
+    def _evaluate(self, online, condition_id: str) -> dict[str, Any]:
+        task = online["task"]
+        label = self.evaluation[task.task_id]
+        judged = self._judge(task.task_id).evaluate_offline(
+            task_id=f"{task.task_id}:{condition_id}",
+            question=task.question,
+            reference_answer=str(label["answer"]),
+            predicted_answer=online["reader"].result.answer,
+            language=online["context"].language,
+        )
+        evidence = set(str(value) for value in label.get("evidence", ()))
+        selected_turns = {
+            turn_id
+            for bundle in online["selection"].final_bundles
+            for turn_id in bundle.source_turn_ids
+        }
+        return {
+            "task_id": task.task_id,
+            "selected_memory_ids": [
+                bundle.memory_id for bundle in online["selection"].final_bundles
+            ],
+            "matched_rule_ids": [
+                match.rule.rule_id for match in online["matched_rules"]
+            ],
+            "expanded_memory_ids": list(online["selection"].preparation.expanded_memory_ids),
+            "selection": online["selection"].selection.to_dict(),
+            "verification": online["selection"].verification.to_dict(),
+            "reader": _result_value(online["reader"]),
+            "judge": asdict(judged),
+            "metrics": {
+                "answer_f1": answer_f1(online["reader"].result.answer, str(label["answer"])),
+                "evidence_recall": (
+                    None if not evidence else len(evidence & selected_turns) / len(evidence)
+                ),
+            },
+        }
+
+    def _persist_branch(self, chain_id: str, branch: RuleBranch) -> RuleBranch:
+        if not branch.features.persist_rules or not branch.persisted_rules:
+            return branch
+        root = self.output_root / "rule_branches" / hashlib.sha256(chain_id.encode()).hexdigest()[:16] / branch.condition_id
+        store = UsageRuleStore(root)
+        existing = {rule.signature(): rule for rule in store.latest_rules(include_retired=True)}
+        for rule in branch.persisted_rules:
+            if rule.signature() not in existing:
+                store.append_rule(rule)
+        return replace(branch, persisted_rules=store.latest_rules())
+
+    def _run_chain(self, conversation_id: str, chain: Mapping[str, Any]) -> dict[str, Any]:
+        started = perf_counter()
+        source_task = self.tasks[str(chain["source_question_id"])]
+        source_branch = RuleBranch(
+            "shared_source", (), (), {},
+            MethodFeatures(locale="en-US"),
+        )
+        source_online = self._execute_online(source_task, source_branch)
+        source_result = self._evaluate(source_online, "shared_source")
+        relation_claims = source_online["selection"].verification.result.relation_claims
+        if source_online["selection"].final_bundles:
+            cached_review = ContentCachedSetContributionReviewer(
+                self._model(source_task.task_id, "set_reviewer", "contextual-set-contribution-reviewer-v1"),
+                self.output_root / "cache" / "reviewer_results.jsonl",
+                model_id=self.config.model_id,
+                temperature=self.config.temperature,
+                max_parse_retries=self.config.max_parse_retries,
+            ).review(
+                source_task,
+                source_online["context"],
+                source_online["selection"].final_bundles,
+                source_online["reader"].result,
+                result_correct=bool(source_result["judge"]["correct"]),
+                relation_claims=relation_claims,
+            )
+            review = cached_review.review
+            review_cache = {"cache_key": cached_review.cache_key, "cached": cached_review.cached}
+        else:
+            review = SetContributionReview((), (), (), "")
+            review_cache = None
+        source_label = self.evaluation[source_task.task_id]
+        proposals = SetRuleProposer().propose(
+            review,
+            task_id=source_task.task_id,
+            selected_memory_ids=[
+                bundle.memory_id for bundle in source_online["selection"].final_bundles
+            ],
+            locale=source_online["context"].language,
+            forbidden_texts=(
+                source_task.question,
+                str(source_label["answer"]),
+                source_online["reader"].result.answer,
+            ),
+        ) if review.proposed_rules else None
+        selected_ids = [
+            bundle.memory_id for bundle in source_online["selection"].final_bundles
+        ]
+        branches = build_rule_branches(
+            review,
+            () if proposals is None else proposals.rules,
+            selected_ids,
+        )
+        target_ids = {
+            "matched": str(chain["matched_question_id"]),
+            "mismatched": str(chain["mismatched_question_id"]),
+            "unrelated": str(chain["unrelated_question_id"]),
+        }
+        online_outputs = {}
+        persisted_branches = {}
+        # All downstream Readers complete before any downstream evaluation labels are read.
+        for branch in branches:
+            persisted = self._persist_branch(str(chain["chain_id"]), branch)
+            persisted_branches[branch.condition_id] = persisted
+            online_outputs[branch.condition_id] = {
+                target: self._execute_online(self.tasks[task_id], persisted)
+                for target, task_id in target_ids.items()
+            }
+        conditions = {
+            condition_id: {
+                target: self._evaluate(value, condition_id)
+                for target, value in targets.items()
+            }
+            for condition_id, targets in online_outputs.items()
+        }
+        return {
+            "status": "complete",
+            "protocol": PROTOCOL,
+            "conversation_id": conversation_id,
+            "chain_id": chain["chain_id"],
+            "git_commit": self.commit,
+            "config_hash": self.config_hash,
+            "source": source_result,
+            "source_review": review.canonical_dict(),
+            "source_review_cache": review_cache,
+            "source_rules": [] if proposals is None else [rule.canonical_dict() for rule in proposals.rules],
+            "branches": {
+                condition_id: {
+                    "display_name": BY_ID[condition_id].display_name,
+                    "persisted_rules": [rule.canonical_dict() for rule in branch.persisted_rules],
+                    "generated_rules": [rule.canonical_dict() for rule in branch.generated_rules],
+                    "numeric_priorities": dict(branch.numeric_priorities),
+                    "features": branch.features.to_dict(),
+                }
+                for condition_id, branch in persisted_branches.items()
+            },
+            "conditions": conditions,
+            "elapsed_seconds": perf_counter() - started,
+        }
+
+    def run(self, *, limit: int | None = None) -> int:
+        path = self.output_root / "results.jsonl"
+        existing = {str(row["chain_id"]): row for row in jsonl_rows(path)}
+        if any(row.get("config_hash") != self.config_hash for row in existing.values()):
+            raise ValueError("LoCoMo results mix configurations")
+        pending = [
+            (conversation, chain)
+            for conversation in self.conversations
+            for chain in self.manifest["chains"][conversation]
+            if chain["chain_id"] not in existing
+        ]
+        if limit is not None:
+            pending = pending[:limit]
+        completed = 0
+        failures = []
+        for conversation, chain in pending:
+            try:
+                row = self._run_chain(conversation, chain)
+                append_jsonl(path, row)
+                completed += 1
+                expected = len(self.conversations)
+                write_locomo_conditional_report(
+                    output_root=self.output_root,
+                    report_path=REPORT_PATH,
+                    expected_conversations=expected,
+                )
+                write_locomo_conditional_report(
+                    output_root=self.output_root,
+                    report_path=ROOT / "reports" / "live" / "LoCoMo_条件化规则进度.md",
+                    expected_conversations=expected,
+                )
+            except Exception as error:
+                failure = {
+                    "chain_id": chain["chain_id"],
+                    "conversation_id": conversation,
+                    "git_commit": self.commit,
+                    "config_hash": self.config_hash,
+                    "error_type": type(error).__name__,
+                    "error": str(error),
+                }
+                append_jsonl(self.output_root / "failures.jsonl", failure)
+                failures.append(failure)
+        if failures:
+            raise RuntimeError("LoCoMo conditional-rule run has isolated failures")
+        return completed
+
+
+def _real_dependencies():
+    _configure_siliconflow()
+    from llm.controller import LLM
+    from llm.embeddings import get_openai_embedding
+    from transformers import AutoTokenizer
+
+    def model_factory(task_id: str, role: str):
+        return ExplicitModel(LLM(), MODEL_ID)
+
+    def embedder(texts: Sequence[str]):
+        return get_openai_embedding(list(texts), model=EMBEDDING_MODEL_ID, batch_size=96)
+
+    tokenizer = AutoTokenizer.from_pretrained(EMBEDDING_MODEL_ID, use_fast=True)
+    if not getattr(tokenizer, "is_fast", False):
+        raise RuntimeError("raw-turn-chunk-v3 requires a fast BGE-M3 tokenizer")
+    return model_factory, embedder, tokenizer
+
+
+def _scope_output(commit: str, split: str) -> Path:
+    return ROOT / "runs" / "scientific" / "locomo" / commit / ("dev2" if split == "development" else "test8")
+
+
+def freeze_completed_development(commit: str, config: LoCoMoConditionalConfig) -> Path:
+    root = _scope_output(commit, "development")
+    rows = jsonl_rows(root / "results.jsonl")
+    conversations = {row["conversation_id"] for row in rows}
+    manifest = load_transfer_manifest()
+    expected_chains = {
+        chain["chain_id"]
+        for conversation in manifest["development_conversations"]
+        for chain in manifest["chains"][conversation]
+    }
+    if (
+        conversations != {"conv-26", "conv-30"}
+        or {row["chain_id"] for row in rows} != expected_chains
+    ):
+        raise RuntimeError("LoCoMo configuration freezes only after both development conversations complete")
+    value = {
+        "status": "frozen_after_complete_dev2",
+        "git_commit": commit,
+        "config": config.to_dict(),
+        "config_hash": next(iter({row["config_hash"] for row in rows})),
+    }
+    path = root.parent / "frozen_configuration.json"
+    if path.exists() and json.loads(path.read_text(encoding="utf-8")) != value:
+        raise FileExistsError("refusing to overwrite a different frozen LoCoMo configuration")
+    atomic_json(path, value)
+    return path
+
+
+def run_cli(
+    split: str,
+    *,
+    limit: int | None = None,
+    allow_main_test: bool = False,
+) -> int:
+    if split == "main_test" and not allow_main_test:
+        raise RuntimeError("LoCoMo main_test requires --allow-main-test")
+    commit = git_commit(require_clean=True)
+    config = LoCoMoConditionalConfig()
+    if split == "main_test":
+        frozen = _scope_output(commit, "development").parent / "frozen_configuration.json"
+        if not frozen.is_file() or json.loads(frozen.read_text(encoding="utf-8")).get("config") != config.to_dict():
+            raise RuntimeError("LoCoMo main_test requires the frozen complete dev2 configuration")
+    manifest = load_transfer_manifest()
+    adapter = LoCoMoAdapter(ROOT / "data" / "official" / "locomo10.json")
+    tasks = {task.task_id: task for task in adapter.online_tasks()}
+    evaluation = adapter.eval_labels()
+    model_factory, embedder, tokenizer = _real_dependencies()
+    runner = LoCoMoConditionalRuleRunner(
+        split=split,
+        commit=commit,
+        transfer_manifest=manifest,
+        tasks=tasks,
+        evaluation=evaluation,
+        output_root=_scope_output(commit, split),
+        embedder=embedder,
+        tokenizer=tokenizer,
+        model_factory=model_factory,
+        config=config,
+    )
+    return runner.run(limit=limit)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--split", choices=("development", "main_test"))
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--allow-main-test", action="store_true")
+    parser.add_argument("--freeze-completed-development", action="store_true")
+    args = parser.parse_args()
+    commit = git_commit(require_clean=True)
+    if args.freeze_completed_development:
+        freeze_completed_development(commit, LoCoMoConditionalConfig())
+        return
+    if not args.split:
+        parser.error("--split is required")
+    run_cli(args.split, limit=args.limit, allow_main_test=args.allow_main_test)
+
+
+if __name__ == "__main__":
+    main()

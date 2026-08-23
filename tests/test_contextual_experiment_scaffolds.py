@@ -1,0 +1,122 @@
+from pathlib import Path
+
+import pytest
+
+from experience_control.core.usage_rules import (
+    ConditionalUsageRule,
+    MemberAttribution,
+    RuleCondition,
+    RuleParticipant,
+    SetContributionReview,
+    ValidationEvidence,
+)
+from experience_control.rules import RuleConsolidator, UsageRuleStore
+from experiments.build_locomo_conditional_transfer_manifest import conversation_chains
+from experiments.run_locomo_conditional_rules import (
+    build_rule_branches,
+    run_cli as run_locomo,
+)
+from experiments.run_relation_attribution import run_cli as run_attribution
+
+
+def _rule(action="combine"):
+    return ConditionalUsageRule(
+        "r1",
+        (RuleParticipant("M1"), RuleParticipant("M2")),
+        action,
+        (RuleCondition("task_intent", "eq", "factual_recall"),),
+        ("locomo",),
+        0.8,
+        0,
+        0,
+        "tentative",
+        None,
+        None,
+        ("source",),
+        (),
+        1,
+    )
+
+
+def _review():
+    members = (
+        MemberAttribution(
+            "M1", "helpful", "high", True, "used", (), (), "use for facts"
+        ),
+        MemberAttribution(
+            "M2", "misleading", "medium", True, "wrong phase", (), (), "avoid in future"
+        ),
+    )
+    return SetContributionReview(members, (), (_rule(),), "")
+
+
+def test_locomo_manifest_requires_shared_evidence_with_matched_and_mismatched_contexts():
+    record = {
+        "sample_id": "conv-x",
+        "qa": [
+            {"question": "What did Alice buy?", "answer": "a bike", "evidence": ["d1"], "category": 1},
+            {"question": "Where did Alice use the bike?", "answer": "at home", "evidence": ["d1", "d2"], "category": 1},
+            {"question": "What will Alice do with the bike?", "answer": "sell it", "evidence": ["d1", "d3"], "category": 2},
+            {"question": "Where did Bob travel?", "answer": "Paris", "evidence": ["d9"], "category": 1},
+        ],
+    }
+    chains = conversation_chains(record)
+    assert len(chains) == 1
+    chain = chains[0]
+    assert chain["matched_shared_evidence_turn_ids"] == ["d1"]
+    assert chain["mismatched_shared_evidence_turn_ids"] == ["d1"]
+    assert chain["source_context"] == chain["matched_context"]
+    assert chain["source_context"] != chain["mismatched_context"]
+    assert set(chain["source_evidence_turn_ids"]).isdisjoint(
+        chain["unrelated_evidence_turn_ids"]
+    )
+
+
+def test_locomo_branches_share_one_rule_proposal_and_only_change_local_use_policy():
+    branches = {branch.condition_id: branch for branch in build_rule_branches(
+        _review(), (_rule(),), ("M1", "M2")
+    )}
+    assert set(branches) == {
+        "no_writeback", "numeric_priority", "unconditional_rules",
+        "conditional_rules", "conditional_expansion", "nonpersistent_rules",
+        "shuffled_bindings",
+    }
+    assert branches["numeric_priority"].numeric_priorities == {"M1": 1, "M2": -1}
+    assert branches["unconditional_rules"].persisted_rules[0].conditions == ()
+    assert branches["conditional_rules"].persisted_rules == (_rule(),)
+    assert branches["nonpersistent_rules"].persisted_rules == ()
+    assert branches["nonpersistent_rules"].generated_rules == (_rule(),)
+    assert branches["shuffled_bindings"].persisted_rules[0].signature() != _rule().signature()
+
+
+def test_combine_rule_cannot_be_validated_by_a_deletion_intervention(tmp_path):
+    consolidator = RuleConsolidator(UsageRuleStore(tmp_path / "rules"))
+    evidence = ValidationEvidence(
+        "v1", "deletion", "q1", ("M1", "M2"), "context", True,
+        {"judge_delta": 1.0}, ("reader",), ("judge",)
+    )
+    result = consolidator.consolidate((_rule(),), task_id="q1", evidence=(evidence,))
+    assert result.written_rules[0].status == "tentative"
+    assert result.validation_ids == ()
+
+
+def test_future_expensive_entries_are_explicitly_closed_by_default(tmp_path):
+    with pytest.raises(RuntimeError, match="allow-main-test"):
+        run_locomo("main_test", allow_main_test=False)
+    with pytest.raises(RuntimeError, match="allow-attribution"):
+        run_attribution(allow_attribution=False)
+
+
+def test_new_locomo_formal_path_has_no_legacy_online_selector_classes():
+    source = Path(__file__).parents[1].joinpath(
+        "experiments", "run_locomo_conditional_rules.py"
+    ).read_text(encoding="utf-8")
+    for legacy in (
+        "PointwiseSelector",
+        "SetConditionedSelector",
+        "SelectionController",
+        "TaskBriefUpdater",
+        "PairResolver",
+        "ReflectionWriter",
+    ):
+        assert legacy not in source

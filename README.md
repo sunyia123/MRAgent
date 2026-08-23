@@ -198,23 +198,24 @@ temporal questions).
 
 ## 8. Experience-control scientific experiments
 
-The thesis experiments use a separate scientific path. LongMemEval main-mechanism
-conditions build deterministic raw-turn `MemoryBundle` objects, retrieve candidates
-with BGE-M3 + BM25 + time matching under reciprocal-rank fusion, and spend chat-model
-calls only on selection, task execution, and evaluation.
+The current thesis path performs one task–environment-conditioned set decision,
+an optional single set verification, fixed task execution, set-level attribution,
+and local conditional-rule updates. It does not make per-candidate, per-pair, or
+per-memory review calls.
 
-The development and unseen-test commands are deliberately separate:
+LongMemEval development and unseen-test commands are deliberately separate. The
+test command requires a complete frozen development configuration from the same
+Git commit and the explicit `--allow-main-test` flag:
 
 ```bash
-python -m experiments.run_longmemeval_nested --split development
-python -m experiments.freeze_longmemeval_config
-python -m experiments.run_longmemeval_nested --split main_test
+python -m experiments.run_longmemeval_contextual_set --split development --mragent-baseline <frozen.json>
+python -m experiments.run_longmemeval_contextual_set --freeze-completed-development
+python -m experiments.run_longmemeval_contextual_set --split main_test --mragent-baseline <frozen.json> --allow-main-test
 ```
 
-The development command never starts `main_test`. The test command requires a complete
-60-task result from the same clean Git commit and its frozen configuration. Results are
-append-only under `runs/scientific/longmemeval/<commit>/`; the cumulative paper-facing
-report is `reports/LongMemEval_经验选择结果.md`.
+The full architecture, LoCoMo entry points, information boundaries, and report
+paths are documented in
+[`docs/contextual_experience_rules.md`](docs/contextual_experience_rules.md).
 
 The following P3 engineering/readiness paths are retained only for historical
 provenance and are **deprecated as scientific experiment entry points**:
@@ -223,6 +224,9 @@ provenance and are **deprecated as scientific experiment entry points**:
 - `experiments/longmemeval_formal_preprocess.py`
 - `experiments/longmemeval_formal_candidates.py`
 - `experiments/longmemeval_formal_control.py`
+- `experiments/run_longmemeval_nested.py`
+- `experiments/run_longmemeval_set_selection.py`
+- `experiments/run_locomo_set_evolution.py`
 - `reports/P3_acceptance_report.md`
 - `reports/03_candidate_pool_dev_report.md`
 - `reports/04_cost_and_evaluation_readiness.md`
