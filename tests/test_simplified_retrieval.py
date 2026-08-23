@@ -219,3 +219,31 @@ def test_text_cache_saves_each_successful_batch_before_later_failure(tmp_path):
 
     assert resumed_calls == [("gamma",)]
     assert result.cache_hits == (True, True, False)
+
+
+def test_text_cache_never_overwrites_first_successful_content_value(tmp_path):
+    cache = EmbeddingCache(tmp_path)
+    cache.seed_text(
+        "same text",
+        [1.0, 2.0],
+        model="BAAI/bge-m3",
+        preprocessing_version="raw-turn-chunk-v2",
+    )
+    cache.seed_text(
+        "same text",
+        [1.0001, 2.0],
+        model="BAAI/bge-m3",
+        preprocessing_version="raw-turn-chunk-v2",
+    )
+
+    result = cache.texts(
+        ("same text",),
+        model="BAAI/bge-m3",
+        preprocessing_version="raw-turn-chunk-v2",
+        embedder=lambda texts: (_ for _ in ()).throw(
+            AssertionError("cached text was embedded again")
+        ),
+    )
+
+    assert result.cache_hits == (True,)
+    assert np.array_equal(result.vectors, np.asarray([[1.0, 2.0]], dtype=np.float32))

@@ -137,8 +137,8 @@ class EmbeddingCache:
         value = np.asarray(vector, dtype=np.float32).reshape(1, -1)
         if path.is_file():
             existing = self._load_array(path, 1)
-            if not np.array_equal(existing, value):
-                raise ValueError(f"text embedding cache conflict: {path}")
+            if existing.shape[1] != value.shape[1]:
+                raise ValueError(f"text embedding cache dimension conflict: {path}")
         else:
             self._write_array(path, value)
         return f"{model}/{preprocessing_version}/{text_hash}"
