@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from experience_control.core.models import OnlineTask
 from experiments.run_longmemeval_nested import (
     NestedExperimentConfig,
@@ -18,6 +20,18 @@ class SequenceModel:
         self.events.append(self.role)
         self.calls.append(messages)
         return next(self.responses)
+
+
+class CharacterTokenizer:
+    is_fast = True
+
+    def __call__(self, text, *, add_special_tokens, return_offsets_mapping):
+        assert add_special_tokens is False
+        assert return_offsets_mapping is True
+        return {
+            "input_ids": list(range(len(text))),
+            "offset_mapping": [(index, index + 1) for index in range(len(text))],
+        }
 
 
 def _l4_pending():
@@ -113,6 +127,7 @@ def test_nested_runner_completes_one_paired_task_before_loading_evaluation(tmp_p
         online_tasks=[task],
         evaluation_loader=evaluation_loader,
         embedder=lambda texts: [[float(index + 1), 1.0] for index, _ in enumerate(texts)],
+        tokenizer=CharacterTokenizer(),
         model_factory=lambda task_id, role: models[role],
         config=NestedExperimentConfig(candidate_k=12, selected_k=4),
     )
@@ -148,3 +163,65 @@ def test_main_configuration_is_checked_before_input_or_models(tmp_path):
         assert "freeze_longmemeval_config" in str(error)
     else:
         raise AssertionError("main_test unexpectedly started without frozen config")
+
+
+def test_runner_isolates_one_task_failure_and_continues_later_tasks(tmp_path):
+    tasks = [
+        OnlineTask("q1", "q1", "first?", None, ()),
+        OnlineTask("q2", "q2", "second?", None, ()),
+    ]
+    runner = NestedLongMemEvalRunner(
+        manifest={
+            "ids": ["q1", "q2"],
+            "dataset": "LongMemEval",
+            "split": "development",
+        },
+        commit="fixed-commit",
+        output_root=tmp_path / "run",
+        online_tasks=tasks,
+        evaluation_loader=lambda task_id: {},
+        embedder=lambda texts: [],
+        tokenizer=CharacterTokenizer(),
+        model_factory=lambda task_id, role: None,
+    )
+
+    def first_pass(task, last_success):
+        if task.task_id == "q1":
+            raise RuntimeError("isolated failure")
+        return {
+            "status": "complete",
+            "task_id": task.task_id,
+            "git_commit": runner.commit,
+            "config_hash": runner.config_hash,
+        }
+
+    runner._run_task = first_pass
+    with pytest.raises(RuntimeError, match="isolated failures"):
+        runner.run()
+
+    completed = [
+        json.loads(line)["task_id"]
+        for line in (tmp_path / "run" / "results.jsonl").read_text(
+            encoding="utf-8"
+        ).splitlines()
+    ]
+    assert completed == ["q2"]
+    failure = json.loads(
+        (tmp_path / "run" / "failures.jsonl").read_text(encoding="utf-8")
+    )
+    assert failure["task_id"] == "q1"
+
+    runner._run_task = lambda task, last_success: {
+        "status": "complete",
+        "task_id": task.task_id,
+        "git_commit": runner.commit,
+        "config_hash": runner.config_hash,
+    }
+    assert runner.run() == 1
+    completed = [
+        json.loads(line)["task_id"]
+        for line in (tmp_path / "run" / "results.jsonl").read_text(
+            encoding="utf-8"
+        ).splitlines()
+    ]
+    assert completed == ["q2", "q1"]

@@ -132,7 +132,10 @@ def _candidate_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
 def _cost_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
     grouped: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
     for row in rows:
-        for usage in row.get("api_usage", ()):
+        for usage in (
+            *row.get("source_api_usage", ()),
+            *row.get("api_usage", ()),
+        ):
             grouped[str(usage["role"])].append(usage)
     lines = [
         "| 角色 | 请求数 | Prompt token | Completion token | 重试 | 延迟秒 |",
@@ -219,4 +222,3 @@ def write_report(
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(sections).rstrip() + "\n", encoding="utf-8", newline="\n")
     return report_path
-

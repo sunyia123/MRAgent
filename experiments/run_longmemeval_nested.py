@@ -19,7 +19,18 @@ from experience_control.evaluation import (
     compute_task_metrics,
 )
 from experience_control.reader import ContentCachedReader
-from experience_control.retrieval import EmbeddingCache, HybridTurnRetriever
+from experience_control.retrieval import (
+    CHUNK_OVERLAP_TOKENS,
+    MAX_CHUNK_TOKENS,
+    PREPROCESSING_VERSION,
+    EmbeddingCache,
+    HybridTurnRetriever,
+    RawTurnChunker,
+)
+from experience_control.retrieval.hybrid_turn_retriever import (
+    CHUNKED_RETRIEVAL_POLICY,
+    RETRIEVAL_POLICY,
+)
 from experience_control.selection import (
     IndependentSelector,
     SetConditionedSelector,
@@ -64,6 +75,10 @@ class NestedExperimentConfig:
     model_id: str = MODEL_ID
     embedding_model_id: str = EMBEDDING_MODEL_ID
     temperature: float = TEMPERATURE
+    raw_turn_preprocessing_version: str = PREPROCESSING_VERSION
+    tokenizer_model_id: str = EMBEDDING_MODEL_ID
+    max_chunk_tokens: int = MAX_CHUNK_TOKENS
+    chunk_overlap_tokens: int = CHUNK_OVERLAP_TOKENS
 
     def selection(self) -> SelectionConfig:
         return SelectionConfig(
@@ -179,6 +194,7 @@ class NestedLongMemEvalRunner:
         online_tasks: Sequence[OnlineTask],
         evaluation_loader: EvaluationLoader,
         embedder: Embedder,
+        tokenizer,
         model_factory: ModelFactory,
         config: NestedExperimentConfig | None = None,
         report_path: Path | None = None,
@@ -190,6 +206,7 @@ class NestedLongMemEvalRunner:
         self.online_tasks = tuple(online_tasks)
         self.evaluation_loader = evaluation_loader
         self.embedder = embedder
+        self.tokenizer = tokenizer
         self.model_factory = model_factory
         self.config = config or NestedExperimentConfig()
         self.report_path = report_path
@@ -257,37 +274,93 @@ class NestedLongMemEvalRunner:
         )
 
     def _candidate_pool(
-        self, task: OnlineTask, bundles: Sequence[MemoryBundle]
-    ) -> tuple[CandidatePool, dict[str, Any]]:
+        self,
+        task: OnlineTask,
+        bundles: Sequence[MemoryBundle],
+        *,
+        persist: bool = True,
+    ) -> tuple[CandidatePool, dict[str, Any], tuple[MemoryBundle, ...]]:
         os.environ["EXPERIENCE_EMBEDDING_USAGE_LOG_PATH"] = str(
             self.embedding_usage_path
         )
         os.environ["EXPERIENCE_EMBEDDING_TASK_ID"] = task.task_id
-        turns = self.embedding_cache.turns(
-            bundles, model=self.config.embedding_model_id, embedder=self.embedder
-        )
-        query = self.embedding_cache.query(
-            task.task_id,
-            task.question,
+        chunked = RawTurnChunker(
+            self.tokenizer,
+            max_tokens=self.config.max_chunk_tokens,
+            overlap_tokens=self.config.chunk_overlap_tokens,
+        ).chunk(bundles)
+        turns = self.embedding_cache.texts(
+            [chunk.text for chunk in chunked.chunks],
             model=self.config.embedding_model_id,
+            preprocessing_version=self.config.raw_turn_preprocessing_version,
             embedder=self.embedder,
+            batch_size=96,
         )
+        query = self.embedding_cache.texts(
+            [task.question],
+            model=self.config.embedding_model_id,
+            preprocessing_version="raw-turn-query-v1",
+            embedder=self.embedder,
+            batch_size=1,
+        )
+        vector_scores, prompt_bundles, highest_chunk_ids = (
+            chunked.aggregate_embeddings(turns.vectors, query.vectors)
+        )
+        all_single_chunk = len(chunked.chunks) == len(bundles)
         pool = self.retriever.retrieve(
             task_id=task.task_id,
             question=task.question,
             temporal_anchor=task.temporal_anchor,
             bundles=bundles,
-            turn_embeddings=turns.vectors,
+            turn_embeddings=None,
             query_embedding=query.vectors,
+            vector_scores=vector_scores,
+            prompt_bundles=prompt_bundles,
+            retrieval_policy=(
+                RETRIEVAL_POLICY
+                if all_single_chunk
+                else CHUNKED_RETRIEVAL_POLICY
+            ),
         )
-        path = self.output_root / "candidate_pools" / f"{task.task_id}.json"
-        CandidatePoolStore().freeze(path, pool)
+        provenance = chunked.provenance()
+        provenance_path = (
+            self.output_root / "chunk_provenance" / f"{task.task_id}.json"
+        )
+        provenance_payload = json.dumps(
+            provenance, ensure_ascii=False, indent=2
+        ) + "\n"
+        if persist:
+            if provenance_path.exists():
+                if provenance_path.read_text(encoding="utf-8") != provenance_payload:
+                    raise FileExistsError(
+                        f"chunk provenance is already frozen: {provenance_path}"
+                    )
+            else:
+                provenance_path.parent.mkdir(parents=True, exist_ok=True)
+                provenance_path.write_text(
+                    provenance_payload, encoding="utf-8", newline="\n"
+                )
+            path = self.output_root / "candidate_pools" / f"{task.task_id}.json"
+            CandidatePoolStore().freeze(path, pool)
+        try:
+            provenance_reference = provenance_path.resolve().relative_to(
+                ROOT.resolve()
+            ).as_posix()
+        except ValueError:
+            provenance_reference = str(provenance_path.resolve())
         return pool, {
-            "turn_cache_key": turns.cache_key,
+            "preprocessing_version": self.config.raw_turn_preprocessing_version,
+            "turn_cache_keys": list(turns.cache_keys),
             "turn_cache_hit": turns.cache_hit,
-            "query_cache_key": query.cache_key,
+            "turn_cache_hits": list(turns.cache_hits),
+            "query_cache_key": query.cache_keys[0],
             "query_cache_hit": query.cache_hit,
-        }
+            "chunk_count": len(chunked.chunks),
+            "parent_turn_count": len(bundles),
+            "highest_chunk_ids": list(highest_chunk_ids),
+            "provenance_path": provenance_reference,
+            "provenance_hash": canonical_hash(provenance),
+        }, prompt_bundles
 
     def _run_online_methods(
         self, task: OnlineTask, pool: CandidatePool, brief: TaskBrief
@@ -433,14 +506,14 @@ class NestedLongMemEvalRunner:
         usage_before = len(self.usage.records())
         embedding_before = len(jsonl_rows(self.embedding_usage_path))
         bundles = RawTurnMemoryBackend().build(task)
-        pool, embedding_cache = self._candidate_pool(task, bundles)
+        pool, embedding_cache, prompt_bundles = self._candidate_pool(task, bundles)
         brief = build_static_task(task, max_selected_items=self.config.selected_k)
 
         # The evaluation loader is intentionally unreachable until all L0-L6
         # selections and Reader answers have completed.
         methods, _ = self._run_online_methods(task, pool, brief)
         methods, candidate_diagnostic = self._evaluate(
-            task, brief, bundles, pool, methods
+            task, brief, prompt_bundles, pool, methods
         )
         usage_after = self.usage.records()
         embedding_after = jsonl_rows(self.embedding_usage_path)
@@ -479,16 +552,16 @@ class NestedLongMemEvalRunner:
         pending = [task for task in self.online_tasks if task.task_id not in complete]
         if limit is not None:
             pending = pending[:limit]
+        failures = []
+        completed_now = 0
         for task in pending:
             try:
                 row = self._run_task(task, last_success)
                 append_jsonl(results_path, row)
                 last_success = task.task_id
+                completed_now += 1
                 completed_count = len(jsonl_rows(results_path))
-                if self.report_path is not None and (
-                    completed_count % 10 == 0
-                    or completed_count == len(self.online_tasks)
-                ):
+                if self.report_path is not None:
                     from experience_control.reporting.longmemeval_scientific import (
                         write_report,
                     )
@@ -514,8 +587,17 @@ class NestedLongMemEvalRunner:
                         "results_path": str(results_path),
                     },
                 )
-                raise
-        return len(pending)
+                failures.append((task.task_id, type(error).__name__, str(error)))
+                continue
+        if failures:
+            raise RuntimeError(
+                "scientific run completed its pass with isolated failures: "
+                + "; ".join(
+                    f"{task_id}={error_type}: {message}"
+                    for task_id, error_type, message in failures
+                )
+            )
+        return completed_now
 
 
 class ExplicitModel:
@@ -555,6 +637,7 @@ def _real_dependencies():
     _configure_siliconflow()
     from llm.controller import LLM
     from llm.embeddings import get_openai_embedding
+    from transformers import AutoTokenizer
 
     def model_factory(task_id: str, role: str):
         return ExplicitModel(LLM(), MODEL_ID)
@@ -564,7 +647,10 @@ def _real_dependencies():
             list(texts), model=EMBEDDING_MODEL_ID, batch_size=96
         )
 
-    return model_factory, embedder
+    tokenizer = AutoTokenizer.from_pretrained(EMBEDDING_MODEL_ID, use_fast=True)
+    if not getattr(tokenizer, "is_fast", False):
+        raise RuntimeError("raw-turn-chunk-v2 requires a fast BGE-M3 tokenizer")
+    return model_factory, embedder, tokenizer
 
 
 def _ensure_inputs(split: str, root: Path) -> None:
@@ -622,7 +708,7 @@ def run_cli(split: str, *, limit: int | None = None) -> int:
     assert_online_only(online_values)
     by_id = {value["task_id"]: value for value in online_values}
     ordered = [to_online_task(by_id[task_id]) for task_id in manifest["ids"]]
-    model_factory, embedder = _real_dependencies()
+    model_factory, embedder, tokenizer = _real_dependencies()
     report_roots = (
         ("development", scientific_output_root(commit, "dev60"), 60),
     )
@@ -635,6 +721,7 @@ def run_cli(split: str, *, limit: int | None = None) -> int:
         online_tasks=ordered,
         evaluation_loader=_load_evaluation(input_root / "evaluation.json"),
         embedder=embedder,
+        tokenizer=tokenizer,
         model_factory=model_factory,
         config=config,
         report_path=ROOT / "reports" / "LongMemEval_经验选择结果.md",

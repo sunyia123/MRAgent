@@ -1,9 +1,28 @@
+from dataclasses import replace
+
 import numpy as np
 
 from adapters.memory.raw_turn_backend import RawTurnMemoryBackend
 from experience_control.core.models import OnlineTask
 from experience_control.retrieval.embedding_cache import EmbeddingCache
 from experience_control.retrieval.hybrid_turn_retriever import HybridTurnRetriever
+from experience_control.retrieval.raw_turn_chunker import RawTurnChunker
+
+
+class CharacterTokenizer:
+    def __call__(self, text, *, add_special_tokens, return_offsets_mapping):
+        return {
+            "input_ids": list(range(len(text))),
+            "offset_mapping": [(index, index + 1) for index in range(len(text))],
+        }
+
+
+class TrimmedOffsetTokenizer:
+    def __call__(self, text, *, add_special_tokens, return_offsets_mapping):
+        return {
+            "input_ids": [1],
+            "offset_mapping": [(1, len(text) - 1)],
+        }
 
 
 def task():
@@ -101,3 +120,102 @@ def test_hybrid_retriever_uses_vector_bm25_time_rrf():
     assert pool.candidates[0].retrieval_scores["vector_rank"] == 1.0
     assert pool.candidates[0].retrieval_scores["time_rank"] == 1.0
     assert "rrf" in pool.candidates[0].retrieval_scores
+
+
+def test_raw_turn_chunk_v2_preserves_short_text_and_overlaps_long_text():
+    bundles = RawTurnMemoryBackend().build(task())
+    long_bundle = replace(
+        bundles[0], summary="abcdefghij", source_texts=("abcdefghij",)
+    )
+    short_bundle = replace(bundles[1], summary="xyz", source_texts=("xyz",))
+    chunked = RawTurnChunker(
+        CharacterTokenizer(), max_tokens=6, overlap_tokens=2
+    ).chunk((long_bundle, short_bundle))
+
+    first = chunked.chunks_for_parent(0)
+    second = chunked.chunks_for_parent(1)
+    assert [(chunk.text, chunk.token_start, chunk.token_end) for chunk in first] == [
+        ("abcdef", 0, 6),
+        ("efghij", 4, 10),
+    ]
+    assert second[0].text == short_bundle.summary
+    assert chunked.prompt_bundle(1, 0) is short_bundle
+    provenance = chunked.provenance()["parents"][0]
+    assert provenance["original_full_text"] == "abcdefghij"
+    assert provenance["chunk_count"] == 2
+
+
+def test_raw_turn_chunk_v2_keeps_short_text_byte_for_byte():
+    bundle = replace(
+        RawTurnMemoryBackend().build(task())[0],
+        summary=" leading and trailing ",
+        source_texts=(" leading and trailing ",),
+    )
+
+    chunk = RawTurnChunker(TrimmedOffsetTokenizer()).chunk((bundle,)).chunks[0]
+
+    assert chunk.text == bundle.summary
+    assert (chunk.char_start, chunk.char_end) == (0, len(bundle.summary))
+
+
+def test_parent_vector_score_is_max_chunk_and_evidence_stays_on_parent_turn():
+    bundles = RawTurnMemoryBackend().build(task())[:2]
+    long_bundle = replace(
+        bundles[0], summary="abcdefghij", source_texts=("abcdefghij",)
+    )
+    short_bundle = replace(bundles[1], summary="xyz", source_texts=("xyz",))
+    chunked = RawTurnChunker(
+        CharacterTokenizer(), max_tokens=6, overlap_tokens=2
+    ).chunk((long_bundle, short_bundle))
+    scores, visible, highest = chunked.aggregate_embeddings(
+        np.asarray([[0.0, 1.0], [1.0, 0.0], [0.2, 0.8]], dtype=np.float32),
+        np.asarray([[1.0, 0.0]], dtype=np.float32),
+    )
+
+    assert scores[0] == 1.0
+    assert highest[0].endswith("chunk-2")
+    assert visible[0].memory_id == long_bundle.memory_id
+    assert visible[0].source_turn_ids == long_bundle.source_turn_ids
+    assert len(visible[0].source_texts) == 2
+    assert visible[0].metadata["raw_turn_chunking"]["parent_memory_id"] == long_bundle.memory_id
+
+
+def test_text_cache_saves_each_successful_batch_before_later_failure(tmp_path):
+    cache = EmbeddingCache(tmp_path)
+    calls = []
+
+    def flaky(texts):
+        calls.append(tuple(texts))
+        if len(calls) == 2:
+            raise RuntimeError("later batch failed")
+        return [[float(len(text)), 1.0] for text in texts]
+
+    try:
+        cache.texts(
+            ("alpha", "beta", "gamma"),
+            model="BAAI/bge-m3",
+            preprocessing_version="raw-turn-chunk-v2",
+            embedder=flaky,
+            batch_size=2,
+        )
+    except RuntimeError as error:
+        assert "later batch failed" in str(error)
+    else:
+        raise AssertionError("later failed batch unexpectedly succeeded")
+
+    resumed_calls = []
+
+    def resumed(texts):
+        resumed_calls.append(tuple(texts))
+        return [[float(len(text)), 1.0] for text in texts]
+
+    result = cache.texts(
+        ("alpha", "beta", "gamma"),
+        model="BAAI/bge-m3",
+        preprocessing_version="raw-turn-chunk-v2",
+        embedder=resumed,
+        batch_size=2,
+    )
+
+    assert resumed_calls == [("gamma",)]
+    assert result.cache_hits == (True, True, False)

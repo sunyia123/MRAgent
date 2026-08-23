@@ -9,7 +9,12 @@ from typing import List, Sequence, Optional
 # OpenAI Python SDK v1.x
 # pip install openai>=1.0.0
 from openai import OpenAI
-from openai._exceptions import OpenAIError, RateLimitError, APIStatusError
+from openai._exceptions import (
+    APIConnectionError,
+    APIStatusError,
+    APITimeoutError,
+    RateLimitError,
+)
 
 
 # embedding via an OpenAI-compatible endpoint
@@ -128,7 +133,13 @@ def get_openai_embedding(
                     embeddings.append(item.embedding)
                 break  # success; exit the retry loop
 
-            except (RateLimitError, APIStatusError, OpenAIError, TimeoutError) as e:
+            except (
+                RateLimitError,
+                APIStatusError,
+                APIConnectionError,
+                APITimeoutError,
+                TimeoutError,
+            ) as e:
                 usage_path = (
                     os.getenv("EXPERIENCE_EMBEDDING_USAGE_LOG_PATH")
                     or os.getenv("P3_EMBEDDING_USAGE_LOG_PATH", "")
@@ -159,6 +170,20 @@ def get_openai_embedding(
                     with usage_file.open("a", encoding="utf-8", newline="\n") as output:
                         output.write(json.dumps(record, ensure_ascii=False) + "\n")
                         output.flush()
+                status_code = getattr(e, "status_code", None)
+                retryable = (
+                    status_code == 429
+                    or isinstance(e, (APIConnectionError, APITimeoutError, TimeoutError))
+                    or (
+                        isinstance(status_code, int)
+                        and 500 <= status_code <= 599
+                    )
+                )
+                if not retryable:
+                    raise RuntimeError(
+                        "non-retryable embedding request error "
+                        f"at batch [{start}:{start+len(batch)}]: {e}"
+                    ) from e
                 attempt += 1
                 if attempt > max_retries:
                     # return partial results and the error position for the caller to debug

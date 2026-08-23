@@ -79,7 +79,7 @@ def test_scientific_report_contains_only_result_cost_and_mechanism_tables(tmp_pa
     assert "gate" not in report.casefold()
 
 
-def test_freeze_requires_complete_ordered_single_commit_results(tmp_path):
+def test_freeze_requires_complete_unique_single_commit_results(tmp_path):
     root = tmp_path / "abc" / "dev60"
     root.mkdir(parents=True)
     rows = [_row("q1"), _row("q2")]

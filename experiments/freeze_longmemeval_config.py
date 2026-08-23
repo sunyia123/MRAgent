@@ -21,8 +21,13 @@ def freeze_configuration(
 ) -> Path:
     rows = jsonl_rows(development_root / "results.jsonl")
     expected_ids = list(manifest["ids"])
-    if [row.get("task_id") for row in rows] != expected_ids:
-        raise RuntimeError("all 60 development tasks must complete in frozen order")
+    completed_ids = [str(row.get("task_id")) for row in rows]
+    if (
+        len(completed_ids) != len(expected_ids)
+        or len(set(completed_ids)) != len(completed_ids)
+        or set(completed_ids) != set(expected_ids)
+    ):
+        raise RuntimeError("all 60 development tasks must complete exactly once")
     if any(
         row.get("status") != "complete" or row.get("git_commit") != commit
         for row in rows
@@ -68,4 +73,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

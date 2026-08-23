@@ -13,6 +13,7 @@ from experience_control.core.models import CandidatePool, MemoryBundle
 
 
 RETRIEVAL_POLICY = "bge-m3-bm25-time-rrf-v1"
+CHUNKED_RETRIEVAL_POLICY = f"{RETRIEVAL_POLICY}+raw-turn-chunk-v2"
 
 
 def _tokens(text: str) -> tuple[str, ...]:
@@ -53,7 +54,7 @@ class HybridTurnRetriever:
     @staticmethod
     def _bm25_scores(question: str, bundles: Sequence[MemoryBundle]) -> list[float]:
         documents = [_tokens(bundle.summary) for bundle in bundles]
-        query = set(_tokens(question))
+        query = tuple(sorted(set(_tokens(question))))
         if not query or not documents:
             return [0.0] * len(documents)
         average_length = sum(len(document) for document in documents) / len(documents)
@@ -107,14 +108,25 @@ class HybridTurnRetriever:
         question: str,
         temporal_anchor: str | None,
         bundles: Sequence[MemoryBundle],
-        turn_embeddings: np.ndarray,
+        turn_embeddings: np.ndarray | None,
         query_embedding: np.ndarray,
+        vector_scores: Sequence[float] | None = None,
+        prompt_bundles: Sequence[MemoryBundle] | None = None,
+        retrieval_policy: str = RETRIEVAL_POLICY,
     ) -> CandidatePool:
         if not bundles:
             raise ValueError("raw-turn retrieval requires at least one bundle")
-        if turn_embeddings.shape[0] != len(bundles):
-            raise ValueError("turn embeddings do not align with raw-turn bundles")
-        vector = self._vector_scores(turn_embeddings, query_embedding)
+        if vector_scores is None:
+            if turn_embeddings is None or turn_embeddings.shape[0] != len(bundles):
+                raise ValueError("turn embeddings do not align with raw-turn bundles")
+            vector = self._vector_scores(turn_embeddings, query_embedding)
+        else:
+            if len(vector_scores) != len(bundles):
+                raise ValueError("vector scores do not align with raw-turn bundles")
+            vector = [float(value) for value in vector_scores]
+        visible = tuple(prompt_bundles or bundles)
+        if len(visible) != len(bundles):
+            raise ValueError("prompt bundles do not align with raw-turn bundles")
         bm25 = self._bm25_scores(question, bundles)
         time = self._time_scores(question, temporal_anchor, bundles)
         routes = {
@@ -158,11 +170,11 @@ class HybridTurnRetriever:
             for route, route_ranks in ranks.items():
                 if index in route_ranks:
                     scores[f"{route}_rank"] = float(route_ranks[index])
-            candidates.append(replace(bundles[index], retrieval_scores=scores))
+            candidates.append(replace(visible[index], retrieval_scores=scores))
         return CandidatePool(
             task_id=task_id,
             candidates=tuple(candidates),
             candidate_k=self.candidate_k,
-            retrieval_policy=RETRIEVAL_POLICY,
+            retrieval_policy=retrieval_policy,
             source_commit=BACKEND_VERSION,
         )
