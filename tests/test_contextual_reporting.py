@@ -1,7 +1,12 @@
 import json
 
 from experience_control.reporting.change_log import record_change
+from experience_control.reporting.api_cost import write_api_cost_report
 from experience_control.reporting.cross_dataset import write_cross_dataset_report
+from experience_control.reporting.locomo_conditional_rules import (
+    write_locomo_conditional_report,
+)
+from experiments.ablation_registry import LOCOMO_CONDITIONS
 
 
 def _write_rows(path, rows):
@@ -39,6 +44,90 @@ def test_change_log_is_atomic_and_deduplicates_identical_events(tmp_path):
     assert text.startswith("# 科研运行变更记录")
     assert text.count("<!-- change:") == 2
     assert text.count("formal_run_commit") == 1
+
+
+def test_api_cost_report_keeps_evidence_target_and_provider_cost(tmp_path):
+    root = tmp_path / "run"
+    _write_rows(
+        root / "usage.jsonl",
+        [
+            {
+                "task_id": "q1",
+                "role": "selector",
+                "evidence_target": "集合选择主结果",
+                "request_count": 1,
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "retries": 0,
+                "latency_seconds": 0.2,
+                "cost_cny": 0.125,
+            }
+        ],
+    )
+
+    report = write_api_cost_report(
+        roots=(("正式选择实验", root),),
+        report_path=tmp_path / "cost.md",
+    ).read_text(encoding="utf-8")
+
+    assert "论文证据职责" in report
+    assert "集合选择主结果" in report
+    assert "供应商费用（元）" in report
+    assert "0.1250" in report
+
+
+def test_locomo_report_does_not_claim_expansion_without_validated_execution(
+    tmp_path,
+):
+    target = {
+        "judge": {"correct": True, "cached": False},
+        "reader": {"cached": False},
+        "selected_memory_ids": [],
+        "expanded_memory_ids": [],
+        "metrics": {"rule_expansion_candidate_hit": None},
+        "artifact_trace": {"matched_rules": []},
+    }
+    conditions = {
+        condition.condition_id: {
+            name: dict(target) for name in ("matched", "mismatched", "unrelated")
+        }
+        for condition in LOCOMO_CONDITIONS
+    }
+    config = {
+        "manifest": "manifests/locomo_conditional_transfer_chains.json",
+        "manifest_hash": "manifest",
+        "config": {"model_id": "model", "temperature": 0.1},
+        "prompt_versions": {"selector": "v1"},
+    }
+    _write_rows(
+        tmp_path / "locomo" / "results.jsonl",
+        [
+            {
+                "status": "complete",
+                "protocol": "locomo-conditional-rules-v1",
+                "conversation_id": "conv-1",
+                "chain_id": "chain-1",
+                "git_commit": "a" * 40,
+                "config_hash": "config",
+                "config": config,
+                "source_rules": [],
+                "source_review": {"member_attributions": []},
+                "source_review_cache": None,
+                "conditions": conditions,
+                "api_usage": [],
+            }
+        ],
+    )
+
+    report = write_locomo_conditional_report(
+        output_root=tmp_path / "locomo",
+        report_path=tmp_path / "locomo.md",
+        expected_conversations=1,
+    ).read_text(encoding="utf-8")
+
+    assert "匹配到已验证 combine 规则的目标任务：0" in report
+    assert "实际发生候选扩展的目标任务：0" in report
+    assert "候选扩展研究问题不能从本次结果识别" in report
 
 
 def test_cross_dataset_report_contains_required_research_metadata(tmp_path):

@@ -84,6 +84,14 @@ from experiments.scientific_common import (
 
 
 PROTOCOL = "locomo-conditional-rules-v1"
+CALL_EVIDENCE = {
+    "contextual_selector": "条件化规则迁移的集合选择结果",
+    "contextual_verifier": "迁移任务的集合充分性验证",
+    "reader": "条件匹配、条件不匹配与无关任务结果",
+    "judge": "条件化与选择性迁移评价",
+    "set_reviewer": "共享源问题的集合贡献复盘与规则提议",
+    "embedding": "LoCoMo 候选召回与成本分析",
+}
 TRANSFER_MANIFEST = ROOT / "manifests" / "locomo_conditional_transfer_chains.json"
 REPORT_PATH = ROOT / "reports" / "LoCoMo_条件化使用规则与迁移.md"
 
@@ -316,6 +324,7 @@ class LoCoMoConditionalRuleRunner:
             "prompt_contract_version": PROMPT_CONTRACT_VERSION,
             "retrieval_policy": RETRIEVAL_POLICY,
             "rule_matcher_version": MATCHER_VERSION,
+            "call_evidence": CALL_EVIDENCE,
         }
         self.config_hash = canonical_hash(self.config_payload)
 
@@ -325,6 +334,7 @@ class LoCoMoConditionalRuleRunner:
             task_id=task_id,
             role=role,
             usage_recorder=self.usage,
+            evidence_target=CALL_EVIDENCE.get(role),
         )
         return CachedMarkdownModel(
             tracked,
@@ -352,6 +362,8 @@ class LoCoMoConditionalRuleRunner:
             max_parse_retries=self.config.max_parse_retries,
             judge_id="fixed-markdown-judge",
             model_id=self.config.model_id,
+            usage_role="judge",
+            evidence_target=CALL_EVIDENCE["judge"],
         )
 
     def _pool(
@@ -361,6 +373,9 @@ class LoCoMoConditionalRuleRunner:
     ):
         os.environ["EXPERIENCE_EMBEDDING_USAGE_LOG_PATH"] = str(self.embedding_usage_path)
         os.environ["EXPERIENCE_EMBEDDING_TASK_ID"] = task.task_id
+        os.environ["EXPERIENCE_EMBEDDING_EVIDENCE_TARGET"] = CALL_EVIDENCE[
+            "embedding"
+        ]
         bundles = RawTurnMemoryBackend().build(task)
         chunked = TokenChunker(self.tokenizer).chunk(bundles)
         turns = self.embedding_cache.texts(

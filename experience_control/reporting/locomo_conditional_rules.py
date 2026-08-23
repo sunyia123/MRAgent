@@ -43,23 +43,31 @@ def _member_reselection(rows: Sequence[Mapping[str, Any]], condition_id: str, la
 
 
 def _cost_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
-    grouped: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    grouped: dict[tuple[str, str], list[Mapping[str, Any]]] = defaultdict(list)
     for row in rows:
         for usage in row.get("api_usage", ()):
-            grouped[str(usage.get("role", "unknown"))].append(usage)
+            grouped[
+                (
+                    str(usage.get("role", "unknown")),
+                    str(usage.get("evidence_target") or "未登记"),
+                )
+            ].append(usage)
     lines = [
-        "| 模型角色 | 请求数 | Prompt token | Completion token | 重试 | 延迟秒 |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| 模型角色 | 论文证据职责 | 请求数 | Prompt token | Completion token | 重试 | 延迟秒 | 供应商费用（元） |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
-    for role, values in sorted(grouped.items()):
+    for (role, evidence_target), values in sorted(grouped.items()):
         prompts = [value.get("prompt_tokens") for value in values]
         completions = [value.get("completion_tokens") for value in values]
+        costs = [value.get("cost_cny") for value in values]
         lines.append(
-            f"| {role} | {sum(int(value.get('request_count', 0)) for value in values)} | "
+            f"| {role} | {evidence_target} | "
+            f"{sum(int(value.get('request_count', 0)) for value in values)} | "
             f"{'—' if any(value is None for value in prompts) else sum(prompts)} | "
             f"{'—' if any(value is None for value in completions) else sum(completions)} | "
             f"{sum(int(value.get('retries', 0)) for value in values)} | "
-            f"{sum(float(value.get('latency_seconds', 0)) for value in values):.2f} |"
+            f"{sum(float(value.get('latency_seconds', 0)) for value in values):.2f} | "
+            f"{'未提供' if any(value is None for value in costs) else f'{sum(float(value) for value in costs):.4f}'} |"
         )
     return lines
 
@@ -184,6 +192,22 @@ def write_locomo_conditional_report(
         for result in row["conditions"]["conditional_expansion"].values()
         if result["metrics"].get("rule_expansion_candidate_hit") is not None
     ]
+    expansion_results = [
+        result
+        for row in rows
+        for result in row["conditions"]["conditional_expansion"].values()
+    ]
+    validated_combine_matches = sum(
+        any(
+            match["rule"]["status"] == "validated"
+            and match["rule"]["action"] == "combine"
+            for match in result["artifact_trace"]["matched_rules"]
+        )
+        for result in expansion_results
+    )
+    expanded_tasks = sum(
+        bool(result.get("expanded_memory_ids")) for result in expansion_results
+    )
     multi_member_matches = [
         any(
             len(match["rule"]["participants"]) >= 3
@@ -198,6 +222,8 @@ def write_locomo_conditional_report(
             "## 规则复用、规模与缓存",
             "",
             f"- 规则扩展候选命中率：{_format(_accuracy(expansion_hits))}",
+            f"- 匹配到已验证 combine 规则的目标任务：{validated_combine_matches}",
+            f"- 实际发生候选扩展的目标任务：{expanded_tasks}",
             f"- 多成员规则匹配率：{_format(_accuracy(multi_member_matches))}",
             f"- 每条迁移链平均临时规则数：{mean(source_rule_counts):.4f}",
             f"- 每条迁移链平均规则文本 token：{mean(rule_tokens):.4f}",
@@ -219,8 +245,15 @@ def write_locomo_conditional_report(
             "",
             (
                 "当前覆盖完整目标对话，可支持共同反馈、条件化规则、候选扩展、持久化和打乱写回的预注册迁移比较。"
-                if len(conversations) == expected_conversations and not failures
-                else "当前为累计中途结果，不作为最终论文结论。"
+                if len(conversations) == expected_conversations
+                and not failures
+                and validated_combine_matches
+                and expanded_tasks
+                else (
+                    "当前覆盖完整目标对话，但没有已验证 combine 规则实际触发候选扩展；候选扩展研究问题不能从本次结果识别，其他迁移条件仍按各自结果报告。"
+                    if len(conversations) == expected_conversations and not failures
+                    else "当前为累计中途结果，不作为最终论文结论。"
+                )
             ),
         ]
     )

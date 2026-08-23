@@ -37,6 +37,7 @@ def test_usage_recorder_keeps_roles_separate_and_preserves_null_tokens(tmp_path)
     assert summaries["selector"].prompt_tokens is None
     assert summaries["selector"].completion_tokens is None
     assert summaries["reader"].prompt_tokens == 8
+    assert summaries["selector"].cost_cny is None
     assert len(recorder.records()) == 3
 
 
@@ -44,7 +45,7 @@ def test_role_tracked_model_records_provider_usage_and_returns_markdown(
     tmp_path, monkeypatch
 ):
     model = SequenceJudgeModel(
-        [MarkdownCallResult("判断：纳入", 21, 4, retries=1)]
+        [MarkdownCallResult("判断：纳入", 21, 4, retries=1, cost_cny=0.03)]
     )
     recorder = UsageRecorder(tmp_path / "usage.jsonl")
     clock = iter((5.0, 5.75))
@@ -57,6 +58,7 @@ def test_role_tracked_model_records_provider_usage_and_returns_markdown(
         task_id="q-selector",
         role="selector",
         usage_recorder=recorder,
+        evidence_target="集合选择主结果",
     )
 
     response = tracked.chat_markdown(
@@ -71,6 +73,8 @@ def test_role_tracked_model_records_provider_usage_and_returns_markdown(
     assert usage.retries == 1
     assert usage.prompt_tokens == 21
     assert usage.completion_tokens == 4
+    assert usage.evidence_target == "集合选择主结果"
+    assert usage.cost_cny == pytest.approx(0.03)
     assert usage.latency_seconds == pytest.approx(0.75)
 
 
@@ -180,6 +184,38 @@ def test_judge_consumes_plain_provider_usage(tmp_path):
     usage = recorder.records()[0]
     assert usage.prompt_tokens == 14
     assert usage.completion_tokens == 3
+
+
+def test_judge_records_custom_role_evidence_and_provider_cost(tmp_path):
+    recorder = UsageRecorder(tmp_path / "usage.jsonl")
+    runner = JudgeRunner(
+        SequenceJudgeModel(
+            [
+                MarkdownCallResult(
+                    "判定：正确\n理由：语义一致。",
+                    14,
+                    3,
+                    cost_cny=0.02,
+                )
+            ]
+        ),
+        tmp_path / "judge.jsonl",
+        usage_recorder=recorder,
+        usage_role="intervention_judge",
+        evidence_target="受控重放结果依赖判定",
+    )
+
+    runner.evaluate_offline(
+        task_id="q-intervention",
+        question="去了哪里？",
+        reference_answer="上海",
+        predicted_answer="上海",
+    )
+
+    usage = recorder.records()[0]
+    assert usage.role == "intervention_judge"
+    assert usage.evidence_target == "受控重放结果依赖判定"
+    assert usage.cost_cny == pytest.approx(0.02)
 
 
 def test_offline_judge_retries_markdown_parse_records_usage_and_caches(

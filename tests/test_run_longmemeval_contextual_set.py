@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -196,6 +197,30 @@ def test_main_test_entry_requires_explicit_authorization_before_loading_data(tmp
             mragent_baseline_path=tmp_path / "missing.json",
             allow_main_test=False,
         )
+
+
+def test_contextual_resume_rejects_a_result_from_another_commit(tmp_path):
+    runner = object.__new__(ContextualLongMemEvalRunner)
+    runner.output_root = tmp_path
+    runner.config_hash = "config"
+    runner.commit = "a" * 40
+    runner.online_tasks = ()
+    (tmp_path / "results.jsonl").write_text(
+        json.dumps(
+            {
+                "status": "complete",
+                "protocol": contextual_module.PROTOCOL,
+                "task_id": "q1",
+                "git_commit": "b" * 40,
+                "config_hash": "config",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="mixes protocols, commits"):
+        runner.run()
 
 
 def test_formal_report_registry_uses_natural_language_names():

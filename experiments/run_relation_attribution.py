@@ -57,6 +57,7 @@ from experience_control.selection.contextual_set_verifier import (
     PROMPT_VERSION as VERIFIER_PROMPT_VERSION,
     ContextualSetVerifier,
 )
+from experience_control.selection.token_counter import TOKEN_COUNTER_VERSION
 from experience_control.storage import CachedMarkdownModel
 from experiments.run_longmemeval_contextual_set import (
     ContextualLongMemEvalConfig,
@@ -85,6 +86,22 @@ from experiments.scientific_common import (
 
 
 PROTOCOL = "longmemeval-contextual-attribution-v1"
+CALL_EVIDENCE = {
+    "set_reviewer": "集合成员与关系归因消融",
+    "mechanism_selector": "任务环境、时间、关系与最小集机制消融",
+    "mechanism_reader": "机制消融任务执行结果",
+    "mechanism_judge": "机制消融语义正确性评价",
+    "intervention_reader": "删除、添加、替代与组合受控重放",
+    "intervention_judge": "受控重放结果依赖判定",
+}
+
+
+def _call_evidence(role: str) -> str | None:
+    if role.startswith("mechanism_") and role.endswith("_selector"):
+        return CALL_EVIDENCE["mechanism_selector"]
+    return CALL_EVIDENCE.get(role)
+
+
 AUDIT_MANIFEST = ROOT / "manifests" / "longmemeval_set_contribution_120.json"
 REPORT_PATH = ROOT / "reports" / "LongMemEval_成员关系归因与消融.md"
 
@@ -164,6 +181,7 @@ class AttributionConfig:
     reviewer_prompt_version: str = CONTEXTUAL_PROMPT_VERSION
     reader_prompt_version: str = CONTEXTUAL_READER_PROMPT_VERSION
     judge_prompt_version: str = "judge-markdown-v1"
+    token_counter_version: str = TOKEN_COUNTER_VERSION
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -281,6 +299,7 @@ class RelationAttributionRunner:
             },
             "retrieval_policy": next(iter(retrieval_policies)),
             "rule_matcher_version": MATCHER_VERSION,
+            "call_evidence": CALL_EVIDENCE,
         }
         self.config_hash = canonical_hash(self.config_payload)
 
@@ -290,6 +309,7 @@ class RelationAttributionRunner:
             task_id=task_id,
             role=role,
             usage_recorder=self.usage,
+            evidence_target=_call_evidence(role),
         )
         return CachedMarkdownModel(
             tracked,
@@ -321,6 +341,8 @@ class RelationAttributionRunner:
             max_parse_retries=self.config.max_parse_retries,
             judge_id="fixed-markdown-judge",
             model_id=self.config.model_id,
+            usage_role=role,
+            evidence_target=_call_evidence(role),
         )
 
     def _review(

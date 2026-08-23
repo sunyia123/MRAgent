@@ -14,6 +14,7 @@ class MarkdownCallResult:
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     retries: int = 0
+    cost_cny: float | None = None
 
     def __post_init__(self) -> None:
         if self.retries < 0:
@@ -22,6 +23,8 @@ class MarkdownCallResult:
             raise ValueError("prompt_tokens cannot be negative")
         if self.completion_tokens is not None and self.completion_tokens < 0:
             raise ValueError("completion_tokens cannot be negative")
+        if self.cost_cny is not None and self.cost_cny < 0:
+            raise ValueError("cost_cny cannot be negative")
 
 
 @dataclass(frozen=True)
@@ -33,6 +36,8 @@ class UsageRecord:
     completion_tokens: int | None
     retries: int
     latency_seconds: float
+    evidence_target: str | None = None
+    cost_cny: float | None = None
 
     def __post_init__(self) -> None:
         if not self.task_id or not self.role:
@@ -47,6 +52,8 @@ class UsageRecord:
             raise ValueError("prompt_tokens cannot be negative")
         if self.completion_tokens is not None and self.completion_tokens < 0:
             raise ValueError("completion_tokens cannot be negative")
+        if self.cost_cny is not None and self.cost_cny < 0:
+            raise ValueError("cost_cny cannot be negative")
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -69,6 +76,14 @@ class UsageRecord:
             ),
             retries=int(value["retries"]),
             latency_seconds=float(value["latency_seconds"]),
+            evidence_target=(
+                None
+                if value.get("evidence_target") is None
+                else str(value["evidence_target"])
+            ),
+            cost_cny=(
+                None if value.get("cost_cny") is None else float(value["cost_cny"])
+            ),
         )
 
 
@@ -80,6 +95,7 @@ class RoleUsageSummary:
     completion_tokens: int | None
     retries: int
     latency_seconds: float
+    cost_cny: float | None
 
 
 class UsageRecorder:
@@ -111,6 +127,7 @@ class UsageRecorder:
         for role, records in by_role.items():
             prompt_values = [record.prompt_tokens for record in records]
             completion_values = [record.completion_tokens for record in records]
+            cost_values = [record.cost_cny for record in records]
             summaries[role] = RoleUsageSummary(
                 role=role,
                 request_count=sum(record.request_count for record in records),
@@ -126,6 +143,11 @@ class UsageRecorder:
                 ),
                 retries=sum(record.retries for record in records),
                 latency_seconds=sum(record.latency_seconds for record in records),
+                cost_cny=(
+                    None
+                    if any(value is None for value in cost_values)
+                    else sum(value for value in cost_values if value is not None)
+                ),
             )
         return summaries
 
@@ -140,6 +162,7 @@ class RoleTrackedMarkdownModel:
         task_id: str,
         role: str,
         usage_recorder: UsageRecorder,
+        evidence_target: str | None = None,
     ):
         if not task_id or not role:
             raise ValueError("task_id and role must be non-empty")
@@ -147,6 +170,7 @@ class RoleTrackedMarkdownModel:
         self.task_id = task_id
         self.role = role
         self.usage_recorder = usage_recorder
+        self.evidence_target = evidence_target
 
     def chat_markdown(
         self, messages: list[dict[str, str]], *, temperature: float
@@ -170,6 +194,8 @@ class RoleTrackedMarkdownModel:
                     completion_tokens=provider_usage.get("completion_tokens"),
                     retries=retries,
                     latency_seconds=perf_counter() - started_at,
+                    evidence_target=self.evidence_target,
+                    cost_cny=provider_usage.get("cost_cny"),
                 )
             )
             raise
@@ -180,6 +206,7 @@ class RoleTrackedMarkdownModel:
             prompt_tokens = response.prompt_tokens
             completion_tokens = response.completion_tokens
             retries = response.retries
+            cost_cny = response.cost_cny
         else:
             content = response
             provider_usage = None
@@ -190,6 +217,7 @@ class RoleTrackedMarkdownModel:
             prompt_tokens = provider_usage.get("prompt_tokens")
             completion_tokens = provider_usage.get("completion_tokens")
             retries = int(provider_usage.get("retries", 0))
+            cost_cny = provider_usage.get("cost_cny")
 
         if not isinstance(content, str):
             raise TypeError("chat_markdown must return str or MarkdownCallResult")
@@ -202,6 +230,8 @@ class RoleTrackedMarkdownModel:
                 completion_tokens=completion_tokens,
                 retries=retries,
                 latency_seconds=latency_seconds,
+                evidence_target=self.evidence_target,
+                cost_cny=cost_cny,
             )
         )
         return content

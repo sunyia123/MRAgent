@@ -121,23 +121,31 @@ def _mechanism_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
 
 
 def _cost_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
-    grouped: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    grouped: dict[tuple[str, str], list[Mapping[str, Any]]] = defaultdict(list)
     for row in rows:
         for usage in row.get("api_usage", ()):
-            grouped[str(usage.get("role", "unknown"))].append(usage)
+            grouped[
+                (
+                    str(usage.get("role", "unknown")),
+                    str(usage.get("evidence_target") or "未登记"),
+                )
+            ].append(usage)
     lines = [
-        "| 模型角色 | 请求数 | Prompt token | Completion token | 重试 | 延迟秒 |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| 模型角色 | 论文证据职责 | 请求数 | Prompt token | Completion token | 重试 | 延迟秒 | 供应商费用（元） |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
-    for role, values in sorted(grouped.items()):
+    for (role, evidence_target), values in sorted(grouped.items()):
         prompts = [value.get("prompt_tokens") for value in values]
         completions = [value.get("completion_tokens") for value in values]
+        costs = [value.get("cost_cny") for value in values]
         lines.append(
-            f"| {role} | {sum(int(value.get('request_count', 0)) for value in values)} | "
+            f"| {role} | {evidence_target} | "
+            f"{sum(int(value.get('request_count', 0)) for value in values)} | "
             f"{'—' if any(value is None for value in prompts) else sum(prompts)} | "
             f"{'—' if any(value is None for value in completions) else sum(completions)} | "
             f"{sum(int(value.get('retries', 0)) for value in values)} | "
-            f"{sum(float(value.get('latency_seconds', 0)) for value in values):.2f} |"
+            f"{sum(float(value.get('latency_seconds', 0)) for value in values):.2f} | "
+            f"{'未提供' if any(value is None for value in costs) else f'{sum(float(value) for value in costs):.4f}'} |"
         )
     return lines
 
@@ -180,6 +188,52 @@ def write_relation_attribution_report(
     evidence = [item for row in rows for item in row.get("validation_evidence", ())]
     relation_evidence = [
         item for item in evidence if len(item.get("participant_memory_ids", ())) >= 2
+    ]
+    relation_support: dict[str, list[bool]] = defaultdict(list)
+    for row in rows:
+        relation_types = {
+            str(plan["plan_id"]): plan.get("relation_type")
+            for plan in row.get("plans", ())
+        }
+        for item in row.get("validation_evidence", ()):
+            relation_type = relation_types.get(str(item.get("validation_id")))
+            if relation_type in {
+                "complementary",
+                "redundant",
+                "replacement",
+                "conflicting",
+            }:
+                relation_support[str(relation_type)].append(bool(item["supported"]))
+    reviewer_cache = [
+        bool(cache["cached"])
+        for row in rows
+        for cache in (
+            row.get("review_cache"),
+            *(
+                value.get("cache")
+                for condition_id, value in row.get("review_ablations", {}).items()
+                if condition_id not in {"full_review", "full_without_replay"}
+            ),
+        )
+        if cache and "cached" in cache
+    ]
+    reader_cache = [
+        bool(value["reader"].get("cached"))
+        for row in rows
+        for value in (
+            *row.get("mechanism_ablations", {}).values(),
+            *row.get("interventions", ()),
+        )
+        if value.get("reader")
+    ]
+    judge_cache = [
+        bool(value["judge"].get("cached"))
+        for row in rows
+        for value in (
+            *row.get("mechanism_ablations", {}).values(),
+            *row.get("interventions", ()),
+        )
+        if value.get("judge")
     ]
     completed_ids = {str(row["task_id"]) for row in rows}
     failures = [
@@ -260,6 +314,26 @@ def write_relation_attribution_report(
             f"| 多成员关系支持率 | {_rate([bool(item['supported']) for item in relation_evidence])} |",
             f"| 临时规则含验证证据的任务 | {sum(bool(row['rule_update']['validation_ids']) for row in rows)} |",
             f"| 升级为已验证规则 | {sum(any(rule['status'] == 'validated' for rule in row['rule_update']['written_rules']) for row in rows)} |",
+            "",
+            "### 分关系类型的受控重放支持率",
+            "",
+            "| 关系类型 | N | 支持率 |",
+            "|---|---:|---:|",
+            *[
+                f"| {relation_type} | {len(relation_support[relation_type])} | {_rate(relation_support[relation_type])} |"
+                for relation_type in (
+                    "complementary",
+                    "redundant",
+                    "replacement",
+                    "conflicting",
+                )
+            ],
+            "",
+            "### 内容缓存",
+            "",
+            f"- Reader 内容缓存命中率：{_rate(reader_cache)}",
+            f"- Judge 内容缓存命中率：{_rate(judge_cache)}",
+            f"- Reviewer 内容缓存命中率：{_rate(reviewer_cache)}",
             "",
             "## 典型案例与失败类型",
             "",

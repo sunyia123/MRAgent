@@ -76,24 +76,32 @@ def _stratified_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
 
 
 def _cost_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
-    grouped: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    grouped: dict[tuple[str, str], list[Mapping[str, Any]]] = defaultdict(list)
     for row in rows:
         for usage in row.get("api_usage", ()):
-            grouped[str(usage["role"])].append(usage)
+            grouped[
+                (
+                    str(usage["role"]),
+                    str(usage.get("evidence_target") or "未登记"),
+                )
+            ].append(usage)
     lines = [
-        "| 模型角色 | 请求数 | Prompt token | Completion token | 重试 | 延迟秒 |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| 模型角色 | 论文证据职责 | 请求数 | Prompt token | Completion token | 重试 | 延迟秒 | 供应商费用（元） |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
-    for role in sorted(grouped):
-        values = grouped[role]
+    for role, evidence_target in sorted(grouped):
+        values = grouped[(role, evidence_target)]
         prompt = [value.get("prompt_tokens") for value in values]
         completion = [value.get("completion_tokens") for value in values]
+        costs = [value.get("cost_cny") for value in values]
         lines.append(
-            f"| {role} | {sum(int(value.get('request_count', 0)) for value in values)} | "
+            f"| {role} | {evidence_target} | "
+            f"{sum(int(value.get('request_count', 0)) for value in values)} | "
             f"{'—' if any(value is None for value in prompt) else sum(prompt)} | "
             f"{'—' if any(value is None for value in completion) else sum(completion)} | "
             f"{sum(int(value.get('retries', 0)) for value in values)} | "
-            f"{sum(float(value.get('latency_seconds', 0)) for value in values):.2f} |"
+            f"{sum(float(value.get('latency_seconds', 0)) for value in values):.2f} | "
+            f"{'未提供' if any(value is None for value in costs) else f'{sum(float(value) for value in costs):.4f}'} |"
         )
     return lines
 

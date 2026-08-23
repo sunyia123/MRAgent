@@ -16,27 +16,33 @@ def _accuracy(rows, condition):
 def _cost_table(
     groups: Sequence[tuple[str, Sequence[Mapping[str, Any]]]],
 ) -> list[str]:
-    usage_by_role: dict[tuple[str, str], list[Mapping[str, Any]]] = defaultdict(list)
+    usage_by_role: dict[tuple[str, str, str], list[Mapping[str, Any]]] = defaultdict(list)
     for experiment, rows in groups:
         for row in rows:
             for usage in row.get("api_usage", ()):
-                usage_by_role[(experiment, str(usage.get("role", "unknown")))].append(
-                    usage
-                )
+                usage_by_role[
+                    (
+                        experiment,
+                        str(usage.get("role", "unknown")),
+                        str(usage.get("evidence_target") or "未登记"),
+                    )
+                ].append(usage)
     lines = [
-        "| 正式实验 | 模型角色 | 请求数 | Prompt token | Completion token | 重试 | 延迟秒 |",
-        "|---|---|---:|---:|---:|---:|---:|",
+        "| 正式实验 | 模型角色 | 论文证据职责 | 请求数 | Prompt token | Completion token | 重试 | 延迟秒 | 供应商费用（元） |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|",
     ]
-    for (experiment, role), values in sorted(usage_by_role.items()):
+    for (experiment, role, evidence_target), values in sorted(usage_by_role.items()):
         prompts = [value.get("prompt_tokens") for value in values]
         completions = [value.get("completion_tokens") for value in values]
+        costs = [value.get("cost_cny") for value in values]
         lines.append(
-            f"| {experiment} | {role} | "
+            f"| {experiment} | {role} | {evidence_target} | "
             f"{sum(int(value.get('request_count', 0)) for value in values)} | "
             f"{'—' if any(value is None for value in prompts) else sum(prompts)} | "
             f"{'—' if any(value is None for value in completions) else sum(completions)} | "
             f"{sum(int(value.get('retries', 0)) for value in values)} | "
-            f"{sum(float(value.get('latency_seconds', 0)) for value in values):.2f} |"
+            f"{sum(float(value.get('latency_seconds', 0)) for value in values):.2f} | "
+            f"{'未提供' if any(value is None for value in costs) else f'{sum(float(value) for value in costs):.4f}'} |"
         )
     return lines
 

@@ -122,6 +122,12 @@ def get_openai_embedding(
                         "status": "succeeded",
                         "error_type": None,
                         "status_code": None,
+                        "evidence_target": (
+                            os.getenv("EXPERIENCE_EMBEDDING_EVIDENCE_TARGET")
+                            if os.getenv("EXPERIENCE_EMBEDDING_USAGE_LOG_PATH")
+                            else None
+                        ),
+                        "cost_cny": getattr(usage, "cost_cny", None),
                     }
                     usage_file = Path(usage_path)
                     usage_file.parent.mkdir(parents=True, exist_ok=True)
@@ -164,6 +170,12 @@ def get_openai_embedding(
                         "status": "failed",
                         "error_type": type(e).__name__,
                         "status_code": getattr(e, "status_code", None),
+                        "evidence_target": (
+                            os.getenv("EXPERIENCE_EMBEDDING_EVIDENCE_TARGET")
+                            if os.getenv("EXPERIENCE_EMBEDDING_USAGE_LOG_PATH")
+                            else None
+                        ),
+                        "cost_cny": None,
                     }
                     usage_file = Path(usage_path)
                     usage_file.parent.mkdir(parents=True, exist_ok=True)

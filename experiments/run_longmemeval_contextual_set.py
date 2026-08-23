@@ -229,6 +229,7 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             "prompt_contract_version": PROMPT_CONTRACT_VERSION,
             "retrieval_policy": RETRIEVAL_POLICY,
             "rule_matcher_version": MATCHER_VERSION,
+            "call_evidence": CALL_EVIDENCE,
             "legacy_sequential_selector": "deprecated_not_mixed",
             "mragent_execution": "independent_frozen_baseline",
         }
@@ -244,6 +245,7 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             task_id=task_id,
             role=role,
             usage_recorder=self.usage,
+            evidence_target=CALL_EVIDENCE.get(role),
         )
         return CachedMarkdownModel(
             tracked,
@@ -278,6 +280,8 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             max_parse_retries=self.config.max_parse_retries,
             judge_id="fixed-markdown-judge",
             model_id=self.config.model_id,
+            usage_role="judge",
+            evidence_target=CALL_EVIDENCE["judge"],
         )
         return _LanguageBoundJudge(judge, context.language)
 
@@ -292,6 +296,9 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             self.embedding_usage_path
         )
         os.environ["EXPERIENCE_EMBEDDING_TASK_ID"] = task.task_id
+        os.environ["EXPERIENCE_EMBEDDING_EVIDENCE_TARGET"] = CALL_EVIDENCE[
+            "embedding"
+        ]
         chunked = TokenChunker(self.tokenizer).chunk(bundles)
         turns = self.embedding_cache.texts(
             [chunk.text for chunk in chunked.chunks],
@@ -680,7 +687,11 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
         existing = jsonl_rows(results_path)
         complete = {}
         for row in existing:
-            if row.get("protocol") != PROTOCOL or row.get("config_hash") != self.config_hash:
+            if (
+                row.get("protocol") != PROTOCOL
+                or row.get("git_commit") != self.commit
+                or row.get("config_hash") != self.config_hash
+            ):
                 raise ValueError("result file mixes protocols, commits, or configurations")
             task_id = str(row["task_id"])
             if task_id in complete:
@@ -864,7 +875,10 @@ def freeze_completed_development(commit: str, config: ContextualLongMemEvalConfi
     if len(rows) != 60 or len({row.get("task_id") for row in rows}) != 60:
         raise RuntimeError("development configuration can freeze only after 60 unique complete tasks")
     hashes = {row.get("config_hash") for row in rows}
-    if len(hashes) != 1 or any(row.get("protocol") != PROTOCOL for row in rows):
+    if len(hashes) != 1 or any(
+        row.get("protocol") != PROTOCOL or row.get("git_commit") != commit
+        for row in rows
+    ):
         raise ValueError("development rows mix configurations or protocols")
     value = {
         "status": "frozen_after_complete_dev60",

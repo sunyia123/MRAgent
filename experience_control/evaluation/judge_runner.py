@@ -52,6 +52,8 @@ class JudgeRunner:
         max_parse_retries: int = 2,
         judge_id: str = "fixed-markdown-judge",
         model_id: str | None = None,
+        usage_role: str = "judge",
+        evidence_target: str | None = None,
     ):
         if not 0 <= max_parse_retries <= 2:
             raise ValueError("max_parse_retries must be between 0 and 2")
@@ -62,6 +64,8 @@ class JudgeRunner:
         self.max_parse_retries = max_parse_retries
         self.judge_id = judge_id
         self.model_id = model_id or judge_id
+        self.usage_role = usage_role
+        self.evidence_target = evidence_target
 
     @staticmethod
     def render_messages(
@@ -237,6 +241,7 @@ Rationale: one short natural-language reason
         )
         request_count = 0
         token_observations: list[tuple[int | None, int | None]] = []
+        cost_observations: list[float | None] = []
         started = perf_counter()
         result: JudgeResult | None = None
         try:
@@ -251,6 +256,7 @@ Rationale: one short natural-language reason
                     token_observations.append(
                         (response.prompt_tokens, response.completion_tokens)
                     )
+                    cost_observations.append(response.cost_cny)
                 else:
                     content = response
                     provider_usage = None
@@ -267,6 +273,7 @@ Rationale: one short natural-language reason
                             provider_usage.get("completion_tokens"),
                         )
                     )
+                    cost_observations.append(provider_usage.get("cost_cny"))
                 try:
                     result = self._parse(task_id, content)
                     break
@@ -293,7 +300,7 @@ Rationale: one short natural-language reason
                 self.usage_recorder.record(
                     UsageRecord(
                         task_id=task_id,
-                        role="judge",
+                        role=self.usage_role,
                         request_count=request_count,
                         prompt_tokens=(
                             None
@@ -315,6 +322,17 @@ Rationale: one short natural-language reason
                         ),
                         retries=request_count - 1,
                         latency_seconds=perf_counter() - started,
+                        evidence_target=self.evidence_target,
+                        cost_cny=(
+                            None
+                            if not cost_observations
+                            or any(value is None for value in cost_observations)
+                            else sum(
+                                value
+                                for value in cost_observations
+                                if value is not None
+                            )
+                        ),
                     )
                 )
 

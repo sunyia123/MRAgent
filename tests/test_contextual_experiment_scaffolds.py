@@ -124,6 +124,19 @@ def test_future_expensive_entries_are_explicitly_closed_by_default(tmp_path):
         run_attribution(allow_attribution=False)
 
 
+def test_attribution_usage_roles_map_to_distinct_paper_evidence():
+    assert attribution_module._call_evidence("mechanism_without_time_selector") == (
+        "任务环境、时间、关系与最小集机制消融"
+    )
+    assert attribution_module._call_evidence("mechanism_judge") == (
+        "机制消融语义正确性评价"
+    )
+    assert attribution_module._call_evidence("intervention_judge") == (
+        "受控重放结果依赖判定"
+    )
+    assert AttributionConfig().token_counter_version
+
+
 def test_new_locomo_formal_path_has_no_legacy_online_selector_classes():
     source = Path(__file__).parents[1].joinpath(
         "experiments", "run_locomo_conditional_rules.py"
