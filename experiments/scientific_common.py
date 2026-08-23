@@ -89,6 +89,7 @@ def git_commit(*, require_clean: bool = True) -> str:
             "reports/LongMemEval_任务环境集合选择_开发确认.md",
             "reports/LongMemEval_成员归因删除重放.md",
             "reports/LongMemEval_成员归因定义修正与复核.md",
+            "reports/LongMemEval_成员关系归因开发实验.md",
             "reports/LongMemEval_成员关系归因与消融.md",
             "reports/LoCoMo_条件化使用规则与迁移.md",
             "reports/跨数据集消融与结论.md",

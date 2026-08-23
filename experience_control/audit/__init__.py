@@ -37,9 +37,13 @@ from experience_control.audit.relation_intervention_validator import (
     InterventionVariant,
     RelationInterventionValidator,
 )
+from experience_control.audit.context_preserving_intervention_validator import (
+    ContextPreservingInterventionValidator,
+)
 
 __all__ = [
     "InterventionPlan",
     "InterventionVariant",
     "RelationInterventionValidator",
+    "ContextPreservingInterventionValidator",
 ]

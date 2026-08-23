@@ -8,7 +8,7 @@ from time import perf_counter
 from typing import Any, Callable, Mapping, Sequence
 
 from adapters.context.longmemeval import LongMemEvalContextAdapter
-from experience_control.audit import RelationInterventionValidator
+from experience_control.audit import ContextPreservingInterventionValidator
 from experience_control.context import ContextBuilder
 from experience_control.context.renderer import render_context
 from experience_control.core.models import CandidatePool, MemoryBundle, OnlineTask, ReaderResult
@@ -269,7 +269,7 @@ class RelationAttributionRunner:
         if len(retrieval_policies) != 1:
             raise ValueError("attribution source rows must share one retrieval policy")
         self.usage = UsageRecorder(self.output_root / "usage.jsonl")
-        self.validator = RelationInterventionValidator(
+        self.validator = ContextPreservingInterventionValidator(
             effect_threshold=self.config.effect_threshold
         )
         self.rule_store = UsageRuleStore(self.output_root / "usage_rules")
