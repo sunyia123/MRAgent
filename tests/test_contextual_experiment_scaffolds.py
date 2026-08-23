@@ -11,6 +11,7 @@ from experience_control.core.models import CandidatePool, MemoryBundle, OnlineTa
 from experience_control.core.usage_rules import (
     ConditionalUsageRule,
     MemberAttribution,
+    RelationClaim,
     RuleCondition,
     RuleParticipant,
     SetContributionReview,
@@ -22,6 +23,7 @@ from experience_control.reader.content_cache import CachedReaderResult
 from experiments.ablation_registry import MECHANISM_ABLATIONS
 from experiments.build_locomo_conditional_transfer_manifest import conversation_chains
 from experiments.run_locomo_conditional_rules import (
+    LoCoMoConditionalConfig,
     LoCoMoConditionalRuleRunner,
     build_rule_branches,
     run_cli as run_locomo,
@@ -382,3 +384,80 @@ def test_locomo_stops_after_two_identical_system_failures(tmp_path, monkeypatch)
     assert status["status"] == "incomplete"
     assert progress["status"] == "incomplete_failures_require_repair"
     assert progress["last_successful_task"] is None
+
+
+def test_locomo_sparse_rule_validation_preserves_background_and_roles():
+    runner = object.__new__(LoCoMoConditionalRuleRunner)
+    runner.config = LoCoMoConditionalConfig()
+    runner.evaluation_loader = lambda task_id: {
+        "answer": "correct",
+        "evidence": ["M1", "M2"],
+    }
+    roles = []
+
+    class FakeReader:
+        def answer(self, brief, bundles, *, context):
+            return CachedReaderResult(
+                ReaderResult("wrong", (), "intervention", "reader raw"),
+                "reader-key-" + "+".join(bundle.memory_id for bundle in bundles),
+                False,
+            )
+
+    class FakeJudge:
+        def evaluate_offline(self, **kwargs):
+            return JudgeResult(
+                kwargs["task_id"], False, "wrong", "judge raw", False, "judge-key"
+            )
+
+    def reader(task_id, *, role="reader"):
+        roles.append(role)
+        return FakeReader()
+
+    def judge(task_id, *, role="judge"):
+        roles.append(role)
+        return FakeJudge()
+
+    runner._reader = reader
+    runner._judge = judge
+    task = OnlineTask("q", "conv-26", "question", None, ())
+    context = ContextState("q", "locomo", "en-US", None, "recall", (), {}, {}, {}, "v1")
+    bundles = tuple(
+        MemoryBundle(value, value, value, None, ("D1",), (value,), (value,))
+        for value in ("B", "M1", "M2")
+    )
+    pool = CandidatePool("q", bundles, 3, "frozen", "commit")
+    claim = RelationClaim(
+        ("M1", "M2"), "complementary", (), 0.9, "jointly necessary"
+    )
+    online = {
+        "context": context,
+        "candidate_pool": pool,
+        "selection": SimpleNamespace(
+            final_bundles=bundles,
+            verification=SimpleNamespace(
+                result=SimpleNamespace(relation_claims=(claim,))
+            ),
+        ),
+    }
+    rule = _rule()
+
+    plan, evidence, rows = runner._validate_source_rule(
+        task=task,
+        online=online,
+        source_result={
+            "judge": {"correct": True},
+            "metrics": {"answer_f1": 1.0, "evidence_recall": 1.0},
+        },
+        proposed_rules=(rule,),
+    )
+
+    assert plan is not None and plan["priority"] == 1
+    assert [row["active_memory_ids"] for row in rows] == [
+        ["B", "M2"],
+        ["B", "M1"],
+    ]
+    assert evidence[0].verdict == "supported"
+    assert roles == [
+        "rule_validation_reader", "rule_validation_judge",
+        "rule_validation_reader", "rule_validation_judge",
+    ]
