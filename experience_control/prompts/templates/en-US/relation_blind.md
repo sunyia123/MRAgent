@@ -3,9 +3,6 @@
 ## Task
 {question}
 
-## Temporal anchor
-{temporal_anchor}
-
 ## Candidate experiences
 {candidates}
 

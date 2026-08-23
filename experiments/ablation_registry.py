@@ -18,8 +18,14 @@ BASE = MethodFeatures(locale="en-US")
 
 LONGMEMEVAL_CONDITIONS = (
     ExperimentCondition("no_history", "无历史经验回答", "no_history", BASE),
+    ExperimentCondition("hybrid_top2", "混合检索前两项经验", "hybrid_top2", BASE),
     ExperimentCondition("hybrid_top4", "混合检索前四项经验", "hybrid_top4", BASE),
-    ExperimentCondition("mragent", "原始 MRAgent 系统", "independent_mragent", BASE),
+    ExperimentCondition(
+        "token_matched_prefix",
+        "逐题 token 匹配检索前缀",
+        "token_matched_prefix",
+        BASE,
+    ),
     ExperimentCondition(
         "relation_blind_batch",
         "关系盲批量评分后选择",
@@ -28,6 +34,21 @@ LONGMEMEVAL_CONDITIONS = (
             expose_relation_claims=False,
             use_set_verifier=False,
             use_usage_rules=False,
+            allow_relation_expansion=False,
+            persist_rules=False,
+            locale="en-US",
+        ),
+    ),
+    ExperimentCondition(
+        "set_without_context",
+        "不提供结构化环境的集合选择",
+        "contextual_set_without_context",
+        MethodFeatures(
+            use_context_state=False,
+            use_temporal_anchor=False,
+            use_usage_rules=False,
+            use_rule_conditions=False,
+            use_set_verifier=False,
             allow_relation_expansion=False,
             persist_rules=False,
             locale="en-US",
@@ -55,6 +76,18 @@ LONGMEMEVAL_CONDITIONS = (
         "official_evidence",
         "官方证据经验集",
         "offline_official_evidence",
+        BASE,
+    ),
+    ExperimentCondition(
+        "mragent_user_only",
+        "原始 MRAgent 用户轮次模式",
+        "independent_mragent_user_only",
+        BASE,
+    ),
+    ExperimentCondition(
+        "mragent_full_turn",
+        "原始 MRAgent 完整角色轮次模式",
+        "independent_mragent_full_turn",
         BASE,
     ),
 )

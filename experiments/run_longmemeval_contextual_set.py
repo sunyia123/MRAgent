@@ -108,6 +108,7 @@ PROMPT_VERSIONS = {
 CALL_EVIDENCE = {
     "relation_blind_batch": "关系盲批量评分机制比较",
     "contextual_selector": "任务环境条件化集合选择主比较",
+    "set_without_context": "无结构化环境的集合选择对照",
     "contextual_verifier": "关系感知充分性验证",
     "relation_blind_verifier": "等调用关系盲控制",
     "reader": "配对任务结果与引用分析",
@@ -116,7 +117,7 @@ CALL_EVIDENCE = {
 }
 
 
-MrAgentBaselineLoader = Callable[[str], Sequence[MemoryBundle]]
+MrAgentBaselineLoader = Callable[[str], Mapping[str, Any]]
 
 
 @dataclass(frozen=True)
@@ -152,6 +153,20 @@ def _bundle_tokens(bundles: Sequence[MemoryBundle], locale: str) -> int:
         fixed_token_count(render_memory_card(bundle, locale=locale))
         for bundle in bundles
     )
+
+
+def _prefix_within_budget(
+    candidates: Sequence[MemoryBundle], token_budget: int, locale: str
+) -> tuple[MemoryBundle, ...]:
+    selected: list[MemoryBundle] = []
+    used = 0
+    for candidate in candidates:
+        tokens = _bundle_tokens((candidate,), locale)
+        if used + tokens > token_budget:
+            break
+        selected.append(candidate)
+        used += tokens
+    return tuple(selected)
 
 
 def _contract_trace(run) -> dict[str, object] | None:
@@ -195,14 +210,16 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
     def __init__(
         self,
         *args,
-        mragent_baseline_loader: MrAgentBaselineLoader,
+        mragent_user_only_loader: MrAgentBaselineLoader,
+        mragent_full_turn_loader: MrAgentBaselineLoader,
         config: ContextualLongMemEvalConfig | None = None,
         **kwargs,
     ):
         actual_config = config or ContextualLongMemEvalConfig()
         super().__init__(*args, config=actual_config, legacy_cache_root=None, **kwargs)
         self.config = actual_config
-        self.mragent_baseline_loader = mragent_baseline_loader
+        self.mragent_user_only_loader = mragent_user_only_loader
+        self.mragent_full_turn_loader = mragent_full_turn_loader
         self.context_builder = ContextBuilder(LongMemEvalContextAdapter())
         self.context_cache = ContextCache(
             ROOT / "runs" / "scientific" / "cache" / "contexts"
@@ -231,7 +248,10 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             "rule_matcher_version": MATCHER_VERSION,
             "call_evidence": CALL_EVIDENCE,
             "legacy_sequential_selector": "deprecated_not_mixed",
-            "mragent_execution": "independent_frozen_baseline",
+            "mragent_execution": {
+                "upstream_user_only": "independent_frozen_baseline",
+                "full": "independent_frozen_baseline",
+            },
         }
         self.config_hash = canonical_hash(self.config_payload)
         self.formal_retriever = HybridRetriever(
@@ -355,7 +375,9 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
         self, task: OnlineTask, pool: CandidatePool, brief: TaskBrief
     ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
         context = self._contexts[task.task_id]
-        rules = self.rule_store.latest_rules()
+        if self.rule_store.latest_rules():
+            raise RuntimeError("LongMemEval requires an empty cross-task usage-rule store")
+        rules = ()
         base_features = BY_ID["contextual_set"].features
         selector = ContextualSetSelector(
             self._model(task.task_id, "contextual_selector", SELECTOR_PROMPT_VERSION),
@@ -382,6 +404,34 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             features=base_features,
             ranked_candidates=self._ranked_candidates[task.task_id],
             retrieval_trace={"retrieval_policy": pool.retrieval_policy},
+        )
+        without_context_preparation = pipeline.prepare(
+            context,
+            pool,
+            (),
+            features=BY_ID["set_without_context"].features,
+            ranked_candidates=self._ranked_candidates[task.task_id],
+            retrieval_trace={"retrieval_policy": pool.retrieval_policy},
+        )
+        without_context = ContextualSetSelector(
+            self._model(
+                task.task_id,
+                "set_without_context",
+                SELECTOR_PROMPT_VERSION,
+            ),
+            temperature=self.config.temperature,
+            max_parse_retries=self.config.max_parse_retries,
+            confidence_threshold=self.config.verification_confidence_threshold,
+        ).select(
+            task,
+            without_context_preparation.context,
+            without_context_preparation.candidate_pool,
+            (),
+            max_selected_memories=self.config.selected_k,
+            max_selected_tokens=self.config.selected_token_limit,
+            max_relation_claims=self.config.max_relation_claims,
+            show_context=False,
+            show_matched_rules=False,
         )
         l4 = selector.select(
             task,
@@ -436,22 +486,48 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             max_selected_memories=self.config.selected_k,
             max_selected_tokens=self.config.selected_token_limit,
         )
-        mragent_bundles = tuple(self.mragent_baseline_loader(task.task_id))
+        matched_budget = _prefix_within_budget(
+            pool.candidates,
+            _bundle_tokens(l4.selected_bundles, context.language),
+            context.language,
+        )
+        mragent_results = {
+            "mragent_user_only": self.mragent_user_only_loader(task.task_id),
+            "mragent_full_turn": self.mragent_full_turn_loader(task.task_id),
+        }
+        mragent_bundles = {
+            condition_id: tuple(value["bundles"])
+            for condition_id, value in mragent_results.items()
+        }
         selected = {
             "no_history": (),
+            "hybrid_top2": tuple(pool.candidates[:2]),
             "hybrid_top4": tuple(pool.candidates[: self.config.selected_k]),
-            "mragent": mragent_bundles,
+            "token_matched_prefix": matched_budget,
             "relation_blind_batch": l3.selected_bundles,
+            "set_without_context": without_context.selected_bundles,
             "contextual_set": l4.selected_bundles,
             "contextual_verified": l5.selected_bundles,
             "equal_call_relation_blind": l6.selected_bundles,
+            **mragent_bundles,
         }
         traces = {
             "no_history": {"model_call_count": 0, "selection_policy": "no_history"},
+            "hybrid_top2": {"model_call_count": 0, "selection_policy": "hybrid_top2"},
             "hybrid_top4": {"model_call_count": 0, "selection_policy": "hybrid_top4"},
-            "mragent": {"model_call_count": 0, "selection_policy": "independent_frozen_mragent"},
+            "token_matched_prefix": {
+                "model_call_count": 0,
+                "selection_policy": "token_matched_prefix",
+                "matched_token_budget": _bundle_tokens(
+                    l4.selected_bundles, context.language
+                ),
+            },
             "relation_blind_batch": {
                 **l3.to_dict(), "prompt_contract": _contract_trace(l3)
+            },
+            "set_without_context": {
+                **without_context.to_dict(),
+                "prompt_contract": _contract_trace(without_context),
             },
             "contextual_set": {
                 **l4.to_dict(), "prompt_contract": _contract_trace(l4)
@@ -472,18 +548,40 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
                     "prompt_contract": _contract_trace(l4),
                 },
             },
+            "mragent_user_only": {
+                "model_call_count": 0,
+                "selection_policy": "independent_frozen_mragent_user_only",
+                "source_artifact": mragent_results["mragent_user_only"].get(
+                    "source_artifact"
+                ),
+            },
+            "mragent_full_turn": {
+                "model_call_count": 0,
+                "selection_policy": "independent_frozen_mragent_full_turn",
+                "source_artifact": mragent_results["mragent_full_turn"].get(
+                    "source_artifact"
+                ),
+            },
         }
         reader = self._reader(task.task_id)
         methods = {}
         for condition_id, bundles in selected.items():
-            answer = reader.answer(brief, bundles)
+            if condition_id in mragent_results:
+                answer_value = dict(mragent_results[condition_id]["reader"])
+            else:
+                answer_value = _result_value(reader.answer(brief, bundles))
             methods[condition_id] = {
                 "condition_id": condition_id,
                 "display_name": BY_ID[condition_id].display_name,
                 "selected_memory_ids": [bundle.memory_id for bundle in bundles],
                 "selected_token_count": _bundle_tokens(bundles, context.language),
                 "selection_trace": traces[condition_id],
-                "reader": _result_value(answer),
+                "reader": answer_value,
+                "baseline_api_usage": (
+                    list(mragent_results[condition_id].get("api_usage", ()))
+                    if condition_id in mragent_results
+                    else []
+                ),
             }
         return methods, {
             "preparation": preparation,
@@ -491,6 +589,7 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             "l5": l5,
             "l6": l6,
             "selected": selected,
+            "without_context": without_context,
         }
 
     def _evaluate(self, task, brief, bundles, pool, methods):
@@ -803,6 +902,13 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
         if completed and completed % 10 == 0:
             snapshot = ROOT / "reports" / "live" / "snapshots" / f"{split}-{completed:03d}.md"
             write_longmemeval_contextual_report(output_roots=roots, report_path=snapshot)
+        if split == "development" and completed == expected:
+            write_longmemeval_contextual_report(
+                output_roots=roots,
+                report_path=(
+                    ROOT / "reports" / "LongMemEval_完整集合选择开发实验.md"
+                ),
+            )
         if split == "main_test" and completed == expected:
             development_root = scientific_output_root(self.commit, "dev60")
             write_longmemeval_contextual_report(
@@ -814,20 +920,39 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             )
 
 
-def load_mragent_baseline(path: Path, expected_task_ids: Sequence[str]) -> MrAgentBaselineLoader:
+def load_mragent_baseline(
+    path: Path,
+    expected_task_ids: Sequence[str],
+    *,
+    expected_turn_policy: str,
+) -> MrAgentBaselineLoader:
     value = json.loads(path.read_text(encoding="utf-8"))
-    if value.get("status") != "frozen" or value.get("execution") != "independent_mragent":
+    if (
+        value.get("status") != "frozen"
+        or value.get("execution") != "independent_mragent"
+        or value.get("turn_policy") != expected_turn_policy
+    ):
         raise ValueError("MRAgent baseline artifact is not a frozen independent run")
     tasks = value.get("tasks", {})
     if set(tasks) != set(expected_task_ids):
         raise ValueError("MRAgent baseline does not exactly cover the frozen manifest")
-    bundles_by_task = {
-        task_id: tuple(MemoryBundle.from_dict(item) for item in tasks[task_id]["bundles"])
-        for task_id in expected_task_ids
-    }
+    values_by_task = {}
+    for task_id in expected_task_ids:
+        task_value = tasks[task_id]
+        reader = task_value.get("reader")
+        if not isinstance(reader, dict) or not isinstance(reader.get("answer"), str):
+            raise ValueError("MRAgent baseline task is missing its independent answer")
+        values_by_task[task_id] = {
+            "bundles": tuple(
+                MemoryBundle.from_dict(item) for item in task_value.get("bundles", ())
+            ),
+            "reader": dict(reader),
+            "source_artifact": str(path.resolve()),
+            "api_usage": list(task_value.get("api_usage", ())),
+        }
 
-    def load(task_id: str) -> Sequence[MemoryBundle]:
-        return bundles_by_task[task_id]
+    def load(task_id: str) -> Mapping[str, Any]:
+        return values_by_task[task_id]
 
     return load
 
@@ -923,7 +1048,8 @@ def _require_main_configuration(commit: str, config: ContextualLongMemEvalConfig
 def run_cli(
     split: str,
     *,
-    mragent_baseline_path: Path,
+    mragent_user_only_path: Path,
+    mragent_full_turn_path: Path,
     limit: int | None = None,
     allow_main_test: bool = False,
 ) -> int:
@@ -940,7 +1066,16 @@ def run_cli(
     assert_online_only(online_values)
     by_id = {value["task_id"]: value for value in online_values}
     ordered = [to_online_task(by_id[task_id]) for task_id in manifest["ids"]]
-    baseline = load_mragent_baseline(mragent_baseline_path, manifest["ids"])
+    user_only_baseline = load_mragent_baseline(
+        mragent_user_only_path,
+        manifest["ids"],
+        expected_turn_policy="upstream_user_only",
+    )
+    full_turn_baseline = load_mragent_baseline(
+        mragent_full_turn_path,
+        manifest["ids"],
+        expected_turn_policy="full",
+    )
     model_factory, embedder, tokenizer = _real_dependencies()
     runner = ContextualLongMemEvalRunner(
         manifest=manifest,
@@ -952,7 +1087,8 @@ def run_cli(
         tokenizer=tokenizer,
         model_factory=model_factory,
         config=config,
-        mragent_baseline_loader=baseline,
+        mragent_user_only_loader=user_only_baseline,
+        mragent_full_turn_loader=full_turn_baseline,
         report_path=None,
     )
     record_change(
@@ -968,7 +1104,8 @@ def run_cli(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", choices=("development", "main_test"))
-    parser.add_argument("--mragent-baseline", type=Path)
+    parser.add_argument("--mragent-user-only", type=Path)
+    parser.add_argument("--mragent-full-turn", type=Path)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--allow-main-test", action="store_true")
     parser.add_argument("--freeze-completed-development", action="store_true")
@@ -977,11 +1114,18 @@ def main() -> None:
     if args.freeze_completed_development:
         freeze_completed_development(commit, ContextualLongMemEvalConfig())
         return
-    if not args.split or args.mragent_baseline is None:
-        parser.error("--split and --mragent-baseline are required for a run")
+    if (
+        not args.split
+        or args.mragent_user_only is None
+        or args.mragent_full_turn is None
+    ):
+        parser.error(
+            "--split, --mragent-user-only, and --mragent-full-turn are required"
+        )
     run_cli(
         args.split,
-        mragent_baseline_path=args.mragent_baseline,
+        mragent_user_only_path=args.mragent_user_only,
+        mragent_full_turn_path=args.mragent_full_turn,
         limit=args.limit,
         allow_main_test=args.allow_main_test,
     )

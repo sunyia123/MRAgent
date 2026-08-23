@@ -1,0 +1,74 @@
+import pytest
+
+from experience_control.core.models import MemoryBundle
+from experiments.run_longmemeval_mragent_baseline import (
+    _support_bundles,
+    _visible_task,
+    run,
+)
+
+
+def _task():
+    return {
+        "task_id": "q1",
+        "conversation_id": "q1",
+        "question": "What happened?",
+        "temporal_anchor": "2026-01-01",
+        "sessions": [
+            {
+                "session_index": 1,
+                "date": "2025-12-01",
+                "turns": [
+                    {"turn_id": "D1:1", "role": "user", "content": "asked"},
+                    {
+                        "turn_id": "D1:2",
+                        "role": "assistant",
+                        "content": "answered",
+                    },
+                ],
+            }
+        ],
+    }
+
+
+def test_turn_policy_is_applied_before_mragent_preprocessing():
+    user_only = _visible_task(_task(), "upstream_user_only")
+    full = _visible_task(_task(), "full")
+
+    assert [turn["turn_id"] for turn in user_only["sessions"][0]["turns"]] == [
+        "D1:1"
+    ]
+    assert len(full["sessions"][0]["turns"]) == 2
+
+
+def test_support_bundles_map_original_support_turns():
+    class Event:
+        origin = "D1:2"
+
+    class Memory:
+        episode_events = {"D1:2-1": Event()}
+
+    class Backend:
+        memory = Memory()
+        _origin_ids = staticmethod(lambda origin: (origin,))
+
+        @staticmethod
+        def build_bundle(event_id):
+            return MemoryBundle(
+                "M-D1:2",
+                "title",
+                "answer",
+                None,
+                ("D1",),
+                ("D1:2",),
+                ("assistant:answered",),
+            )
+
+    bundles = _support_bundles(Backend(), ("D1:2",))
+
+    assert [bundle.memory_id for bundle in bundles] == ["M-D1:2"]
+
+
+def test_main_test_needs_explicit_authorization_before_loading_manifest():
+    with pytest.raises(RuntimeError, match="explicit"):
+        run("main_test", "full", allow_main_test=False)

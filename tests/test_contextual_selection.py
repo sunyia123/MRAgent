@@ -77,6 +77,10 @@ sufficient
 ## Confidence
 0.82
 
+## Unique contribution of each selected experience
+- M1: supplies the completion time
+- M2: supplies the completion outcome
+
 ## Relation claims
 - participants: M1, M2 | relation: complementary | confidence: 0.80 | conditions: task_intent eq temporal | rationale: the facts cover time and outcome
 
@@ -102,6 +106,10 @@ ZH_SELECTION = """## 最终经验集合
 
 ## 选择置信度
 0.82
+
+## 每条入选经验的独有贡献
+- M1：提供完成时间
+- M2：提供完成结果
 
 ## 关系声明
 - 成员：M1, M2 | 关系：互补 | 置信度：0.80 | 条件：task_intent eq temporal | 依据：共同覆盖时间和结果
@@ -173,6 +181,7 @@ def test_bilingual_parsers_return_the_same_internal_contract():
     chinese = parse_selection_zh(ZH_SELECTION, **kwargs)
     assert english.selected_memory_ids == chinese.selected_memory_ids == ("M1", "M2")
     assert english.sufficiency == chinese.sufficiency == "sufficient"
+    assert english.unique_contributions[0][0] == "M1"
     assert english.relation_claims[0].relation_type == chinese.relation_claims[0].relation_type == "complementary"
     assert english.relation_claims[0].context_conditions == chinese.relation_claims[0].context_conditions
 
@@ -209,6 +218,9 @@ sufficient
 
 ## Confidence
 0.90
+
+## Unique contribution of each selected experience
+- M1: supplies the exact time
 
 ## Relation claims
 - None
@@ -270,6 +282,7 @@ def test_relation_blind_control_uses_the_same_programmatic_trigger():
     assert [bundle.memory_id for bundle in control.selected_bundles] == ["M1"]
     prompt = control.contract.system_prompt + control.contract.user_prompt
     assert "do not analyze relations" in prompt
+    assert "Temporal anchor" not in prompt
 
 
 def test_only_validated_combine_rules_expand_candidates():

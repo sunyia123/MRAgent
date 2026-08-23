@@ -78,7 +78,13 @@ def _stratified_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
 def _cost_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
     grouped: dict[tuple[str, str], list[Mapping[str, Any]]] = defaultdict(list)
     for row in rows:
-        for usage in row.get("api_usage", ()):
+        usages = list(row.get("api_usage", ()))
+        usages.extend(
+            usage
+            for method in row.get("methods", {}).values()
+            for usage in method.get("baseline_api_usage", ())
+        )
+        for usage in usages:
             grouped[
                 (
                     str(usage["role"]),
@@ -102,6 +108,54 @@ def _cost_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
             f"{sum(int(value.get('retries', 0)) for value in values)} | "
             f"{sum(float(value.get('latency_seconds', 0)) for value in values):.2f} | "
             f"{'未提供' if any(value is None for value in costs) else f'{sum(float(value) for value in costs):.4f}'} |"
+        )
+    return lines
+
+
+def _comparison(
+    rows: Sequence[Mapping[str, Any]], before: str, after: str
+) -> dict[str, int | str]:
+    pairs = [
+        (row["methods"][before], row["methods"][after])
+        for row in rows
+        if before in row.get("methods", {}) and after in row.get("methods", {})
+    ]
+    changed = sum(
+        tuple(left["selected_memory_ids"]) != tuple(right["selected_memory_ids"])
+        for left, right in pairs
+    )
+    improved = sum(
+        not left["judge"]["correct"] and right["judge"]["correct"]
+        for left, right in pairs
+    )
+    harmed = sum(
+        left["judge"]["correct"] and not right["judge"]["correct"]
+        for left, right in pairs
+    )
+    return {
+        "n": len(pairs),
+        "set_changed": changed,
+        "set_change_rate": "—" if not pairs else f"{changed / len(pairs):.4f}",
+        "improved": improved,
+        "harmed": harmed,
+        "unchanged_correctness": len(pairs) - improved - harmed,
+    }
+
+
+def _comparison_lines(
+    rows: Sequence[Mapping[str, Any]],
+    comparisons: Sequence[tuple[str, str, str]],
+) -> list[str]:
+    lines = [
+        "| 比较 | N | 集合变化 | 集合变化率 | 错→对 | 对→错 | 正确性不变 |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for label, before, after in comparisons:
+        value = _comparison(rows, before, after)
+        lines.append(
+            f"| {label} | {value['n']} | {value['set_changed']} | "
+            f"{value['set_change_rate']} | {value['improved']} | "
+            f"{value['harmed']} | {value['unchanged_correctness']} |"
         )
     return lines
 
@@ -155,6 +209,24 @@ def write_longmemeval_contextual_report(
             bool(row["methods"]["contextual_verified"]["selection_trace"].get("triggered"))
             for row in rows
         ]
+        verifier_revisions = [
+            tuple(row["methods"]["contextual_set"]["selected_memory_ids"])
+            != tuple(row["methods"]["contextual_verified"]["selected_memory_ids"])
+            for row in rows
+            if row["methods"]["contextual_verified"]["selection_trace"].get(
+                "triggered"
+            )
+        ]
+        contribution_coverage = [
+            len(
+                row["methods"][condition]["selection_trace"].get(
+                    "unique_contributions", ()
+                )
+            )
+            == len(row["methods"][condition]["selected_memory_ids"])
+            for row in rows
+            for condition in ("set_without_context", "contextual_set")
+        ]
         reader_cache = [
             bool(method["reader"].get("cached"))
             for row in rows
@@ -203,10 +275,36 @@ def write_longmemeval_contextual_report(
                 "### 集合验证、关系与缓存",
                 "",
                 f"- 集合验证触发率：{_rate(verifier_values)}",
+                f"- 已触发任务的集合修订率：{_rate(verifier_revisions)}",
                 f"- 关系声明总数：{sum(relation_types.values())}",
                 f"- 关系类型：{dict(sorted(relation_types.items()))}",
+                f"- 入选经验独有贡献覆盖率：{_rate(contribution_coverage)}",
                 f"- Reader 内容缓存命中率：{_rate(reader_cache)}",
                 f"- Judge 内容缓存命中率：{_rate(judge_cache)}",
+                "",
+                "### 预先规定的配对变化",
+                "",
+                *_comparison_lines(
+                    rows,
+                    (
+                        ("加入 ContextState", "set_without_context", "contextual_set"),
+                        (
+                            "关系盲批量评分→集合关系判断",
+                            "relation_blind_batch",
+                            "contextual_set",
+                        ),
+                        (
+                            "基础集合→关系感知 Verifier",
+                            "contextual_set",
+                            "contextual_verified",
+                        ),
+                        (
+                            "等调用关系盲控制→关系感知 Verifier",
+                            "equal_call_relation_blind",
+                            "contextual_verified",
+                        ),
+                    ),
+                ),
                 "",
                 "### 环境敏感题型分层",
                 "",

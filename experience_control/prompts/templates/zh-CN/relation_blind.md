@@ -3,9 +3,6 @@
 ## 当前任务
 {question}
 
-## 时间锚点
-{temporal_anchor}
-
 ## 候选经验
 {candidates}
 

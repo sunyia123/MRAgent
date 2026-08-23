@@ -12,6 +12,7 @@ from experiments.run_longmemeval_contextual_set import (
     ContextualLongMemEvalConfig,
     ContextualLongMemEvalRunner,
     build_contextual_task,
+    load_mragent_baseline,
     run_cli,
 )
 
@@ -54,6 +55,10 @@ sufficient
 
 ## Confidence
 0.82
+
+## Unique contribution of each selected experience
+- M1: supplies the completion time
+- M2: supplies the outcome
 
 ## Relation claims
 - participants: M1, M2 | relation: complementary | confidence: 0.80 | conditions: task_intent eq temporal | rationale: jointly cover the task
@@ -128,16 +133,16 @@ def test_formal_method_paths_reuse_one_contextual_selection(tmp_path, monkeypatc
     monkeypatch.setattr(contextual_module, "RuleMatcher", build_matcher)
     models = {
         "contextual_selector": SequenceModel([SELECTION]),
+        "set_without_context": SequenceModel([SELECTION]),
         "contextual_verifier": SequenceModel([VERIFICATION]),
         "relation_blind_verifier": SequenceModel([BLIND]),
         "relation_blind_batch": SequenceModel([BLIND]),
         "reader": SequenceModel(
             [
                 "Answer: May\nUsed experience IDs: None\nRationale: no history was selected.",
+                "Answer: May\nUsed experience IDs: M1, M2\nRationale: the retrieved set supports May.",
                 "Answer: May\nUsed experience IDs: M1, M2, M3\nRationale: the retrieved set supports May.",
-                "Answer: May\nUsed experience IDs: M3\nRationale: the baseline selected M3.",
                 READER,
-                "Answer: May\nUsed experience IDs: M1, M2\nRationale: the set supports May.",
             ]
         ),
     }
@@ -157,7 +162,14 @@ def test_formal_method_paths_reuse_one_contextual_selection(tmp_path, monkeypatc
         tokenizer=object(),
         model_factory=model_factory,
         config=config,
-        mragent_baseline_loader=lambda task_id: (_bundle(3),),
+        mragent_user_only_loader=lambda task_id: {
+            "bundles": (_bundle(3),),
+            "reader": {"answer": "May", "raw_response": "May", "cached": False},
+        },
+        mragent_full_turn_loader=lambda task_id: {
+            "bundles": (_bundle(2),),
+            "reader": {"answer": "May", "raw_response": "May", "cached": False},
+        },
         report_path=None,
     )
     pool = CandidatePool(
@@ -171,12 +183,16 @@ def test_formal_method_paths_reuse_one_contextual_selection(tmp_path, monkeypatc
 
     assert set(methods) == {
         "no_history",
+        "hybrid_top2",
         "hybrid_top4",
-        "mragent",
+        "token_matched_prefix",
         "relation_blind_batch",
+        "set_without_context",
         "contextual_set",
         "contextual_verified",
         "equal_call_relation_blind",
+        "mragent_user_only",
+        "mragent_full_turn",
     }
     assert len(models["contextual_selector"].calls) == 1
     assert matcher_limits == [3]
@@ -186,16 +202,51 @@ def test_formal_method_paths_reuse_one_contextual_selection(tmp_path, monkeypatc
     assert methods["contextual_set"]["selected_memory_ids"] == ["M1", "M2"]
     assert methods["contextual_verified"]["selected_memory_ids"] == ["M1"]
     assert methods["equal_call_relation_blind"]["selected_memory_ids"] == ["M1"]
-    assert len(models["reader"].calls) == 5
+    assert len(models["reader"].calls) == 4
     assert methods["contextual_set"]["display_name"] == "任务—环境条件化集合选择"
+    without_prompt = models["set_without_context"].calls[0][0][1]["content"]
+    assert "2026-08-23" not in without_prompt
+    assert "Not provided in this condition" in without_prompt
 
 
 def test_main_test_entry_requires_explicit_authorization_before_loading_data(tmp_path):
     with pytest.raises(RuntimeError, match="explicit"):
         run_cli(
             "main_test",
-            mragent_baseline_path=tmp_path / "missing.json",
+            mragent_user_only_path=tmp_path / "missing-user.json",
+            mragent_full_turn_path=tmp_path / "missing-full.json",
             allow_main_test=False,
+        )
+
+
+def test_mragent_artifact_loader_requires_the_declared_turn_policy(tmp_path):
+    artifact = tmp_path / "baseline.json"
+    artifact.write_text(
+        json.dumps(
+            {
+                "status": "frozen",
+                "execution": "independent_mragent",
+                "turn_policy": "full",
+                "tasks": {
+                    "q1": {
+                        "reader": {"answer": "May", "raw_response": "May"},
+                        "bundles": [_bundle(1).to_dict()],
+                        "api_usage": [{"role": "mragent_answer", "request_count": 1}],
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    loader = load_mragent_baseline(
+        artifact, ("q1",), expected_turn_policy="full"
+    )
+    assert loader("q1")["reader"]["answer"] == "May"
+    assert loader("q1")["bundles"][0].memory_id == "M1"
+    with pytest.raises(ValueError, match="frozen independent"):
+        load_mragent_baseline(
+            artifact, ("q1",), expected_turn_policy="upstream_user_only"
         )
 
 
@@ -227,13 +278,17 @@ def test_formal_report_registry_uses_natural_language_names():
     names = [condition.display_name for condition in LONGMEMEVAL_CONDITIONS]
     assert names == [
         "无历史经验回答",
+        "混合检索前两项经验",
         "混合检索前四项经验",
-        "原始 MRAgent 系统",
+        "逐题 token 匹配检索前缀",
         "关系盲批量评分后选择",
+        "不提供结构化环境的集合选择",
         "任务—环境条件化集合选择",
         "增加关系感知集合验证",
         "相同调用次数但不分析关系",
         "官方证据经验集",
+        "原始 MRAgent 用户轮次模式",
+        "原始 MRAgent 完整角色轮次模式",
     ]
     assert not any(name.startswith("L") for name in names)
 
@@ -253,7 +308,7 @@ def test_new_formal_runner_does_not_reference_legacy_online_selectors():
         assert legacy not in source
 
 
-def test_development_completion_writes_live_report_but_not_formal_report(
+def test_development_completion_writes_live_and_formal_development_reports(
     tmp_path, monkeypatch
 ):
     calls = []
@@ -276,7 +331,14 @@ def test_development_completion_writes_live_report_but_not_formal_report(
         tokenizer=object(),
         model_factory=lambda task_id, role: None,
         config=ContextualLongMemEvalConfig(candidate_k=3),
-        mragent_baseline_loader=lambda task_id: (),
+        mragent_user_only_loader=lambda task_id: {
+            "bundles": (),
+            "reader": {"answer": "", "raw_response": "", "cached": False},
+        },
+        mragent_full_turn_loader=lambda task_id: {
+            "bundles": (),
+            "reader": {"answer": "", "raw_response": "", "cached": False},
+        },
         report_path=None,
     )
     runner.output_root.mkdir(parents=True, exist_ok=True)
@@ -284,6 +346,8 @@ def test_development_completion_writes_live_report_but_not_formal_report(
 
     runner._write_reports()
 
-    assert len(calls) == 1
-    assert calls[0].name == "LongMemEval_开发集进度.md"
+    assert [path.name for path in calls] == [
+        "LongMemEval_开发集进度.md",
+        "LongMemEval_完整集合选择开发实验.md",
+    ]
     assert cost_calls == ["a" * 40]

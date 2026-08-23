@@ -17,7 +17,7 @@ from experience_control.selection.set_parser import (
 from experience_control.selection.token_counter import fixed_token_count
 
 
-PROMPT_VERSION = "contextual-relation-blind-control-v1"
+PROMPT_VERSION = "contextual-relation-blind-control-v2"
 
 
 @dataclass(frozen=True)
@@ -85,7 +85,6 @@ class RelationBlindSetControl:
             locale=context.language,
             values={
                 "question": task.question,
-                "temporal_anchor": context.temporal_anchor or "not provided",
                 "candidates": "\n\n".join(
                     render_memory_card(bundle, locale=context.language)
                     for bundle in candidates

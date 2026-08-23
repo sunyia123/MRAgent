@@ -23,6 +23,7 @@ _HEADINGS = {
         "set": "Final experience set",
         "sufficiency": "Sufficiency",
         "confidence": "Confidence",
+        "contributions": "Unique contribution of each selected experience",
         "relations": "Relation claims",
         "rules": "Matched rule IDs used",
         "missing": "Missing information",
@@ -37,6 +38,7 @@ _HEADINGS = {
         "set": "最终经验集合",
         "sufficiency": "集合充分性",
         "confidence": "选择置信度",
+        "contributions": "每条入选经验的独有贡献",
         "relations": "关系声明",
         "rules": "采用的规则 ID",
         "missing": "仍缺信息",
@@ -228,6 +230,37 @@ def _confidence(value: str) -> float:
     return result
 
 
+def _unique_contributions(
+    value: str, selected_memory_ids: Sequence[str]
+) -> tuple[tuple[str, str], ...]:
+    selected = tuple(selected_memory_ids)
+    if not selected:
+        if value.strip() not in {"", "None", "none", "无", "- None", "- 无"}:
+            raise MarkdownParseError(
+                "empty selections must report no unique contributions"
+            )
+        return ()
+    parsed: list[tuple[str, str]] = []
+    for line in value.splitlines():
+        if not line.strip():
+            continue
+        match = re.match(r"^-\s*([^:\s：]+)\s*[：:]\s*(.+?)\s*$", line.strip())
+        if not match:
+            raise MarkdownParseError("invalid unique-contribution line")
+        memory_id, contribution = match.group(1).strip(), match.group(2).strip()
+        if not contribution or contribution.casefold() in {"none", "无"}:
+            raise MarkdownParseError(
+                "each selected experience needs a unique contribution"
+            )
+        parsed.append((memory_id, contribution))
+    actual = tuple(memory_id for memory_id, _ in parsed)
+    if len(set(actual)) != len(actual) or set(actual) != set(selected):
+        raise MarkdownParseError(
+            "unique contributions must cover each selected experience exactly once"
+        )
+    return tuple(parsed)
+
+
 def parse_set_selection(
     markdown: str,
     *,
@@ -275,6 +308,9 @@ def parse_set_selection(
         recommend_verification=recommendation in yes_values,
         verification_reason=_required(sections, headings["reason"]),
         raw_markdown=markdown,
+        unique_contributions=_unique_contributions(
+            _required(sections, headings["contributions"]), selected
+        ),
     )
 
 

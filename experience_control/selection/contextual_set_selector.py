@@ -15,7 +15,7 @@ from experience_control.selection.common import call_markdown_with_parse_retries
 from experience_control.selection.set_parser import parse_set_selection
 
 
-PROMPT_VERSION = "contextual-set-selector-v1"
+PROMPT_VERSION = "contextual-set-selector-v2"
 
 
 @dataclass(frozen=True)
@@ -43,6 +43,10 @@ class ContextualSetSelectionRun:
             "relation_claims": [asdict(claim) for claim in self.result.relation_claims],
             "matched_rule_ids": list(self.result.matched_rule_ids),
             "missing_information": list(self.result.missing_information),
+            "unique_contributions": [
+                {"memory_id": memory_id, "contribution": contribution}
+                for memory_id, contribution in self.result.unique_contributions
+            ],
             "recommend_verification": self.result.recommend_verification,
             "verification_reason": self.result.verification_reason,
             "verification_reasons": list(self.verification_reasons),
@@ -80,6 +84,8 @@ class ContextualSetSelector:
         max_selected_tokens: int = 2048,
         max_relation_claims: int = 4,
         require_minimal_set: bool = True,
+        show_context: bool = True,
+        show_matched_rules: bool = True,
     ) -> ContextualSetSelectionRun:
         candidates = tuple(pool.candidates)
         contract = build_prompt_contract(
@@ -87,13 +93,27 @@ class ContextualSetSelector:
             locale=context.language,
             values={
                 "question": task.question,
-                "context": render_context(context),
+                "context": (
+                    render_context(context)
+                    if show_context
+                    else (
+                        "Not provided in this condition."
+                        if context.language == "en-US"
+                        else "本条件不提供。"
+                    )
+                ),
                 "candidates": "\n\n".join(
                     render_memory_card(bundle, locale=context.language)
                     for bundle in candidates
                 ),
-                "matched_rules": render_rule_matches(
-                    matched_rules, locale=context.language
+                "matched_rules": (
+                    render_rule_matches(matched_rules, locale=context.language)
+                    if show_matched_rules
+                    else (
+                        "Not provided in this condition."
+                        if context.language == "en-US"
+                        else "本条件不提供。"
+                    )
                 ),
                 "selection_objective": (
                     "Choose the smallest sufficient set."
