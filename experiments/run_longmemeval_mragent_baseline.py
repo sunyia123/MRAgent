@@ -118,6 +118,9 @@ def _support_bundles(
 
 def _configure_runtime(turn_policy: str) -> None:
     _configure_siliconflow()
+    key = os.environ["OPENAI_COMPATIBLE_API_KEY"]
+    config.OPENROUTER_URL = "https://api.siliconflow.cn/v1"
+    config.API_KEY = key
     config.dataset = config.DATASET = "LM"
     config.LM_TURN_POLICY = turn_policy
     config.LM_REWRITE_BATCH = 1

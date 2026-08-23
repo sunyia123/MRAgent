@@ -2,6 +2,7 @@ import pytest
 
 from experience_control.core.models import MemoryBundle
 from experiments.run_longmemeval_mragent_baseline import (
+    _configure_runtime,
     _support_bundles,
     _visible_task,
     run,
@@ -72,3 +73,17 @@ def test_support_bundles_map_original_support_turns():
 def test_main_test_needs_explicit_authorization_before_loading_manifest():
     with pytest.raises(RuntimeError, match="explicit"):
         run("main_test", "full", allow_main_test=False)
+
+
+def test_runtime_rebinds_the_already_imported_config_endpoint(monkeypatch):
+    monkeypatch.setattr(
+        "experiments.run_longmemeval_mragent_baseline._configure_siliconflow",
+        lambda: monkeypatch.setenv("OPENAI_COMPATIBLE_API_KEY", "test-key"),
+    )
+
+    _configure_runtime("full")
+
+    from common import config
+
+    assert config.OPENROUTER_URL == "https://api.siliconflow.cn/v1"
+    assert config.API_KEY == "test-key"
