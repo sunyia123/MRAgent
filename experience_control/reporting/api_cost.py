@@ -9,7 +9,10 @@ from experiments.scientific_common import jsonl_rows
 
 
 def write_api_cost_report(
-    *, roots: Sequence[tuple[str, Path]], report_path: Path
+    *,
+    roots: Sequence[tuple[str, Path]],
+    report_path: Path,
+    summary_lines: Sequence[str] = (),
 ) -> Path:
     grouped: dict[tuple[str, str, str], list[Mapping[str, Any]]] = defaultdict(list)
     for experiment, root in roots:
@@ -32,6 +35,8 @@ def write_api_cost_report(
     lines = [
         "# API 成本与缓存命中",
         "",
+        *summary_lines,
+        *(('',) if summary_lines else ()),
         "| 实验 | 角色 | 论文证据职责 | 请求数 | Prompt token | Completion token | 重试 | 延迟秒 | 供应商费用（元） |",
         "|---|---|---|---:|---:|---:|---:|---:|---:|",
     ]
