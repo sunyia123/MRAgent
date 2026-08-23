@@ -84,6 +84,10 @@ def git_commit(*, require_clean: bool = True) -> str:
             "reports/LongMemEval_集合贡献验证.md",
             "reports/LoCoMo_反馈更新与选择性迁移.md",
             "reports/跨数据集结论.md",
+            "reports/LongMemEval_任务环境条件化集合选择.md",
+            "reports/LongMemEval_成员关系归因与消融.md",
+            "reports/LoCoMo_条件化使用规则与迁移.md",
+            "reports/跨数据集消融与结论.md",
         }
         commands = (
             ["git", "-c", "core.quotePath=false", "diff", "--name-only"],
@@ -117,7 +121,11 @@ def git_commit(*, require_clean: bool = True) -> str:
             ).stdout.splitlines()
             if name.strip()
         }
-        unexpected = changed.difference(allowed_reports)
+        unexpected = {
+            name
+            for name in changed.difference(allowed_reports)
+            if not name.startswith("reports/live/")
+        }
         if unexpected:
             raise RuntimeError("scientific experiments require a clean committed worktree")
     return subprocess.run(
