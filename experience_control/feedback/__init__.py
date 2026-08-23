@@ -18,6 +18,10 @@ from experience_control.feedback.set_rule_proposer import (
     SetRuleProposer,
 )
 from experience_control.feedback.rule_update_policy import RuleUpdatePolicy
+from experience_control.feedback.rule_validation_orchestrator import (
+    RuleValidationOrchestrator,
+    RuleValidationPlan,
+)
 from experience_control.feedback.reviewer_cache import (
     CachedSetContributionReview,
     ContentCachedSetContributionReviewer,
@@ -44,6 +48,8 @@ __all__ = [
     "SetContributionReviewer",
     "RuleProposalBundle",
     "RuleUpdatePolicy",
+    "RuleValidationOrchestrator",
+    "RuleValidationPlan",
     "SetRuleProposer",
     "CachedSetContributionReview",
     "ContentCachedSetContributionReviewer",

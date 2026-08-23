@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import date
 from typing import Mapping, Sequence
 
 from experience_control.core.usage_rules import (
@@ -60,11 +61,20 @@ class RuleConsolidator:
                 continue
             base = previous or proposal
             status = base.status
-            if support:
+            if support and status != "retired":
                 status = "validated"
             contradiction_count = base.contradiction_count + contradictions
-            if contradiction_count >= self.retire_after_contradictions:
+            if (
+                contradiction_count >= self.retire_after_contradictions
+                or self._is_expired(base)
+            ):
                 status = "retired"
+            validation_support_count = base.validation_support_count + support
+            observation_count = (
+                base.observation_count + 1
+                if previous
+                else max(1, base.observation_count)
+            )
             confidence = min(
                 1.0,
                 max(0.0, base.confidence + 0.1 * support - 0.15 * contradictions),
@@ -73,7 +83,9 @@ class RuleConsolidator:
                 base,
                 rule_id=base.rule_id,
                 confidence=confidence,
-                support_count=base.support_count + support,
+                support_count=validation_support_count,
+                observation_count=observation_count,
+                validation_support_count=validation_support_count,
                 contradiction_count=contradiction_count,
                 status=status,
                 provenance_task_ids=tuple(
@@ -105,6 +117,15 @@ class RuleConsolidator:
             skipped_rule_ids=tuple(skipped),
             validation_ids=tuple(dict.fromkeys(validation_ids)),
         )
+
+    @staticmethod
+    def _is_expired(rule: ConditionalUsageRule) -> bool:
+        if not rule.valid_until:
+            return False
+        try:
+            return date.fromisoformat(rule.valid_until[:10].replace("/", "-")) < date.today()
+        except ValueError:
+            return False
 
     @staticmethod
     def _evidence_matches_rule(

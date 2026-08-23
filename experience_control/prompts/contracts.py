@@ -12,7 +12,7 @@ from experience_control.prompts.locale import normalize_locale
 
 
 TEMPLATE_ROOT = Path(__file__).resolve().parent / "templates"
-PROMPT_CONTRACT_VERSION = "contextual-markdown-contract-v1"
+PROMPT_CONTRACT_VERSION = "contextual-markdown-contract-v2"
 
 ROLE_BOUNDARIES = {
     "selector": {
@@ -72,9 +72,9 @@ def build_prompt_contract(
         + render_concepts(normalized)
         + "\n\n# Judgment principles\n\n"
         + (
-            "只依据当前动态输入；历史规则只有在当前条件匹配时才可用；输出必须严格符合固定 Markdown 格式。"
+            "只依据当前动态输入；历史规则只有在当前条件匹配时才可用。临时规则只是未经重放支持的弱提示，不得改变排序或扩展候选；已验证规则才可用于有界排序。avoid 规则只能警示和降权，不能删除事实经验。输出必须严格符合固定 Markdown 格式。"
             if normalized == "zh-CN"
-            else "Use only the current dynamic input; apply a historical rule only when its conditions match; follow the fixed Markdown output format exactly."
+            else "Use only the current dynamic input; apply a historical rule only when its conditions match. A tentative rule is an unvalidated weak hint and must not change ranking or expand candidates; only a validated rule may affect bounded ranking. An avoid rule may warn or downweight but never delete factual experience. Follow the fixed Markdown output format exactly."
         )
     )
     user = template.format_map({key: str(value) for key, value in values.items()})

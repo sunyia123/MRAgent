@@ -104,7 +104,7 @@ def test_locomo_report_does_not_claim_expansion_without_validated_execution(
         [
             {
                 "status": "complete",
-                "protocol": "locomo-conditional-rules-v1",
+                "protocol": "locomo-conditional-rules-v2",
                 "conversation_id": "conv-1",
                 "chain_id": "chain-1",
                 "git_commit": "a" * 40,
@@ -113,6 +113,8 @@ def test_locomo_report_does_not_claim_expansion_without_validated_execution(
                 "source_rules": [],
                 "source_review": {"member_attributions": []},
                 "source_review_cache": None,
+                "validation_evidence": [],
+                "validated_rules": [],
                 "conditions": conditions,
                 "api_usage": [],
             }
@@ -195,7 +197,7 @@ def test_cross_dataset_report_contains_required_research_metadata(tmp_path):
     locomo = [
         {
             "status": "complete",
-            "protocol": "locomo-conditional-rules-v1",
+            "protocol": "locomo-conditional-rules-v2",
             "conversation_id": f"conv-{index}",
             "chain_id": f"chain-{index}",
             "git_commit": commit,
@@ -203,7 +205,7 @@ def test_cross_dataset_report_contains_required_research_metadata(tmp_path):
             "config": locomo_config,
             "conditions": {
                 "no_writeback": targets,
-                "conditional_rules": targets,
+                "validated_rules": targets,
             },
             "api_usage": usage,
         }

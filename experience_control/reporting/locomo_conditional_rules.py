@@ -79,7 +79,7 @@ def write_locomo_conditional_report(
         row
         for row in jsonl_rows(output_root / "results.jsonl")
         if row.get("status") == "complete"
-        and row.get("protocol") == "locomo-conditional-rules-v1"
+        and row.get("protocol") == "locomo-conditional-rules-v2"
     ]
     conversations = {row["conversation_id"] for row in rows}
     if not rows:
@@ -124,14 +124,14 @@ def write_locomo_conditional_report(
     positive_cases = [
         str(row["chain_id"])
         for row in rows
-        if _delta(row, "conditional_rules", "matched") > 0
-        and _delta(row, "conditional_rules", "mismatched") <= 0
+        if _delta(row, "validated_rules", "matched") > 0
+        and _delta(row, "validated_rules", "mismatched") <= 0
     ]
     negative_cases = [
         str(row["chain_id"])
         for row in rows
-        if _delta(row, "conditional_rules", "mismatched") > 0
-        or _delta(row, "conditional_rules", "unrelated") > 0
+        if _delta(row, "validated_rules", "mismatched") > 0
+        or _delta(row, "validated_rules", "unrelated") > 0
     ]
     failure_types = Counter(str(item.get("error_type", "unknown")) for item in failures)
     lines = [
@@ -139,7 +139,7 @@ def write_locomo_conditional_report(
         "",
         "## 研究问题与唯一变量",
         "",
-        "本实验比较共同数值反馈、无条件规则、环境条件化规则、候选扩展、不持久化与打乱写回对条件匹配、条件不匹配和无关后续问题的选择性迁移。",
+        "本实验比较共同任务反馈、逐经验数值反馈、临时规则、已验证规则、候选扩展、无条件规则与打乱绑定对条件匹配、条件不匹配和无关后续问题的选择性迁移。",
         "",
         "所有条件共享同一次源问题选择、Reader、Judge 和集合贡献复盘；唯一变化是同一复盘结果的写回形式、持久化状态或候选扩展权限。",
         "",
@@ -189,13 +189,13 @@ def write_locomo_conditional_report(
     expansion_hits = [
         result["metrics"]["rule_expansion_candidate_hit"]
         for row in rows
-        for result in row["conditions"]["conditional_expansion"].values()
+        for result in row["conditions"]["validated_expansion"].values()
         if result["metrics"].get("rule_expansion_candidate_hit") is not None
     ]
     expansion_results = [
         result
         for row in rows
-        for result in row["conditions"]["conditional_expansion"].values()
+        for result in row["conditions"]["validated_expansion"].values()
     ]
     validated_combine_matches = sum(
         any(
@@ -214,8 +214,15 @@ def write_locomo_conditional_report(
             for match in result["artifact_trace"]["matched_rules"]
         )
         for row in rows
-        for result in row["conditions"]["conditional_rules"].values()
+        for result in row["conditions"]["validated_rules"].values()
     ]
+    validation_verdicts = Counter(
+        evidence["verdict"]
+        for row in rows
+        for evidence in row.get("validation_evidence", ())
+    )
+    tentative_count = sum(len(row.get("source_rules", ())) for row in rows)
+    validated_count = sum(len(row.get("validated_rules", ())) for row in rows)
     lines.extend(
         [
             "",
@@ -225,6 +232,9 @@ def write_locomo_conditional_report(
             f"- 匹配到已验证 combine 规则的目标任务：{validated_combine_matches}",
             f"- 实际发生候选扩展的目标任务：{expanded_tasks}",
             f"- 多成员规则匹配率：{_format(_accuracy(multi_member_matches))}",
+            f"- 临时规则数：{tentative_count}",
+            f"- 已验证规则数：{validated_count}",
+            f"- 稀疏验证 verdict：{dict(sorted(validation_verdicts.items()))}",
             f"- 每条迁移链平均临时规则数：{mean(source_rule_counts):.4f}",
             f"- 每条迁移链平均规则文本 token：{mean(rule_tokens):.4f}",
             f"- Reader 内容缓存命中率：{_format(_accuracy(reader_cache))}",

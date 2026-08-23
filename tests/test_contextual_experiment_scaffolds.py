@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -88,21 +89,22 @@ def test_locomo_manifest_requires_shared_evidence_with_matched_and_mismatched_co
 
 
 def test_locomo_branches_share_one_rule_proposal_and_only_change_local_use_policy():
+    validated = replace(_rule(), status="validated", support_count=1)
     branches = {branch.condition_id: branch for branch in build_rule_branches(
-        _review(), (_rule(),), ("M1", "M2")
+        _review(), (_rule(),), (validated,), ("M1", "M2"), source_correct=True
     )}
     assert set(branches) == {
-        "no_writeback", "numeric_priority", "unconditional_rules",
-        "conditional_rules", "conditional_expansion", "nonpersistent_rules",
-        "shuffled_bindings",
+        "no_writeback", "shared_feedback", "numeric_priority",
+        "unconditional_rules", "tentative_rules", "validated_rules",
+        "validated_expansion", "shuffled_bindings",
     }
+    assert branches["shared_feedback"].numeric_priorities == {"M1": 1, "M2": 1}
     assert branches["numeric_priority"].numeric_priorities == {"M1": 1, "M2": -1}
     assert branches["unconditional_rules"].persisted_rules[0].conditions == ()
-    assert branches["conditional_rules"].persisted_rules == (_rule(),)
-    assert branches["conditional_rules"].features.allow_relation_expansion is False
-    assert branches["conditional_expansion"].features.allow_relation_expansion is True
-    assert branches["nonpersistent_rules"].persisted_rules == ()
-    assert branches["nonpersistent_rules"].generated_rules == (_rule(),)
+    assert branches["tentative_rules"].persisted_rules == (_rule(),)
+    assert branches["tentative_rules"].features.allow_relation_expansion is False
+    assert branches["validated_rules"].persisted_rules == (validated,)
+    assert branches["validated_expansion"].features.allow_relation_expansion is True
     assert branches["shuffled_bindings"].persisted_rules[0].signature() != _rule().signature()
 
 

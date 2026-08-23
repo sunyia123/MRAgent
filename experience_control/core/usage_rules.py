@@ -121,6 +121,8 @@ class ConditionalUsageRule:
     provenance_task_ids: tuple[str, ...]
     validation_ids: tuple[str, ...]
     version: int
+    observation_count: int = 0
+    validation_support_count: int = 0
 
     def __post_init__(self) -> None:
         if not self.rule_id or not self.participants:
@@ -135,8 +137,20 @@ class ConditionalUsageRule:
             raise ValueError("usage rule action or status is invalid")
         if not 0 <= self.confidence <= 1:
             raise ValueError("usage rule confidence must be between 0 and 1")
-        if self.support_count < 0 or self.contradiction_count < 0:
+        if (
+            self.support_count < 0
+            or self.observation_count < 0
+            or self.validation_support_count < 0
+            or self.contradiction_count < 0
+        ):
             raise ValueError("usage rule evidence counts cannot be negative")
+        if self.validation_support_count == 0 and self.support_count > 0:
+            # Compatibility for pre-v2 constructors and persisted payloads.
+            object.__setattr__(self, "validation_support_count", self.support_count)
+        elif self.support_count != self.validation_support_count:
+            raise ValueError(
+                "legacy support_count must mirror validation_support_count"
+            )
         if self.version <= 0:
             raise ValueError("usage rule version must be positive")
 
@@ -151,6 +165,8 @@ class ConditionalUsageRule:
             "task_scope": list(self.task_scope),
             "confidence": self.confidence,
             "support_count": self.support_count,
+            "observation_count": self.observation_count,
+            "validation_support_count": self.validation_support_count,
             "contradiction_count": self.contradiction_count,
             "status": self.status,
             "valid_from": self.valid_from,
@@ -187,6 +203,16 @@ class ConditionalUsageRule:
 
     @classmethod
     def from_dict(cls, value: Mapping[str, Any]) -> "ConditionalUsageRule":
+        legacy_support = int(value.get("support_count", 0))
+        validation_support = int(
+            value.get("validation_support_count", legacy_support)
+        )
+        observation_count = int(
+            value.get(
+                "observation_count",
+                1 if value.get("provenance_task_ids") else 0,
+            )
+        )
         return cls(
             rule_id=str(value["rule_id"]),
             participants=tuple(
@@ -203,7 +229,7 @@ class ConditionalUsageRule:
             ),
             task_scope=tuple(str(item) for item in value.get("task_scope", ())),
             confidence=float(value["confidence"]),
-            support_count=int(value.get("support_count", 0)),
+            support_count=validation_support,
             contradiction_count=int(value.get("contradiction_count", 0)),
             status=cast(RuleStatus, value["status"]),
             valid_from=value.get("valid_from"),
@@ -215,6 +241,8 @@ class ConditionalUsageRule:
                 str(item) for item in value.get("validation_ids", ())
             ),
             version=int(value["version"]),
+            observation_count=observation_count,
+            validation_support_count=validation_support,
         )
 
 

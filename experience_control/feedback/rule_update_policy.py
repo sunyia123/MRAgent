@@ -8,6 +8,7 @@ from experience_control.core.usage_rules import (
     ValidationEvidence,
 )
 from experience_control.feedback.set_rule_proposer import SetRuleProposer
+from experience_control.feedback.set_rule_proposer import RuleProposalBundle
 from experience_control.rules.consolidator import RuleConsolidator
 
 
@@ -40,6 +41,21 @@ class RuleUpdatePolicy:
             locale=locale,
             forbidden_texts=forbidden_texts,
         )
+        return self.apply_proposals(
+            proposals,
+            task_id=task_id,
+            evidence=evidence,
+        )
+
+    def apply_proposals(
+        self,
+        proposals: RuleProposalBundle,
+        *,
+        task_id: str,
+        evidence: Sequence[ValidationEvidence] = (),
+    ) -> RuleUpdateResult:
+        """Persist already-normalized proposals after sparse local validation."""
+
         return self.consolidator.consolidate(
             proposals.rules,
             task_id=task_id,

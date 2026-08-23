@@ -73,7 +73,7 @@ def write_cross_dataset_report(
     locomo = [
         row for row in jsonl_rows(locomo_root / "results.jsonl")
         if row.get("status") == "complete"
-        and row.get("protocol") == "locomo-conditional-rules-v1"
+        and row.get("protocol") == "locomo-conditional-rules-v2"
     ]
     if (
         len(selection) != 440
@@ -111,7 +111,7 @@ def write_cross_dataset_report(
     selective_deltas = []
     for row in locomo:
         baseline = row["conditions"]["no_writeback"]
-        method = row["conditions"]["conditional_rules"]
+        method = row["conditions"]["validated_rules"]
         matched = float(method["matched"]["judge"]["correct"]) - float(baseline["matched"]["judge"]["correct"])
         mismatched = float(method["mismatched"]["judge"]["correct"]) - float(baseline["mismatched"]["judge"]["correct"])
         unrelated = float(method["unrelated"]["judge"]["correct"]) - float(baseline["unrelated"]["judge"]["correct"])
@@ -155,10 +155,10 @@ def write_cross_dataset_report(
         str(row["chain_id"])
         for row in locomo
         if (
-            float(row["conditions"]["conditional_rules"]["mismatched"]["judge"]["correct"])
+            float(row["conditions"]["validated_rules"]["mismatched"]["judge"]["correct"])
             - float(row["conditions"]["no_writeback"]["mismatched"]["judge"]["correct"])
             > 0
-            or float(row["conditions"]["conditional_rules"]["unrelated"]["judge"]["correct"])
+            or float(row["conditions"]["validated_rules"]["unrelated"]["judge"]["correct"])
             - float(row["conditions"]["no_writeback"]["unrelated"]["judge"]["correct"])
             > 0
         )

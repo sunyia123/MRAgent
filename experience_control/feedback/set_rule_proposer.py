@@ -76,6 +76,8 @@ class SetRuleProposer:
                 proposal,
                 rule_id="pending",
                 support_count=0,
+                observation_count=1,
+                validation_support_count=0,
                 contradiction_count=0,
                 status="tentative",
                 provenance_task_ids=(task_id,),

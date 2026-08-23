@@ -144,6 +144,12 @@ BY_ID = {
 
 LOCOMO_CONDITIONS = (
     ExperimentCondition("no_writeback", "不进行反馈写回", "locomo_no_writeback", BASE),
+    ExperimentCondition(
+        "shared_feedback",
+        "所有已选经验接受共同任务反馈",
+        "locomo_shared_feedback",
+        BASE,
+    ),
     ExperimentCondition("numeric_priority", "只更新数值优先级", "locomo_numeric_priority", BASE),
     ExperimentCondition(
         "unconditional_rules",
@@ -152,22 +158,34 @@ LOCOMO_CONDITIONS = (
         MethodFeatures(allow_relation_expansion=False, locale="en-US"),
     ),
     ExperimentCondition(
-        "conditional_rules",
-        "写入带环境条件的使用规则",
-        "locomo_conditional_rules",
-        MethodFeatures(allow_relation_expansion=False, locale="en-US"),
+        "tentative_rules",
+        "使用条件化临时规则",
+        "locomo_tentative_rules",
+        MethodFeatures(
+            allow_relation_expansion=False,
+            require_validated_rules=False,
+            locale="en-US",
+        ),
     ),
     ExperimentCondition(
-        "conditional_expansion",
-        "条件化规则进一步扩展候选",
-        "locomo_conditional_expansion",
-        MethodFeatures(allow_relation_expansion=True, locale="en-US"),
+        "validated_rules",
+        "使用已验证条件化规则",
+        "locomo_validated_rules",
+        MethodFeatures(
+            allow_relation_expansion=False,
+            require_validated_rules=True,
+            locale="en-US",
+        ),
     ),
     ExperimentCondition(
-        "nonpersistent_rules",
-        "生成相同规则但不持久化",
-        "locomo_nonpersistent_rules",
-        MethodFeatures(persist_rules=False, locale="en-US"),
+        "validated_expansion",
+        "已验证规则并扩展候选",
+        "locomo_validated_expansion",
+        MethodFeatures(
+            allow_relation_expansion=True,
+            require_validated_rules=True,
+            locale="en-US",
+        ),
     ),
     ExperimentCondition(
         "shuffled_bindings",

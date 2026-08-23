@@ -47,6 +47,8 @@ class UsageRuleStore:
                     task_scope_json TEXT NOT NULL,
                     confidence REAL NOT NULL,
                     support_count INTEGER NOT NULL,
+                    observation_count INTEGER NOT NULL DEFAULT 0,
+                    validation_support_count INTEGER NOT NULL DEFAULT 0,
                     contradiction_count INTEGER NOT NULL,
                     status TEXT NOT NULL,
                     valid_from TEXT,
@@ -103,6 +105,32 @@ class UsageRuleStore:
                 );
                 """
             )
+            columns = {
+                str(row[1])
+                for row in connection.execute("PRAGMA table_info(usage_rules)")
+            }
+            if "observation_count" not in columns:
+                connection.execute(
+                    "ALTER TABLE usage_rules ADD COLUMN observation_count INTEGER NOT NULL DEFAULT 0"
+                )
+            if "validation_support_count" not in columns:
+                connection.execute(
+                    "ALTER TABLE usage_rules ADD COLUMN validation_support_count INTEGER NOT NULL DEFAULT 0"
+                )
+            connection.execute(
+                """
+                UPDATE usage_rules
+                SET observation_count = 1
+                WHERE observation_count = 0
+                """
+            )
+            connection.execute(
+                """
+                UPDATE usage_rules
+                SET validation_support_count = support_count
+                WHERE validation_support_count = 0 AND support_count > 0
+                """
+            )
 
     def _mirror(self, event: str, payload: dict[str, object]) -> None:
         value = {
@@ -134,7 +162,13 @@ class UsageRuleStore:
                 )
             connection.execute(
                 """
-                INSERT INTO usage_rules VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO usage_rules (
+                    rule_id, action, task_scope_json, confidence, support_count,
+                    observation_count, validation_support_count,
+                    contradiction_count, status, valid_from, valid_until,
+                    provenance_task_ids_json, validation_ids_json, version,
+                    signature, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     rule.rule_id,
@@ -142,6 +176,8 @@ class UsageRuleStore:
                     json.dumps(rule.task_scope, ensure_ascii=False),
                     rule.confidence,
                     rule.support_count,
+                    rule.observation_count,
+                    rule.validation_support_count,
                     rule.contradiction_count,
                     rule.status,
                     rule.valid_from,
@@ -201,6 +237,7 @@ class UsageRuleStore:
             row = connection.execute(
                 """
                 SELECT action, task_scope_json, confidence, support_count,
+                       observation_count, validation_support_count,
                        contradiction_count, status, valid_from, valid_until,
                        provenance_task_ids_json, validation_ids_json
                 FROM usage_rules WHERE rule_id = ? AND version = ?
@@ -238,13 +275,15 @@ class UsageRuleStore:
             conditions=conditions,
             task_scope=tuple(json.loads(row[1])),
             confidence=float(row[2]),
-            support_count=int(row[3]),
-            contradiction_count=int(row[4]),
-            status=row[5],
-            valid_from=row[6],
-            valid_until=row[7],
-            provenance_task_ids=tuple(json.loads(row[8])),
-            validation_ids=tuple(json.loads(row[9])),
+            support_count=int(row[5]),
+            observation_count=int(row[4]),
+            validation_support_count=int(row[5]),
+            contradiction_count=int(row[6]),
+            status=row[7],
+            valid_from=row[8],
+            valid_until=row[9],
+            provenance_task_ids=tuple(json.loads(row[10])),
+            validation_ids=tuple(json.loads(row[11])),
             version=version,
         )
 
