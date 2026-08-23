@@ -41,7 +41,7 @@ def set_openai_key(key_env: str = "OPENAI_API_KEY") -> None:
 
 def get_openai_embedding(
     texts: Sequence[str],
-    model: str = EMBED_MODEL,
+    model: Optional[str] = None,
     *,
     batch_size: int = 96,
     max_retries: int = 5,
@@ -75,6 +75,7 @@ def get_openai_embedding(
     """
     if not isinstance(texts, (list, tuple)):
         raise TypeError("texts must be a list/tuple of strings")
+    effective_model = model or EMBED_MODEL
 
     # preprocess: replace newlines with spaces to avoid length/format issues
     clean_texts = [("" if t is None else str(t)).replace("\n", " ").strip() for t in texts]
@@ -96,7 +97,7 @@ def get_openai_embedding(
         while True:
             started_at = time.perf_counter()
             try:
-                resp = client.embeddings.create(model=model, input=batch)
+                resp = client.embeddings.create(model=effective_model, input=batch)
                 usage_path = (
                     os.getenv("EXPERIENCE_EMBEDDING_USAGE_LOG_PATH")
                     or os.getenv("P3_EMBEDDING_USAGE_LOG_PATH", "")
@@ -118,7 +119,7 @@ def get_openai_embedding(
                         "completion_tokens": 0,
                         "retries": 0,
                         "latency_seconds": time.perf_counter() - started_at,
-                        "model": model,
+                        "model": effective_model,
                         "status": "succeeded",
                         "error_type": None,
                         "status_code": None,
@@ -166,7 +167,7 @@ def get_openai_embedding(
                         "completion_tokens": None,
                         "retries": 0,
                         "latency_seconds": time.perf_counter() - started_at,
-                        "model": model,
+                        "model": effective_model,
                         "status": "failed",
                         "error_type": type(e).__name__,
                         "status_code": getattr(e, "status_code", None),

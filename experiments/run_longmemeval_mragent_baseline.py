@@ -17,6 +17,7 @@ from experience_control.reporting.task_artifacts import atomic_json
 from experiments.longmemeval_formal_preprocess import _validate_cache
 from experiments.run_longmemeval_nested import _configure_siliconflow
 from experiments.scientific_common import (
+    EMBEDDING_MODEL_ID,
     MODEL_ID,
     ROOT,
     TEMPERATURE,
@@ -140,6 +141,7 @@ def _configure_runtime(turn_policy: str) -> None:
     os.environ["OPENAI_API_KEY"] = key
     embeddings.EMBED_API_KEY = key
     embeddings.EMBED_BASE_URL = "https://api.siliconflow.cn/v1"
+    embeddings.EMBED_MODEL = EMBEDDING_MODEL_ID
     config.OPENROUTER_URL = "https://api.siliconflow.cn/v1"
     config.API_KEY = key
     config.dataset = config.DATASET = "LM"

@@ -30,11 +30,13 @@ def test_formal_mragent_runtime_rebinds_imported_embedding_provider(monkeypatch)
     monkeypatch.setenv("OPENAI_COMPATIBLE_API_KEY", "test-key")
     monkeypatch.setattr(embeddings, "EMBED_API_KEY", None)
     monkeypatch.setattr(embeddings, "EMBED_BASE_URL", "https://old.invalid/v1")
+    monkeypatch.setattr(embeddings, "EMBED_MODEL", "text-embedding-3-large")
 
     _configure_runtime("upstream_user_only")
 
     assert embeddings.EMBED_API_KEY == "test-key"
     assert embeddings.EMBED_BASE_URL == "https://api.siliconflow.cn/v1"
+    assert embeddings.EMBED_MODEL == baseline_module.EMBEDDING_MODEL_ID
     assert baseline_module.os.environ["OPENAI_API_KEY"] == "test-key"
 
 

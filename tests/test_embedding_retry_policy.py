@@ -56,8 +56,10 @@ def test_embedding_http_500_keeps_retrying(monkeypatch):
         lambda **kwargs: SimpleNamespace(embeddings=Create()),
     )
     monkeypatch.setattr(embeddings.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(embeddings, "EMBED_MODEL", "BAAI/bge-m3")
 
     assert embeddings.get_openai_embedding(["ok"], max_retries=1) == [
         [1.0, 2.0]
     ]
     assert len(calls) == 2
+    assert {call["model"] for call in calls} == {"BAAI/bge-m3"}
