@@ -108,6 +108,13 @@ def write_longmemeval_contextual_report(
         "",
         "本报告只汇总状态为 complete、配置哈希一致的正式实验行；旧逐候选结果不进入统计。",
         "",
+        "## 研究问题与唯一变量",
+        "",
+        "- 条件化集合选择与混合检索的比较只改变是否执行集合级任务—环境决策。",
+        "- 条件化集合选择与关系盲批量评分的比较固定候选集合与选择调用次数，只改变是否显式分析集合关系。",
+        "- 集合验证与未验证条件复用同一次基础选择，只改变是否执行一次关系感知充分性检查。",
+        "- 关系感知验证与等调用控制共享触发规则和调用次数，只改变额外调用是否分析经验关系。",
+        "",
     ]
     for split, root, expected in output_roots:
         rows = [
@@ -168,6 +175,7 @@ def write_longmemeval_contextual_report(
                 f"完成任务：{len(rows)}/{expected}  ",
                 f"Git commit：`{next(iter(commits))}`  ",
                 f"配置哈希：`{next(iter(hashes))}`  ",
+                f"Manifest：`{config['manifest']}`  ",
                 f"Manifest 哈希：`{config['manifest_hash']}`  ",
                 f"模型：`{config['config']['model_id']}`，温度：`{config['config']['temperature']}`  ",
                 f"Prompt 版本：`{config['prompt_versions']}`  ",
@@ -203,7 +211,7 @@ def write_longmemeval_contextual_report(
                 "每个模型角色的调用均对应主结果、关系验证控制、回答、离线评价或成本分析。",
                 "",
                 (
-                    "该 split 已完整，可进入预先规定的比较。"
+                    "该 split 已完整；本报告支持上述预先规定比较的观察结果，不把未运行的归因或迁移实验写入结论。"
                     if len(rows) == expected and not unresolved_failures
                     else "当前为累计中途结果，不作为最终论文结论。"
                 ),

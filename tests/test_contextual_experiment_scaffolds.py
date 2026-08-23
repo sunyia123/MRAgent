@@ -1,8 +1,11 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from experience_control.core.models import OnlineTask
+import experiments.run_relation_attribution as attribution_module
+from experience_control.core.context import ContextState
+from experience_control.core.models import CandidatePool, MemoryBundle, OnlineTask, ReaderResult
 from experience_control.core.usage_rules import (
     ConditionalUsageRule,
     MemberAttribution,
@@ -12,6 +15,9 @@ from experience_control.core.usage_rules import (
     ValidationEvidence,
 )
 from experience_control.rules import RuleConsolidator, UsageRuleStore
+from experience_control.evaluation.judge_runner import JudgeResult
+from experience_control.reader.content_cache import CachedReaderResult
+from experiments.ablation_registry import MECHANISM_ABLATIONS
 from experiments.build_locomo_conditional_transfer_manifest import conversation_chains
 from experiments.run_locomo_conditional_rules import (
     LoCoMoConditionalRuleRunner,
@@ -19,6 +25,7 @@ from experiments.run_locomo_conditional_rules import (
     run_cli as run_locomo,
 )
 from experiments.run_relation_attribution import (
+    AttributionConfig,
     RelationAttributionRunner,
     run_cli as run_attribution,
 )
@@ -174,6 +181,72 @@ def test_relation_attribution_uses_the_specified_independent_run_root():
     assert relation_attribution_output_root(commit) == (
         ROOT / "runs" / "scientific" / "relation_attribution" / commit
     )
+
+
+def test_attribution_loads_reference_answer_only_after_online_readers(
+    monkeypatch,
+):
+    events = []
+    bundle = MemoryBundle(
+        "M1", "title", "fact", "2026-01-01", ("D1",), ("D1:1",),
+        ("fact",), retrieval_scores={"rrf": 1.0}
+    )
+    pool = CandidatePool("q1", (bundle,), 1, "rrf", "commit")
+    task = OnlineTask("q1", "c1", "When did Alice finish?", "2026-08-23", ())
+    context = ContextState(
+        "q1", "longmemeval", "en-US", "2026-08-23", "temporal",
+        ("Alice",), {}, {}, {}, "test-v1"
+    )
+
+    class FakeSelector:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def select(self, *args, **kwargs):
+            events.append("selector")
+            return SimpleNamespace(
+                selected_bundles=(bundle,),
+                result=SimpleNamespace(selected_memory_ids=("M1",)),
+                to_dict=lambda: {},
+                contract=None,
+            )
+
+    class FakeReader:
+        def answer(self, *args, **kwargs):
+            events.append("reader")
+            return CachedReaderResult(
+                ReaderResult("May", ("M1",), "supported", "raw"),
+                "reader-key",
+                False,
+            )
+
+    class FakeJudge:
+        def evaluate_offline(self, **kwargs):
+            events.append("judge")
+            return JudgeResult("q1", True, "correct", "raw")
+
+    def load_evaluation(task_id):
+        assert task_id == "q1"
+        assert events == ["selector", "reader"]
+        events.append("evaluation")
+        return {"answer": "May"}
+
+    monkeypatch.setattr(attribution_module, "ContextualSetSelector", FakeSelector)
+    monkeypatch.setattr(
+        attribution_module, "MECHANISM_ABLATIONS", (MECHANISM_ABLATIONS[0],)
+    )
+    runner = object.__new__(RelationAttributionRunner)
+    runner.config = AttributionConfig()
+    runner.evaluation_loader = load_evaluation
+    runner._model = lambda *args, **kwargs: None
+    runner._reader = lambda *args, **kwargs: FakeReader()
+    runner._judge = lambda *args, **kwargs: FakeJudge()
+
+    results, label = runner._run_mechanism_ablations(task, context, pool, {})
+
+    assert label == {"answer": "May"}
+    assert events == ["selector", "reader", "evaluation", "judge"]
+    assert results["without_context"]["judge"]["correct"] is True
 
 
 def test_relation_attribution_stops_after_two_identical_system_failures(tmp_path):

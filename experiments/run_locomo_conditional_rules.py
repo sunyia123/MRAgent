@@ -286,6 +286,7 @@ class LoCoMoConditionalRuleRunner:
             "protocol": PROTOCOL,
             "git_commit": commit,
             "split": split,
+            "manifest": "manifests/locomo_conditional_transfer_chains.json",
             "manifest_hash": canonical_hash(transfer_manifest),
             "config": self.config.to_dict(),
             "conditions": {

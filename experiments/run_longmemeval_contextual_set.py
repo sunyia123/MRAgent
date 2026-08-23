@@ -204,6 +204,11 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
         self.config_payload = {
             "protocol": PROTOCOL,
             "git_commit": self.commit,
+            "manifest": (
+                "manifests/longmemeval_dev_60.json"
+                if self.manifest["split"] == "development"
+                else "manifests/longmemeval_test_440.json"
+            ),
             "manifest_hash": canonical_hash(self.manifest),
             "config": self.config.to_dict(),
             "feature_flags": {

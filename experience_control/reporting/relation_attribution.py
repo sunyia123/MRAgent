@@ -182,15 +182,35 @@ def write_relation_attribution_report(
         item for item in evidence if len(item.get("participant_memory_ids", ())) >= 2
     ]
     failures = jsonl_rows(output_root / "failures.jsonl")
+    supported_cases = [
+        str(row["task_id"])
+        for row in rows
+        if any(item.get("supported") for item in row.get("validation_evidence", ()))
+    ]
+    unsupported_cases = [
+        str(row["task_id"])
+        for row in rows
+        if any(not item.get("supported") for item in row.get("validation_evidence", ()))
+    ]
+    failure_types = Counter(str(item.get("error_type", "unknown")) for item in failures)
+    config = rows[0]["config"]
     lines = [
         "# LongMemEval 成员—关系归因与消融",
         "",
+        "## 研究问题与唯一变量",
+        "",
         "本实验回答环境状态、关系信息和 Reader 轨迹是否改善集合归因，以及模型归因能否得到删除、添加、替代与组合重放支持。",
+        "",
+        "各归因消融复用同一最终经验集和任务结果，每次只移除 Reader 轨迹、ContextState、关系归因要求或受控重放中的一项。机制消融由统一 feature flags 产生，不复制选择算法。",
         "",
         f"完成任务：{len(rows)}/{expected}  ",
         f"Git commit：`{next(iter(commits))}`  ",
         f"配置哈希：`{next(iter(hashes))}`  ",
-        f"归因 manifest：`{rows[0]['config']['audit_manifest_hash']}`  ",
+        f"归因 manifest：`{config['audit_manifest']}`  ",
+        f"Manifest 哈希：`{config['audit_manifest_hash']}`  ",
+        f"模型：`{config['config']['model_id']}`，温度：`{config['config']['temperature']}`  ",
+        f"Prompt 版本：`{config['prompt_versions']}`  ",
+        f"概念契约：`{config['concept_contract_version']}`  ",
         f"失败记录：{len(failures)}",
         "",
         "## 机制消融",
@@ -236,6 +256,12 @@ def write_relation_attribution_report(
             f"| 临时规则含验证证据的任务 | {sum(bool(row['rule_update']['validation_ids']) for row in rows)} |",
             f"| 升级为已验证规则 | {sum(any(rule['status'] == 'validated' for rule in row['rule_update']['written_rules']) for row in rows)} |",
             "",
+            "## 典型案例与失败类型",
+            "",
+            f"- 至少一项归因得到重放支持的任务（前 5 个）：{', '.join(supported_cases[:5]) or '无'}",
+            f"- 至少一项归因未得到重放支持的任务（前 5 个）：{', '.join(unsupported_cases[:5]) or '无'}",
+            f"- 未补齐失败类型：{dict(sorted(failure_types.items()))}",
+            "",
             "## API 调用与成本证据",
             "",
             *_cost_table(rows),
@@ -243,7 +269,7 @@ def write_relation_attribution_report(
             "上述调用全部对应机制消融、归因条件或受控重放；缓存命中的相同 Reader 集合与 Judge 答案不重复调用。",
             "",
             (
-                "当前为完整 120 题正式结果。"
+                "当前为完整 120 题正式结果，可支持复盘标签、关系声明与受控重放一致性的预注册比较。"
                 if len(rows) == expected
                 else "当前为累计中途结果，不作为最终论文结论。"
             ),

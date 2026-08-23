@@ -5,7 +5,7 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from time import perf_counter
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from adapters.context.longmemeval import LongMemEvalContextAdapter
 from experience_control.audit import RelationInterventionValidator
@@ -166,7 +166,7 @@ class RelationAttributionRunner:
         audit_manifest: Mapping[str, Any],
         formal_rows: Sequence[Mapping[str, Any]],
         online_tasks: Mapping[str, OnlineTask],
-        evaluation: Mapping[str, Mapping[str, Any]],
+        evaluation_loader: Callable[[str], Mapping[str, Any]],
         output_root: Path,
         model_factory,
         config: AttributionConfig | None = None,
@@ -175,7 +175,7 @@ class RelationAttributionRunner:
         self.audit_manifest = dict(audit_manifest)
         self.formal_rows = {str(row["task_id"]): dict(row) for row in formal_rows}
         self.online_tasks = dict(online_tasks)
-        self.evaluation = dict(evaluation)
+        self.evaluation_loader = evaluation_loader
         self.output_root = Path(output_root)
         self.model_factory = model_factory
         self.config = config or AttributionConfig()
@@ -208,6 +208,7 @@ class RelationAttributionRunner:
         self.config_payload = {
             "protocol": PROTOCOL,
             "git_commit": commit,
+            "audit_manifest": "manifests/longmemeval_set_contribution_120.json",
             "audit_manifest_hash": canonical_hash(self.audit_manifest),
             "config": self.config.to_dict(),
             "formal_selection_protocol": SELECTION_PROTOCOL,
@@ -366,10 +367,10 @@ class RelationAttributionRunner:
         context,
         pool: CandidatePool,
         formal: Mapping[str, Any],
-        label: Mapping[str, Any],
-    ) -> dict[str, dict[str, Any]]:
+    ) -> tuple[dict[str, dict[str, Any]], Mapping[str, Any]]:
         brief = build_contextual_task(task, ContextualLongMemEvalConfig())
         results: dict[str, dict[str, Any]] = {}
+        pending: dict[str, tuple[Any, Any, Any, Any]] = {}
         for condition in MECHANISM_ABLATIONS:
             condition_id = condition.condition_id
             if condition_id == "without_verifier":
@@ -427,6 +428,12 @@ class RelationAttributionRunner:
                 selection.selected_bundles,
                 context=preparation.context,
             )
+            pending[condition_id] = (condition, preparation, selection, reader)
+
+        # Evaluation data remains unavailable until every new Selector and Reader is done.
+        label = dict(self.evaluation_loader(task.task_id))
+        for condition_id, values in pending.items():
+            condition, preparation, selection, reader = values
             judged = self._judge(task.task_id, role="mechanism_judge").evaluate_offline(
                 task_id=f"{task.task_id}:{condition_id}",
                 question=task.question,
@@ -459,7 +466,7 @@ class RelationAttributionRunner:
                     )
                 },
             }
-        return results
+        return results, label
 
     def _run_task(self, task_id: str) -> dict[str, Any]:
         started = perf_counter()
@@ -519,9 +526,8 @@ class RelationAttributionRunner:
         plans = self.validator.build_plans(
             task_id, pool, selected_ids, review, addition_memory_ids=addition
         )
-        label = self.evaluation[task_id]
-        mechanism_ablations = self._run_mechanism_ablations(
-            task, context, pool, formal, label
+        mechanism_ablations, label = self._run_mechanism_ablations(
+            task, context, pool, formal
         )
         brief = build_contextual_task(task, ContextualLongMemEvalConfig())
         baseline_metrics = {
@@ -820,12 +826,16 @@ def run_cli(*, limit: int | None = None, allow_attribution: bool = False) -> int
     assert_online_only(online_values)
     online = {value["task_id"]: to_online_task(value) for value in online_values}
     evaluation = json.loads((input_root / "evaluation.json").read_text(encoding="utf-8"))
+
+    def evaluation_loader(task_id: str) -> Mapping[str, Any]:
+        return {"answer": evaluation[task_id]["answer"]}
+
     runner = RelationAttributionRunner(
         commit=commit,
         audit_manifest=audit,
         formal_rows=formal_rows,
         online_tasks=online,
-        evaluation=evaluation,
+        evaluation_loader=evaluation_loader,
         output_root=relation_attribution_output_root(commit),
         model_factory=_real_model_factory(),
     )

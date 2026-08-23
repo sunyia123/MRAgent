@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean
 from typing import Any, Mapping, Sequence
@@ -108,16 +108,34 @@ def write_locomo_conditional_report(
         for targets in row["conditions"].values()
         for result in targets.values()
     ]
+    positive_cases = [
+        str(row["chain_id"])
+        for row in rows
+        if _delta(row, "conditional_rules", "matched") > 0
+        and _delta(row, "conditional_rules", "mismatched") <= 0
+    ]
+    negative_cases = [
+        str(row["chain_id"])
+        for row in rows
+        if _delta(row, "conditional_rules", "mismatched") > 0
+        or _delta(row, "conditional_rules", "unrelated") > 0
+    ]
+    failure_types = Counter(str(item.get("error_type", "unknown")) for item in failures)
     lines = [
         "# LoCoMo 条件化使用规则与迁移",
         "",
+        "## 研究问题与唯一变量",
+        "",
         "本实验比较共同数值反馈、无条件规则、环境条件化规则、候选扩展、不持久化与打乱写回对条件匹配、条件不匹配和无关后续问题的选择性迁移。",
+        "",
+        "所有条件共享同一次源问题选择、Reader、Judge 和集合贡献复盘；唯一变化是同一复盘结果的写回形式、持久化状态或候选扩展权限。",
         "",
         f"完成对话：{len(conversations)}/{expected_conversations}  ",
         f"完成迁移链：{len(rows)}  ",
         f"Git commit：`{next(iter(commits))}`  ",
         f"配置哈希：`{next(iter(hashes))}`  ",
-        f"迁移 manifest：`{config['manifest_hash']}`  ",
+        f"迁移 manifest：`{config['manifest']}`  ",
+        f"Manifest 哈希：`{config['manifest_hash']}`  ",
         f"模型：`{config['config']['model_id']}`，温度：`{config['config']['temperature']}`  ",
         f"Prompt 版本：`{config['prompt_versions']}`  ",
         f"失败记录：{len(failures)}",
@@ -182,6 +200,12 @@ def write_locomo_conditional_report(
             f"- Judge 内容缓存命中率：{_format(_accuracy(judge_cache))}",
             f"- Reviewer 内容缓存命中率：{_format(_accuracy(reviewer_cache))}",
             "",
+            "## 典型案例与失败类型",
+            "",
+            f"- 条件匹配正迁移且未强化条件不匹配问题（前 5 条）：{', '.join(positive_cases[:5]) or '无'}",
+            f"- 条件不匹配或无关问题被强化（前 5 条）：{', '.join(negative_cases[:5]) or '无'}",
+            f"- 未补齐失败类型：{dict(sorted(failure_types.items()))}",
+            "",
             "## API 调用与成本证据",
             "",
             *_cost_table(rows),
@@ -189,7 +213,7 @@ def write_locomo_conditional_report(
             "源问题的选择、Reader、Judge、Reviewer 和规则提议在所有分支间共享；分支只改变写回与本地执行策略。",
             "",
             (
-                "当前覆盖完整目标对话，可进入预先规定的迁移比较。"
+                "当前覆盖完整目标对话，可支持共同反馈、条件化规则、候选扩展、持久化和打乱写回的预注册迁移比较。"
                 if len(conversations) == expected_conversations and not failures
                 else "当前为累计中途结果，不作为最终论文结论。"
             ),
