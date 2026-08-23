@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass, replace
 from typing import Any, Mapping, Protocol, Sequence
 
@@ -31,6 +32,8 @@ class RawTurnChunk:
     parent_index: int
     chunk_index: int
     chunk_count: int
+    previous_chunk_id: str | None
+    next_chunk_id: str | None
     text: str
     text_hash: str
     token_start: int
@@ -43,6 +46,8 @@ class RawTurnChunk:
             "chunk_id": self.chunk_id,
             "chunk_index": self.chunk_index,
             "chunk_count": self.chunk_count,
+            "previous_chunk_id": self.previous_chunk_id,
+            "next_chunk_id": self.next_chunk_id,
             "text_hash": self.text_hash,
             "token_start": self.token_start,
             "token_end": self.token_end,
@@ -55,6 +60,10 @@ class RawTurnChunk:
 class ChunkedRawTurns:
     bundles: tuple[MemoryBundle, ...]
     chunks: tuple[RawTurnChunk, ...]
+    preprocessing_version: str = PREPROCESSING_VERSION
+    max_chunk_tokens: int = MAX_CHUNK_TOKENS
+    overlap_tokens: int = CHUNK_OVERLAP_TOKENS
+    prefer_sentence_boundary: bool = False
 
     def chunks_for_parent(self, parent_index: int) -> tuple[RawTurnChunk, ...]:
         return tuple(
@@ -82,9 +91,10 @@ class ChunkedRawTurns:
                 }
             )
         return {
-            "preprocessing_version": PREPROCESSING_VERSION,
-            "max_chunk_tokens": MAX_CHUNK_TOKENS,
-            "overlap_tokens": CHUNK_OVERLAP_TOKENS,
+            "preprocessing_version": self.preprocessing_version,
+            "max_chunk_tokens": self.max_chunk_tokens,
+            "overlap_tokens": self.overlap_tokens,
+            "prefer_sentence_boundary": self.prefer_sentence_boundary,
             "parents": parents,
         }
 
@@ -113,7 +123,7 @@ class ChunkedRawTurns:
             for chunk in visible
         )
         chunk_metadata = {
-            "preprocessing_version": PREPROCESSING_VERSION,
+            "preprocessing_version": self.preprocessing_version,
             "parent_memory_id": parent.memory_id,
             "original_text_hash": hashlib.sha256(
                 parent.summary.encode("utf-8")
@@ -179,12 +189,32 @@ class RawTurnChunker:
         *,
         max_tokens: int = MAX_CHUNK_TOKENS,
         overlap_tokens: int = CHUNK_OVERLAP_TOKENS,
+        preprocessing_version: str = PREPROCESSING_VERSION,
+        prefer_sentence_boundary: bool = False,
     ):
         if max_tokens <= 0 or not 0 <= overlap_tokens < max_tokens:
             raise ValueError("chunk token limits are invalid")
         self.tokenizer = tokenizer
         self.max_tokens = max_tokens
         self.overlap_tokens = overlap_tokens
+        self.preprocessing_version = preprocessing_version
+        self.prefer_sentence_boundary = prefer_sentence_boundary
+
+    @staticmethod
+    def _sentence_boundary_end(
+        text: str,
+        offsets: Sequence[tuple[int, int]],
+        start: int,
+        target_end: int,
+        overlap_tokens: int,
+    ) -> int:
+        minimum_end = start + overlap_tokens + 1
+        search_start = max(minimum_end, target_end - 64)
+        for token_end in range(target_end, search_start - 1, -1):
+            char_end = int(offsets[token_end - 1][1])
+            if re.search(r"[.!?。！？；;\n]\s*$", text[:char_end]):
+                return token_end
+        return target_end
 
     def _chunks(self, bundle: MemoryBundle, parent_index: int) -> list[RawTurnChunk]:
         encoded = self.tokenizer(
@@ -202,6 +232,14 @@ class RawTurnChunker:
         start = 0
         while start < len(token_ids):
             end = min(start + self.max_tokens, len(token_ids))
+            if self.prefer_sentence_boundary and end < len(token_ids):
+                end = self._sentence_boundary_end(
+                    bundle.summary,
+                    offsets,
+                    start,
+                    end,
+                    self.overlap_tokens,
+                )
             windows.append((start, end))
             if end == len(token_ids):
                 break
@@ -224,6 +262,16 @@ class RawTurnChunker:
                     parent_index=parent_index,
                     chunk_index=chunk_index,
                     chunk_count=len(windows),
+                    previous_chunk_id=(
+                        None
+                        if chunk_index == 0
+                        else f"{bundle.memory_id}#chunk-{chunk_index}"
+                    ),
+                    next_chunk_id=(
+                        None
+                        if chunk_index + 1 == len(windows)
+                        else f"{bundle.memory_id}#chunk-{chunk_index + 2}"
+                    ),
                     text=text,
                     text_hash=hashlib.sha256(text.encode("utf-8")).hexdigest(),
                     token_start=token_start,
@@ -238,4 +286,11 @@ class RawTurnChunker:
         values = []
         for parent_index, bundle in enumerate(bundles):
             values.extend(self._chunks(bundle, parent_index))
-        return ChunkedRawTurns(tuple(bundles), tuple(values))
+        return ChunkedRawTurns(
+            tuple(bundles),
+            tuple(values),
+            preprocessing_version=self.preprocessing_version,
+            max_chunk_tokens=self.max_tokens,
+            overlap_tokens=self.overlap_tokens,
+            prefer_sentence_boundary=self.prefer_sentence_boundary,
+        )

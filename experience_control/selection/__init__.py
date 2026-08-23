@@ -25,6 +25,16 @@ from experience_control.selection.token_counter import (
     TOKEN_COUNTER_VERSION,
     fixed_token_count,
 )
+from experience_control.selection.batch_pointwise_scorer import (
+    BatchPointwiseRun,
+    BatchPointwiseScorer,
+)
+from experience_control.selection.set_control_verifier import (
+    SetControlVerificationRun,
+    SetControlVerifier,
+)
+from experience_control.selection.set_selector import SetSelectionRun, SetSelector
+from experience_control.selection.set_verifier import SetVerificationRun, SetVerifier
 
 __all__ = [
     "MarkdownParseError",
@@ -46,4 +56,12 @@ __all__ = [
     "SetConditionedSelector",
     "TOKEN_COUNTER_VERSION",
     "fixed_token_count",
+    "BatchPointwiseRun",
+    "BatchPointwiseScorer",
+    "SetControlVerificationRun",
+    "SetControlVerifier",
+    "SetSelectionRun",
+    "SetSelector",
+    "SetVerificationRun",
+    "SetVerifier",
 ]

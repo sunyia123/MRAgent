@@ -80,6 +80,10 @@ def git_commit(*, require_clean: bool = True) -> str:
             "reports/LongMemEval_贡献复盘结果.md",
             "reports/LoCoMo_反馈更新结果.md",
             "reports/跨数据集研究结论.md",
+            "reports/LongMemEval_集合选择结果.md",
+            "reports/LongMemEval_集合贡献验证.md",
+            "reports/LoCoMo_反馈更新与选择性迁移.md",
+            "reports/跨数据集结论.md",
         }
         commands = (
             ["git", "-c", "core.quotePath=false", "diff", "--name-only"],

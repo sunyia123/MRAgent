@@ -5,6 +5,12 @@ from experience_control.feedback.contribution_reviewer import (
 )
 from experience_control.feedback.reflection_writer import ReflectionUpdate, ReflectionWriter
 from experience_control.feedback.update_policy import FeedbackUpdatePolicy
+from experience_control.feedback.set_contribution_reviewer import (
+    SetContributionItem,
+    SetContributionRelation,
+    SetContributionReview,
+    SetContributionReviewer,
+)
 
 __all__ = [
     "ContributionItem",
@@ -13,4 +19,8 @@ __all__ = [
     "FeedbackUpdatePolicy",
     "ReflectionUpdate",
     "ReflectionWriter",
+    "SetContributionItem",
+    "SetContributionRelation",
+    "SetContributionReview",
+    "SetContributionReviewer",
 ]

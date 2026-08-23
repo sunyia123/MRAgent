@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -47,6 +48,12 @@ class EmbeddingCache:
     @staticmethod
     def _version_key(version: str) -> str:
         return hashlib.sha256(version.encode("utf-8")).hexdigest()[:16]
+
+    @staticmethod
+    def normalize_text(text: str) -> str:
+        return unicodedata.normalize("NFKC", text).replace("\r\n", "\n").replace(
+            "\r", "\n"
+        )
 
     def _text_path(
         self, *, model: str, preprocessing_version: str, text_hash: str
@@ -127,7 +134,10 @@ class EmbeddingCache:
         *,
         model: str,
         preprocessing_version: str,
+        normalize: bool = False,
     ) -> str:
+        if normalize:
+            text = self.normalize_text(text)
         text_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
         path = self._text_path(
             model=model,
@@ -151,6 +161,7 @@ class EmbeddingCache:
         preprocessing_version: str,
         embedder: Embedder,
         batch_size: int = 96,
+        normalize: bool = False,
     ) -> TextEmbeddingCacheResult:
         if batch_size <= 0:
             raise ValueError("batch_size must be positive")
@@ -158,7 +169,10 @@ class EmbeddingCache:
         keys = []
         hits = []
         missing: dict[str, tuple[str, list[int]]] = {}
-        for index, text in enumerate(texts):
+        prepared = tuple(
+            self.normalize_text(text) if normalize else text for text in texts
+        )
+        for index, text in enumerate(prepared):
             text_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
             key = f"{model}/{preprocessing_version}/{text_hash}"
             keys.append(key)
@@ -192,6 +206,7 @@ class EmbeddingCache:
                     vector,
                     model=model,
                     preprocessing_version=preprocessing_version,
+                    normalize=False,
                 )
                 for index in indices:
                     values[index] = vector

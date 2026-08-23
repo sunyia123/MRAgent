@@ -1,0 +1,4152 @@
+{
+  "manifest_version": 1,
+  "dataset": "LoCoMo",
+  "split": "development_and_unseen_test_transfer",
+  "status": "frozen_before_method_results",
+  "source": {
+    "path": "data/official/locomo10.json",
+    "sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4"
+  },
+  "source_manifests": [
+    "locomo_dev.json",
+    "locomo_test_8convs.json"
+  ],
+  "selection": {
+    "seed": 20260822,
+    "max_chains_per_conversation": 12,
+    "related_rule": "later question shares official evidence with source, has a different answer, and is not a direct rewrite",
+    "unrelated_rule": "does not share source evidence; minimize category, length, and sequence-position mismatch",
+    "downstream_order": "alternate related-first and unrelated-first"
+  },
+  "development_conversations": [
+    "conv-26",
+    "conv-30"
+  ],
+  "unseen_test_conversations": [
+    "conv-41",
+    "conv-42",
+    "conv-43",
+    "conv-44",
+    "conv-47",
+    "conv-48",
+    "conv-49",
+    "conv-50"
+  ],
+  "chains": {
+    "conv-26": [
+      {
+        "chain_id": "conv-26:q12->q92:control-q148",
+        "source_question_id": "conv-26:q12",
+        "related_question_id": "conv-26:q92",
+        "unrelated_question_id": "conv-26:q148",
+        "source_order": 11,
+        "related_order": 91,
+        "unrelated_order": 147,
+        "shared_evidence_turn_ids": [
+          "D4:3"
+        ],
+        "source_evidence_turn_ids": [
+          "D3:13",
+          "D4:3"
+        ],
+        "related_evidence_turn_ids": [
+          "D4:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D18:5"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "295099c764e6439694e99d2c5be4b5f9fbd84b7826dcfcc7704f16585fbf42bf",
+        "related_answer_hash": "7b2bd97d3185150d532a96662345c038ddc0f5cc9b5c7e40498ffb357baf339a",
+        "question_fingerprint": "ae24cfbf12cb8b9e757a6e3e286f178d98f35521b834c419d46697a7571a51ce",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-26:q16->q39:control-q77",
+        "source_question_id": "conv-26:q16",
+        "related_question_id": "conv-26:q39",
+        "unrelated_question_id": "conv-26:q77",
+        "source_order": 15,
+        "related_order": 38,
+        "unrelated_order": 76,
+        "shared_evidence_turn_ids": [
+          "D1:18",
+          "D9:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D1:12",
+          "D1:18",
+          "D5:4",
+          "D9:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D1:18",
+          "D3:14",
+          "D6:4",
+          "D8:4",
+          "D8:6",
+          "D9:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D18:17"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "935f455192c83aa7bdbd9c74d109315e06876d83c72cb5bdad6a46759e3eba4d",
+        "related_answer_hash": "294edc3fa0b29f87de7f32fa058ddd7f649126135208e333f1643fe5569d32fb",
+        "question_fingerprint": "57a665ee08d7549c4688574774a14a5135cc86958ba1ac9960346b4e3c57d780",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-26:q19->q41:control-q49",
+        "source_question_id": "conv-26:q19",
+        "related_question_id": "conv-26:q41",
+        "unrelated_question_id": "conv-26:q49",
+        "source_order": 18,
+        "related_order": 40,
+        "unrelated_order": 48,
+        "shared_evidence_turn_ids": [
+          "D6:16"
+        ],
+        "source_evidence_turn_ids": [
+          "D4:6",
+          "D6:16",
+          "D8:32"
+        ],
+        "related_evidence_turn_ids": [
+          "D10:8",
+          "D6:16"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D12:14",
+          "D5:6",
+          "D8:4"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "93a4907fa0431f4b905554abb2398d9c0703154c232f0383f56e478319277fbf",
+        "related_answer_hash": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "question_fingerprint": "c0d45f98156ede12d6abcb2288924eaee651a3f9e09def9dba28f92893fb806d",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-26:q21->q39:control-q77",
+        "source_question_id": "conv-26:q21",
+        "related_question_id": "conv-26:q39",
+        "unrelated_question_id": "conv-26:q77",
+        "source_order": 20,
+        "related_order": 38,
+        "unrelated_order": 76,
+        "shared_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D1:18",
+          "D3:14",
+          "D6:4",
+          "D8:4",
+          "D8:6",
+          "D9:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D18:17"
+        ],
+        "source_category": 2,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "0106d28b753f2678b6cc0504df452e24f00fdb251b226f2d1febc3645c236d11",
+        "related_answer_hash": "294edc3fa0b29f87de7f32fa058ddd7f649126135208e333f1643fe5569d32fb",
+        "question_fingerprint": "e5ec8557bf71c90ea89cd81c274b8a197b15157ca7aea376f0423d0269e7d0d6",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-26:q75->q192:control-q170",
+        "source_question_id": "conv-26:q75",
+        "related_question_id": "conv-26:q192",
+        "unrelated_question_id": "conv-26:q170",
+        "source_order": 74,
+        "related_order": 191,
+        "unrelated_order": 169,
+        "shared_evidence_turn_ids": [
+          "D18:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D18:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D18:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D7:21"
+        ],
+        "source_category": 2,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "66b0ee6707f9dd009a945481f53198ad9e980f5216b4834df683cbfc49e277f8",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "e4ca298ce1bb1e3debaddf7210c1ee03039bfbf5676426cbfdc0f4245650c3b5",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-26:q77->q152:control-q132",
+        "source_question_id": "conv-26:q77",
+        "related_question_id": "conv-26:q152",
+        "unrelated_question_id": "conv-26:q132",
+        "source_order": 76,
+        "related_order": 151,
+        "unrelated_order": 131,
+        "shared_evidence_turn_ids": [
+          "D18:17"
+        ],
+        "source_evidence_turn_ids": [
+          "D18:17"
+        ],
+        "related_evidence_turn_ids": [
+          "D18:17"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:28"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "f70832a91c824c1247e0ff5a1eb8dddd1282024a871481bdabbcd5480f7a596e",
+        "related_answer_hash": "801d132a23b461b8798d468f9a8b9a4d0b3ec8dd16172d1e7741502911c5b0e1",
+        "question_fingerprint": "ca5741f5f309671e6a830e479c0ba354e7f3a816eccf8ecb8d14ccc4587db27a",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-26:q80->q82:control-q114",
+        "source_question_id": "conv-26:q80",
+        "related_question_id": "conv-26:q82",
+        "unrelated_question_id": "conv-26:q114",
+        "source_order": 79,
+        "related_order": 81,
+        "unrelated_order": 113,
+        "shared_evidence_turn_ids": [
+          "D19:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D19:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D19:1",
+          "D19:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D8:9"
+        ],
+        "source_category": 2,
+        "related_category": 3,
+        "unrelated_category": 4,
+        "source_answer_hash": "13b1528ff61b96abfc0d828c8470b809e042e58ec3f578ea8856bed2e3de8f3e",
+        "related_answer_hash": "db536886b6d51710ab3c058443eb3cd5f156a52c97bfc8f9c629f4da626fc985",
+        "question_fingerprint": "936b61c17c5c9863e42c4a76588b4f7607bc6d4fde572133e0cdd8e4db03db65",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-26:q86->q154:control-q190",
+        "source_question_id": "conv-26:q86",
+        "related_question_id": "conv-26:q154",
+        "unrelated_question_id": "conv-26:q190",
+        "source_order": 85,
+        "related_order": 153,
+        "unrelated_order": 189,
+        "shared_evidence_turn_ids": [
+          "D2:8"
+        ],
+        "source_evidence_turn_ids": [
+          "D2:8"
+        ],
+        "related_evidence_turn_ids": [
+          "D2:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D17:10"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "2cca7a092a85f3774d8a7910e53bae18024d7079173cc0f9a09e26d0b8ae8488",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "4e0a64c9d7d754b593cfb29f62d9ec893d64cf2ea4471c5446c3c345597e0401",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-26:q92->q159:control-q189",
+        "source_question_id": "conv-26:q92",
+        "related_question_id": "conv-26:q159",
+        "unrelated_question_id": "conv-26:q189",
+        "source_order": 91,
+        "related_order": 158,
+        "unrelated_order": 188,
+        "shared_evidence_turn_ids": [
+          "D4:3"
+        ],
+        "source_evidence_turn_ids": [
+          "D4:3"
+        ],
+        "related_evidence_turn_ids": [
+          "D4:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D17:8"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "7b2bd97d3185150d532a96662345c038ddc0f5cc9b5c7e40498ffb357baf339a",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "bc6c60584c17b67f7e106805c6c7bc51441e5e83bdeacd129436348a5391464a",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-26:q98->q165:control-q186",
+        "source_question_id": "conv-26:q98",
+        "related_question_id": "conv-26:q165",
+        "unrelated_question_id": "conv-26:q186",
+        "source_order": 97,
+        "related_order": 164,
+        "unrelated_order": 185,
+        "shared_evidence_turn_ids": [
+          "D4:13"
+        ],
+        "source_evidence_turn_ids": [
+          "D4:13"
+        ],
+        "related_evidence_turn_ids": [
+          "D4:13"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:28"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "bac9b167f6da2f7de1ed7420e5f5e4a64784d980cdbf7f19d9eaf8551c96fde8",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "b33b298dcadfd7530a4c693a52fc3ea3fe85d02d0d2590ab3c544751728d379e",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-26:q145->q147:control-q152",
+        "source_question_id": "conv-26:q145",
+        "related_question_id": "conv-26:q147",
+        "unrelated_question_id": "conv-26:q152",
+        "source_order": 144,
+        "related_order": 146,
+        "unrelated_order": 151,
+        "shared_evidence_turn_ids": [
+          "D18:7"
+        ],
+        "source_evidence_turn_ids": [
+          "D18:6",
+          "D18:7"
+        ],
+        "related_evidence_turn_ids": [
+          "D18:7"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D18:17"
+        ],
+        "source_category": 4,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "b6eb53126d067dd9219acad1babf67ce25ef6274abb5266409c1a121986a477b",
+        "related_answer_hash": "8aa15ede2ffdd758cd59aea478e07693803a8efd2a303740a7b8258504c0e2e2",
+        "question_fingerprint": "e4528fc95801338650dad4d36b4a4bf020072f4b4eb2dc807d872129bbd7222b",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-26:q146->q149:control-q151",
+        "source_question_id": "conv-26:q146",
+        "related_question_id": "conv-26:q149",
+        "unrelated_question_id": "conv-26:q151",
+        "source_order": 145,
+        "related_order": 148,
+        "unrelated_order": 150,
+        "shared_evidence_turn_ids": [
+          "D18:5"
+        ],
+        "source_evidence_turn_ids": [
+          "D18:5"
+        ],
+        "related_evidence_turn_ids": [
+          "D18:5"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D18:13"
+        ],
+        "source_category": 4,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "1b7e0d156a2147846cecef507b4055ee07ea5052011b486d1adfafc676284468",
+        "related_answer_hash": "0efaf282663cab4152024cd7961a9ee4bc173969ec637368d37887b476a90ea6",
+        "question_fingerprint": "14693f966dd8064f0c4fb0aec7bf5446a6a7846f5f8c2fd71c31ab0546cd19a7",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      }
+    ],
+    "conv-30": [
+      {
+        "chain_id": "conv-30:q1->q32:control-q18",
+        "source_question_id": "conv-30:q1",
+        "related_question_id": "conv-30:q32",
+        "unrelated_question_id": "conv-30:q18",
+        "source_order": 0,
+        "related_order": 31,
+        "unrelated_order": 17,
+        "shared_evidence_turn_ids": [
+          "D1:2"
+        ],
+        "source_evidence_turn_ids": [
+          "D1:2"
+        ],
+        "related_evidence_turn_ids": [
+          "D15:13",
+          "D1:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D1:3",
+          "D6:8"
+        ],
+        "source_category": 2,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "cd7b0e329d2757d311004e87452fedc38aee235f0ef913d2f0c9aed146df68b7",
+        "related_answer_hash": "3b38121dcce9c172c12f12c20a46a0194c4d3c65f8099278807db9e286a98d30",
+        "question_fingerprint": "25a396f04ed0cb6a74ea16428acf9c73f5b534a8752477a3d6d90fa79d3711dc",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-30:q4->q19:control-q28",
+        "source_question_id": "conv-30:q4",
+        "related_question_id": "conv-30:q19",
+        "unrelated_question_id": "conv-30:q28",
+        "source_order": 3,
+        "related_order": 18,
+        "unrelated_order": 27,
+        "shared_evidence_turn_ids": [
+          "D1:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D1:2",
+          "D1:3",
+          "D1:4",
+          "D2:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D1:4",
+          "D6:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:14",
+          "D1:14",
+          "D1:16",
+          "D1:17",
+          "D9:10"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "28fe0f8ea19b791128f15a50e0d03bb5339e50351f542bfde4663037fc411790",
+        "related_answer_hash": "8a798890fe93817163b10b5f7bd2ca4d25d84c52739a645a889c173eee7d9d3d",
+        "question_fingerprint": "0c75392cdccfcf8464ac033cc804f079a80cfe4f175fde2393df8f32b84493c5",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-30:q6->q9:control-q29",
+        "source_question_id": "conv-30:q6",
+        "related_question_id": "conv-30:q9",
+        "unrelated_question_id": "conv-30:q29",
+        "source_order": 5,
+        "related_order": 8,
+        "unrelated_order": 28,
+        "shared_evidence_turn_ids": [
+          "D2:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D1:20",
+          "D2:4",
+          "D2:8"
+        ],
+        "related_evidence_turn_ids": [
+          "D2:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:1"
+        ],
+        "source_category": 1,
+        "related_category": 2,
+        "unrelated_category": 2,
+        "source_answer_hash": "4a39fe2a6fd13f90814357c2b5d45b578969bff027a1c8f168b9ad6d121dfa8e",
+        "related_answer_hash": "c306f1bbf7eb17b2c7a6a70d3cfafd4b298c1ecfb90387c7422390214ffc04cf",
+        "question_fingerprint": "afde5a646ab5e8d079414375808a48960b8a8da9d190182edd32230a577ce6b2",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-30:q9->q30:control-q26",
+        "source_question_id": "conv-30:q9",
+        "related_question_id": "conv-30:q30",
+        "unrelated_question_id": "conv-30:q26",
+        "source_order": 8,
+        "related_order": 29,
+        "unrelated_order": 25,
+        "shared_evidence_turn_ids": [
+          "D2:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D2:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D15:1",
+          "D2:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D13:7",
+          "D8:13"
+        ],
+        "source_category": 2,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "c306f1bbf7eb17b2c7a6a70d3cfafd4b298c1ecfb90387c7422390214ffc04cf",
+        "related_answer_hash": "dbc69e91f2812e392efc09ad7098afe17f65c861a836485172dddd64baaf1867",
+        "question_fingerprint": "6ec02c85a81b740da05c93c85c86dcc0120e05621c32006dc3ba0bcb4d942c2e",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-30:q12->q93:control-q89",
+        "source_question_id": "conv-30:q12",
+        "related_question_id": "conv-30:q93",
+        "unrelated_question_id": "conv-30:q89",
+        "source_order": 11,
+        "related_order": 92,
+        "unrelated_order": 88,
+        "shared_evidence_turn_ids": [
+          "D5:15"
+        ],
+        "source_evidence_turn_ids": [
+          "D5:15"
+        ],
+        "related_evidence_turn_ids": [
+          "D5:15"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D3:4"
+        ],
+        "source_category": 2,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "d0d26012b499cab5aeba029aae0a339ade5aadbea6f0742d04846799f57f2f8f",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "0de81d84400abbc83b9ff8c617e7dcc3c1738bdff3eb457f8b2e63baf4b17408",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-30:q24->q78:control-q63",
+        "source_question_id": "conv-30:q24",
+        "related_question_id": "conv-30:q78",
+        "unrelated_question_id": "conv-30:q63",
+        "source_order": 23,
+        "related_order": 77,
+        "unrelated_order": 62,
+        "shared_evidence_turn_ids": [
+          "D16:3"
+        ],
+        "source_evidence_turn_ids": [
+          "D13:4",
+          "D16:3",
+          "D5:5",
+          "D8:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D16:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D10:8"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "53bbdfd4e10b6b17600faeaf3a4f0c19fb4afb0c5a0bc359173c4507262b16a9",
+        "related_answer_hash": "4636ea4f2724b4ff314859c0bf54a683497e45a5a0075e4cdcf2db5908c969e4",
+        "question_fingerprint": "75f7228ffb9288004378a131740c5b9493f8e8b78117573aea58a3e4a3a5e5a8",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-30:q28->q96:control-q102",
+        "source_question_id": "conv-30:q28",
+        "related_question_id": "conv-30:q96",
+        "unrelated_question_id": "conv-30:q102",
+        "source_order": 27,
+        "related_order": 95,
+        "unrelated_order": 101,
+        "shared_evidence_turn_ids": [
+          "D9:10"
+        ],
+        "source_evidence_turn_ids": [
+          "D14:14",
+          "D1:14",
+          "D1:16",
+          "D1:17",
+          "D9:10"
+        ],
+        "related_evidence_turn_ids": [
+          "D9:10"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:1"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "8a798890fe93817163b10b5f7bd2ca4d25d84c52739a645a889c173eee7d9d3d",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "f7d51c64fb3b5a02bd1408c2c1f667b5c1e22da45bfaf6b97980cc43c68b9339",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-30:q29->q102:control-q96",
+        "source_question_id": "conv-30:q29",
+        "related_question_id": "conv-30:q102",
+        "unrelated_question_id": "conv-30:q96",
+        "source_order": 28,
+        "related_order": 101,
+        "unrelated_order": 95,
+        "shared_evidence_turn_ids": [
+          "D15:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D15:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D15:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D9:10"
+        ],
+        "source_category": 2,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "3624ce3ea0427cfa339a07fe04140513136165156524092bad1cf993e052dcbf",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "3d7f5612c7b90c843ea58b6e34295c89ffabac7662f1be5b6d4fce8c235d2ade",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-30:q33->q78:control-q63",
+        "source_question_id": "conv-30:q33",
+        "related_question_id": "conv-30:q78",
+        "unrelated_question_id": "conv-30:q63",
+        "source_order": 32,
+        "related_order": 77,
+        "unrelated_order": 62,
+        "shared_evidence_turn_ids": [
+          "D16:3"
+        ],
+        "source_evidence_turn_ids": [
+          "D16:3"
+        ],
+        "related_evidence_turn_ids": [
+          "D16:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D10:8"
+        ],
+        "source_category": 2,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "3624ce3ea0427cfa339a07fe04140513136165156524092bad1cf993e052dcbf",
+        "related_answer_hash": "4636ea4f2724b4ff314859c0bf54a683497e45a5a0075e4cdcf2db5908c969e4",
+        "question_fingerprint": "3adfdc58d1b6778b8b9fcfcf0cd6c53a4b94ba3a4098b8c25cba94dc993c3a36",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-30:q49->q89:control-q99",
+        "source_question_id": "conv-30:q49",
+        "related_question_id": "conv-30:q89",
+        "unrelated_question_id": "conv-30:q99",
+        "source_order": 48,
+        "related_order": 88,
+        "unrelated_order": 98,
+        "shared_evidence_turn_ids": [
+          "D3:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D3:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D3:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D12:3"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "339af8a576b306051ce262492ca61fcaa492090d69bb0faac57711aad0cf3b32",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "cb5b1df4fde0f18658423b9e7dadee1c87d60502846c507d96333124af072156",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-30:q56->q93:control-q89",
+        "source_question_id": "conv-30:q56",
+        "related_question_id": "conv-30:q93",
+        "unrelated_question_id": "conv-30:q89",
+        "source_order": 55,
+        "related_order": 92,
+        "unrelated_order": 88,
+        "shared_evidence_turn_ids": [
+          "D5:15"
+        ],
+        "source_evidence_turn_ids": [
+          "D5:15"
+        ],
+        "related_evidence_turn_ids": [
+          "D5:15"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D3:4"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "6e9a1685f335a8794e64e609a5804ac75ff1bdf0ab8b73a47e1173c7a7132b48",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "fee7a87a3168fe852caf75e4795d8a751863c301989e866fdfd1960ca0eda9a4",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-30:q60->q95:control-q90",
+        "source_question_id": "conv-30:q60",
+        "related_question_id": "conv-30:q95",
+        "unrelated_question_id": "conv-30:q90",
+        "source_order": 59,
+        "related_order": 94,
+        "unrelated_order": 89,
+        "shared_evidence_turn_ids": [
+          "D8:8"
+        ],
+        "source_evidence_turn_ids": [
+          "D8:8"
+        ],
+        "related_evidence_turn_ids": [
+          "D8:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D3:6",
+          "D3:8"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "9d3e4344511ba4790daefdda9e54163b5b15e5c2d25cf238bb1830adc5aa5438",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "ddb9a483f2fe975e5d30b19a0eaa457cbcc273d53fcd3a9a62a70cd975fadde1",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      }
+    ],
+    "conv-41": [
+      {
+        "chain_id": "conv-41:q3->q48:control-q43",
+        "source_question_id": "conv-41:q3",
+        "related_question_id": "conv-41:q48",
+        "unrelated_question_id": "conv-41:q43",
+        "source_order": 2,
+        "related_order": 47,
+        "unrelated_order": 42,
+        "shared_evidence_turn_ids": [
+          "D1:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D1:4",
+          "D2:28"
+        ],
+        "related_evidence_turn_ids": [
+          "D10:1",
+          "D1:4",
+          "D25:13",
+          "D25:17"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:21",
+          "D23:1"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "99aaedaa70722d22e045184152c489a8251d1f3a31f9c7b77fce3acde16359c9",
+        "related_answer_hash": "19255b50127a603b272932c1de90cc8c0936d078495761346d5f1d95b9350fec",
+        "question_fingerprint": "a099e7fe30bc5cdefab96358e06659a35a504b4a75fc6fd9991a9c451eec009a",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-41:q4->q70:control-q126",
+        "source_question_id": "conv-41:q4",
+        "related_question_id": "conv-41:q70",
+        "unrelated_question_id": "conv-41:q126",
+        "source_order": 3,
+        "related_order": 69,
+        "unrelated_order": 125,
+        "shared_evidence_turn_ids": [
+          "D2:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D2:1",
+          "D3:5"
+        ],
+        "related_evidence_turn_ids": [
+          "D2:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:3"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "a0fb218953183da1acf13c152fabb6b00d1070c4b0d51b4deca189dafad916ad",
+        "related_answer_hash": "45a95b5a56500ff09581abb9aced86e14835ba0da3f101587345e8b3ea991913",
+        "question_fingerprint": "11e1c74558723fe00920b5ccc693803dea18903ee1489055e526b2792d864bf3",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-41:q7->q70:control-q126",
+        "source_question_id": "conv-41:q7",
+        "related_question_id": "conv-41:q70",
+        "unrelated_question_id": "conv-41:q126",
+        "source_order": 6,
+        "related_order": 69,
+        "unrelated_order": 125,
+        "shared_evidence_turn_ids": [
+          "D2:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D14:10",
+          "D19:1",
+          "D2:1",
+          "D4:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D2:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:3"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "7b66bd792a1ce08a50fd45207aab28282389a29f26f8953a20aa9d78f7e5a89d",
+        "related_answer_hash": "45a95b5a56500ff09581abb9aced86e14835ba0da3f101587345e8b3ea991913",
+        "question_fingerprint": "b28692eeb3f731b0b9bbe01c4b031aeb42c0c831c067fad63ecff52cb2f7a7bf",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-41:q31->q154:control-q164",
+        "source_question_id": "conv-41:q31",
+        "related_question_id": "conv-41:q154",
+        "unrelated_question_id": "conv-41:q164",
+        "source_order": 30,
+        "related_order": 153,
+        "unrelated_order": 163,
+        "shared_evidence_turn_ids": [
+          "D2:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D11:10",
+          "D17:12",
+          "D2:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D2:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D12:3"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "289992f51dcefab311fb8b874910d2e23cfee9c1db2d7d07dcde2e3a465fe267",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "8c6e0b0998af804db063354eb3c94939baa96072597f45c9f1362a033e0a9c4e",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-41:q33->q102:control-q101",
+        "source_question_id": "conv-41:q33",
+        "related_question_id": "conv-41:q102",
+        "unrelated_question_id": "conv-41:q101",
+        "source_order": 32,
+        "related_order": 101,
+        "unrelated_order": 100,
+        "shared_evidence_turn_ids": [
+          "D16:2"
+        ],
+        "source_evidence_turn_ids": [
+          "D16:2",
+          "D18:2"
+        ],
+        "related_evidence_turn_ids": [
+          "D16:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:13"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "8a8270d7b7423796fa9c8c6e0b82aa9b6d5b37ac23b55824d7dc1fe2536b1fbb",
+        "related_answer_hash": "833cb5bf76ae00b53e7ea46a1a279423f438e060695ed4c3e512c75df82081e3",
+        "question_fingerprint": "92ab3689ba23a58caca92a0da2f1fc825cadda9091b98c70996ba7e8a4ce8369",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-41:q34->q112:control-q128",
+        "source_question_id": "conv-41:q34",
+        "related_question_id": "conv-41:q112",
+        "unrelated_question_id": "conv-41:q128",
+        "source_order": 33,
+        "related_order": 111,
+        "unrelated_order": 127,
+        "shared_evidence_turn_ids": [
+          "D19:3"
+        ],
+        "source_evidence_turn_ids": [
+          "D18:15",
+          "D19:3",
+          "D1:3"
+        ],
+        "related_evidence_turn_ids": [
+          "D19:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:3"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "f5140b02d19d37ccc16f24facda100875b726ee597cd2e62e04bae353112b7bc",
+        "related_answer_hash": "c16185bf73c7f804163af616cbdc841769adac47804e404d7ad920d045a2e909",
+        "question_fingerprint": "f499f6911af5b512a2681640c41929b2112985e7cd8fc55ad66b9599113e31b0",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-41:q57->q58:control-q61",
+        "source_question_id": "conv-41:q57",
+        "related_question_id": "conv-41:q58",
+        "unrelated_question_id": "conv-41:q61",
+        "source_order": 56,
+        "related_order": 57,
+        "unrelated_order": 60,
+        "shared_evidence_turn_ids": [
+          "D29:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D29:2",
+          "D29:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D29:10",
+          "D29:4",
+          "D3:5",
+          "D6:12"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D30:1",
+          "D31:4"
+        ],
+        "source_category": 2,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "d923c5b480cb9b9af27f07bad3fc595e9592b290906e86adf4f8c2cfa9aec486",
+        "related_answer_hash": "e51f1f167302ef9ce3f95926d3773d94caee9be91a62f643447a483d801a52b9",
+        "question_fingerprint": "bf8a3470e7b361e7c784bd4c88ecbd5138925eac5d623090d90596c46f15b252",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-41:q60->q146:control-q89",
+        "source_question_id": "conv-41:q60",
+        "related_question_id": "conv-41:q146",
+        "unrelated_question_id": "conv-41:q89",
+        "source_order": 59,
+        "related_order": 145,
+        "unrelated_order": 88,
+        "shared_evidence_turn_ids": [
+          "D30:6"
+        ],
+        "source_evidence_turn_ids": [
+          "D30:6"
+        ],
+        "related_evidence_turn_ids": [
+          "D30:6"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D12:1"
+        ],
+        "source_category": 2,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "a6370c5e54a7ed119437d521e0a0bbe91403d8abea43f7ba527497eb8cd5d4e9",
+        "related_answer_hash": "0e0bf884e5417ed7d2a3272d7d06ea7b1a0fd27f363527ad7dafba2cbb06420c",
+        "question_fingerprint": "ba1103fb3ebcc24fb26f2fdcdf21bab949aa3834d2a34a136d3ad3e3132e55e4",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-41:q62->q64:control-q92",
+        "source_question_id": "conv-41:q62",
+        "related_question_id": "conv-41:q64",
+        "unrelated_question_id": "conv-41:q92",
+        "source_order": 61,
+        "related_order": 63,
+        "unrelated_order": 91,
+        "shared_evidence_turn_ids": [
+          "D31:2"
+        ],
+        "source_evidence_turn_ids": [
+          "D31:2"
+        ],
+        "related_evidence_turn_ids": [
+          "D30:1",
+          "D31:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D12:9"
+        ],
+        "source_category": 2,
+        "related_category": 2,
+        "unrelated_category": 2,
+        "source_answer_hash": "15ee92098b6397f050d26330708e883983dc4a90d5744115ab58c440ec62b547",
+        "related_answer_hash": "ac230dfb5cfca32982b3a2ece4987b56d273555574908d6fb3c968cf6c29e867",
+        "question_fingerprint": "f30225b9f16e6938ac13a98952364ce0f2c53f1f1a01825a75c4c43db5047656",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-41:q63->q190:control-q189",
+        "source_question_id": "conv-41:q63",
+        "related_question_id": "conv-41:q190",
+        "unrelated_question_id": "conv-41:q189",
+        "source_order": 62,
+        "related_order": 189,
+        "unrelated_order": 188,
+        "shared_evidence_turn_ids": [
+          "D30:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D30:1",
+          "D31:2"
+        ],
+        "related_evidence_turn_ids": [
+          "D30:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D29:1"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "e1713471397152b84fb8de631b4b9a5295fa3133c6f70e8a666807f37ab5f85f",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-41:q99->q101:control-q102",
+        "source_question_id": "conv-41:q99",
+        "related_question_id": "conv-41:q101",
+        "unrelated_question_id": "conv-41:q102",
+        "source_order": 98,
+        "related_order": 100,
+        "unrelated_order": 101,
+        "shared_evidence_turn_ids": [
+          "D15:13"
+        ],
+        "source_evidence_turn_ids": [
+          "D15:13"
+        ],
+        "related_evidence_turn_ids": [
+          "D15:13"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D16:2"
+        ],
+        "source_category": 4,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "35b181c286608d851efd3573f327367105d4a4d048a527ac0f920e7bd9e7ba02",
+        "related_answer_hash": "c9b17e8b7973240407a1081b08e32a86391963dc755a362d870332169f9319fc",
+        "question_fingerprint": "589da304d254616afa87cf6bcf30c8a326f1eae8f05de25b7bbe44107cda970f",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-41:q126->q128:control-q142",
+        "source_question_id": "conv-41:q126",
+        "related_question_id": "conv-41:q128",
+        "unrelated_question_id": "conv-41:q142",
+        "source_order": 125,
+        "related_order": 127,
+        "unrelated_order": 141,
+        "shared_evidence_turn_ids": [
+          "D24:3"
+        ],
+        "source_evidence_turn_ids": [
+          "D24:3"
+        ],
+        "related_evidence_turn_ids": [
+          "D24:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D29:10"
+        ],
+        "source_category": 4,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "c36037ddbaa13594ff3cffaf3ddae0b8a81f59741df4508001d3e2ecb828c629",
+        "related_answer_hash": "050128e0ca19d51fc684104158647ae7bee2f2cf3dffbf17e25c3e6d54dfafb8",
+        "question_fingerprint": "1fb702bda57b24d4f423d035f6c03712bede00f872625bf6e9e2d11d019c8019",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      }
+    ],
+    "conv-42": [
+      {
+        "chain_id": "conv-42:q9->q101:control-q91",
+        "source_question_id": "conv-42:q9",
+        "related_question_id": "conv-42:q101",
+        "unrelated_question_id": "conv-42:q91",
+        "source_order": 8,
+        "related_order": 100,
+        "unrelated_order": 90,
+        "shared_evidence_turn_ids": [
+          "D2:12"
+        ],
+        "source_evidence_turn_ids": [
+          "D2:12"
+        ],
+        "related_evidence_turn_ids": [
+          "D2:12"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D9:12"
+        ],
+        "source_category": 2,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "023e33504ab909cf87a6f4e4e545090e40bdc0a2153e5b68b19f7fad2b737904",
+        "related_answer_hash": "4257a04d83d623a335a76b5c8a9b836007b4977a86efeb91259216675d6654c8",
+        "question_fingerprint": "659643b1bef961d2ae6783f0057ea52d83e9c0a19e0e62167d543c9de78b057d",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-42:q10->q31:control-q63",
+        "source_question_id": "conv-42:q10",
+        "related_question_id": "conv-42:q31",
+        "unrelated_question_id": "conv-42:q63",
+        "source_order": 9,
+        "related_order": 30,
+        "unrelated_order": 62,
+        "shared_evidence_turn_ids": [
+          "D2:3"
+        ],
+        "source_evidence_turn_ids": [
+          "D2:3"
+        ],
+        "related_evidence_turn_ids": [
+          "D17:14",
+          "D18:1",
+          "D18:5",
+          "D2:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:1",
+          "D18:5"
+        ],
+        "source_category": 2,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "3099879cb5b88e6d615a0c9b03f45ff7a61e8abef185fa4663183ff8f6b7d3ad",
+        "related_answer_hash": "c6a1549a8573af81a4ad5bddde32fc6f52e67d86d6bd2b3ac76bfdb5006d6086",
+        "question_fingerprint": "8349ee88116ec017c83130d137ff4e5c19323d960be6fa0c832412bb0cea3bd9",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-42:q31->q144:control-q157",
+        "source_question_id": "conv-42:q31",
+        "related_question_id": "conv-42:q144",
+        "unrelated_question_id": "conv-42:q157",
+        "source_order": 30,
+        "related_order": 143,
+        "unrelated_order": 156,
+        "shared_evidence_turn_ids": [
+          "D18:5"
+        ],
+        "source_evidence_turn_ids": [
+          "D17:14",
+          "D18:1",
+          "D18:5",
+          "D2:3"
+        ],
+        "related_evidence_turn_ids": [
+          "D18:5"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D21:10"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "c6a1549a8573af81a4ad5bddde32fc6f52e67d86d6bd2b3ac76bfdb5006d6086",
+        "related_answer_hash": "2f2cd146e5e4c62f771be97a61434494031356018707709496c046d0e4728bfb",
+        "question_fingerprint": "f1effd744269148ca4431a614987bca5a3b0d752fc32e91a71f1077d158a70bd",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-42:q40->q77:control-q53",
+        "source_question_id": "conv-42:q40",
+        "related_question_id": "conv-42:q77",
+        "unrelated_question_id": "conv-42:q53",
+        "source_order": 39,
+        "related_order": 76,
+        "unrelated_order": 52,
+        "shared_evidence_turn_ids": [
+          "D21:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D21:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D18:8",
+          "D21:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:1",
+          "D25:2"
+        ],
+        "source_category": 2,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "a58ea6d88273a5351794f6f8920ff8fc5362757bfd494ad92ab376342ab8ebd8",
+        "related_answer_hash": "19da45171ad0da167ae37f51a3b010942252b1b04145f29cd39a85e087525644",
+        "question_fingerprint": "041d1520f0d40c7585514d067ce2b518fe8358adfa73054042ce6fb0b3337ffe",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-42:q59->q217:control-q219",
+        "source_question_id": "conv-42:q59",
+        "related_question_id": "conv-42:q217",
+        "unrelated_question_id": "conv-42:q219",
+        "source_order": 58,
+        "related_order": 216,
+        "unrelated_order": 218,
+        "shared_evidence_turn_ids": [
+          "D10:11"
+        ],
+        "source_evidence_turn_ids": [
+          "D10:11",
+          "D10:19",
+          "D19:17",
+          "D27:23",
+          "D2:14",
+          "D9:12",
+          "D9:14"
+        ],
+        "related_evidence_turn_ids": [
+          "D10:11"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:24"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "77a0f047824dcf57e1b3f730a8dccd05b12a293f5f894de03202b34d89f67a02",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "b3a50ca8da1db47119771665c6ee9e9911b37e407c19fa21888c8f66c9b6600b",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-42:q64->q79:control-q77",
+        "source_question_id": "conv-42:q64",
+        "related_question_id": "conv-42:q79",
+        "unrelated_question_id": "conv-42:q77",
+        "source_order": 63,
+        "related_order": 78,
+        "unrelated_order": 76,
+        "shared_evidence_turn_ids": [
+          "D27:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D10:6",
+          "D1:7",
+          "D23:17",
+          "D27:1",
+          "D27:23"
+        ],
+        "related_evidence_turn_ids": [
+          "D10:4",
+          "D14:8",
+          "D17:1",
+          "D19:1",
+          "D1:3",
+          "D20:1",
+          "D22:2",
+          "D27:1",
+          "D6:7"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D18:8",
+          "D21:4"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "a8c2f42593d63dd9f5cced1b8b8b7a1dd92369c90f5a4df048a4bfa62f47a609",
+        "related_answer_hash": "edcd8e701a2df0cd66a39bae6aa156cf16fe2b9653ef65f7d31742e2352421e4",
+        "question_fingerprint": "2d5caabe2a35b68fec8e73cfbe24556eb7741500748471eefd4c66a605909686",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-42:q69->q257:control-q238",
+        "source_question_id": "conv-42:q69",
+        "related_question_id": "conv-42:q257",
+        "unrelated_question_id": "conv-42:q238",
+        "source_order": 68,
+        "related_order": 256,
+        "unrelated_order": 237,
+        "shared_evidence_turn_ids": [
+          "D28:22"
+        ],
+        "source_evidence_turn_ids": [
+          "D11:5",
+          "D14:21",
+          "D28:22",
+          "D7:6"
+        ],
+        "related_evidence_turn_ids": [
+          "D28:22"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D22:19"
+        ],
+        "source_category": 3,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "04efaf080f5a3e74e1c29d1ca6a48569382cbbcd324e8d59d2b83ef21c039f00",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "643758eebff1f6ffd52b7befe53f27bedff06d5ff6c555f34a78cc237b2ef389",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-42:q77->q233:control-q251",
+        "source_question_id": "conv-42:q77",
+        "related_question_id": "conv-42:q233",
+        "unrelated_question_id": "conv-42:q251",
+        "source_order": 76,
+        "related_order": 232,
+        "unrelated_order": 250,
+        "shared_evidence_turn_ids": [
+          "D21:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D18:8",
+          "D21:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D21:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D27:29"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "19da45171ad0da167ae37f51a3b010942252b1b04145f29cd39a85e087525644",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "1bc1d11c292382ba1f07cfd8a92c36b360c95997ca4ea5449bbacead99d05a76",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-42:q80->q95:control-q99",
+        "source_question_id": "conv-42:q80",
+        "related_question_id": "conv-42:q95",
+        "unrelated_question_id": "conv-42:q99",
+        "source_order": 79,
+        "related_order": 94,
+        "unrelated_order": 98,
+        "shared_evidence_turn_ids": [
+          "D12:13",
+          "D12:14"
+        ],
+        "source_evidence_turn_ids": [
+          "D12:13",
+          "D12:14",
+          "D2:3",
+          "D4:10",
+          "D5:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D12:13",
+          "D12:14"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D2:5"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "8b5b9db0c13db24256c829aa364aa90c6d2eba318b9232a4ab9313b954d3555f",
+        "related_answer_hash": "91b2b7c6cc72cad6dd6c81a2d9b59d86ff895ffdc87b63891e3128da6cb1fb20",
+        "question_fingerprint": "af553e0b9b559c453073c98656293276c5ce9e6016a8245dcf88baa3463abacb",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-42:q92->q115:control-q108",
+        "source_question_id": "conv-42:q92",
+        "related_question_id": "conv-42:q115",
+        "unrelated_question_id": "conv-42:q108",
+        "source_order": 91,
+        "related_order": 114,
+        "unrelated_order": 107,
+        "shared_evidence_turn_ids": [
+          "D9:14"
+        ],
+        "source_evidence_turn_ids": [
+          "D9:14"
+        ],
+        "related_evidence_turn_ids": [
+          "D9:14"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D5:6"
+        ],
+        "source_category": 4,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "21499b8293b51b616bbe1008434f3f604f527c37c93c156528fc868dc31d06c3",
+        "related_answer_hash": "1b89808acffdf8b6cd4bafaa1fdcc069457f6876bbfd15e13b5d299059bd452f",
+        "question_fingerprint": "af7e12247623aa5c292f62eb42036e2634c9409c201d8d25598c1476867f5a96",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-42:q100->q208:control-q237",
+        "source_question_id": "conv-42:q100",
+        "related_question_id": "conv-42:q208",
+        "unrelated_question_id": "conv-42:q237",
+        "source_order": 99,
+        "related_order": 207,
+        "unrelated_order": 236,
+        "shared_evidence_turn_ids": [
+          "D2:7"
+        ],
+        "source_evidence_turn_ids": [
+          "D2:7"
+        ],
+        "related_evidence_turn_ids": [
+          "D2:7"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D22:8"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "0bc42f228bcd08b738ee01e40266efcd9781c6a9e481f85f6f9b22a6bc4ace16",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "a7d7e726e0221c95afdc4cbf8d31559586d75d059022b90f17533a26e654e509",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-42:q184->q252:control-q214",
+        "source_question_id": "conv-42:q184",
+        "related_question_id": "conv-42:q252",
+        "unrelated_question_id": "conv-42:q214",
+        "source_order": 183,
+        "related_order": 251,
+        "unrelated_order": 213,
+        "shared_evidence_turn_ids": [
+          "D27:23"
+        ],
+        "source_evidence_turn_ids": [
+          "D27:23"
+        ],
+        "related_evidence_turn_ids": [
+          "D27:23"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D8:19"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "b13fe7d90b6a813d7ba1d335024a935847379f46344bc28cb52167aff62ee710",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "19f7feba96f2e66fa64e8e9ad2f3a1f5b3fc41fcd2e9d547b45cfb75e1c19a6f",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      }
+    ],
+    "conv-43": [
+      {
+        "chain_id": "conv-43:q9->q20:control-q71",
+        "source_question_id": "conv-43:q9",
+        "related_question_id": "conv-43:q20",
+        "unrelated_question_id": "conv-43:q71",
+        "source_order": 8,
+        "related_order": 19,
+        "unrelated_order": 70,
+        "shared_evidence_turn_ids": [
+          "D3:15"
+        ],
+        "source_evidence_turn_ids": [
+          "D25:2",
+          "D3:15"
+        ],
+        "related_evidence_turn_ids": [
+          "D3:13",
+          "D3:15",
+          "D6:15"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D1:18",
+          "D27:21",
+          "D28:1"
+        ],
+        "source_category": 3,
+        "related_category": 3,
+        "unrelated_category": 3,
+        "source_answer_hash": "06fd2a9bd4249210386ff3540d058fcc334d55353f79b93fd854ae29871a1df6",
+        "related_answer_hash": "3eaab86f53a7b3d12dd630450d0216c1b92ccbfeb1f4841406a3afd2f073fc56",
+        "question_fingerprint": "6b768bebcab2440c8a099a1575dcbaefca555536a5c8688e752c8e7dc8ce7555",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-43:q11->q18:control-q27",
+        "source_question_id": "conv-43:q11",
+        "related_question_id": "conv-43:q18",
+        "unrelated_question_id": "conv-43:q27",
+        "source_order": 10,
+        "related_order": 17,
+        "unrelated_order": 26,
+        "shared_evidence_turn_ids": [
+          "D5:2"
+        ],
+        "source_evidence_turn_ids": [
+          "D3:19",
+          "D5:2"
+        ],
+        "related_evidence_turn_ids": [
+          "D22:4",
+          "D23:7",
+          "D24:2",
+          "D3:3",
+          "D5:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D17:1",
+          "D17:11",
+          "D26:36"
+        ],
+        "source_category": 2,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "219206d82ccea65b90a6c95a5480416d0a261edb63d2bb45096be96a63ecdb81",
+        "related_answer_hash": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
+        "question_fingerprint": "a4258b1a0c49f1c4190f1631442ae774c8e05304198ea9ad4484fc9d50533dce",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-43:q16->q189:control-q210",
+        "source_question_id": "conv-43:q16",
+        "related_question_id": "conv-43:q189",
+        "unrelated_question_id": "conv-43:q210",
+        "source_order": 15,
+        "related_order": 188,
+        "unrelated_order": 209,
+        "shared_evidence_turn_ids": [
+          "D4:8"
+        ],
+        "source_evidence_turn_ids": [
+          "D4:8"
+        ],
+        "related_evidence_turn_ids": [
+          "D4:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:7"
+        ],
+        "source_category": 3,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "d751a3817c72d9294aeb12a50fcd7e8ce20444b5d56aa5b6e212bfd3a697744b",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "2961143e477b518737e9a4ca883ac24794ef9ce97f1d637699c93ed6fd275c1f",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-43:q19->q27:control-q49",
+        "source_question_id": "conv-43:q19",
+        "related_question_id": "conv-43:q27",
+        "unrelated_question_id": "conv-43:q49",
+        "source_order": 18,
+        "related_order": 26,
+        "unrelated_order": 48,
+        "shared_evidence_turn_ids": [
+          "D26:36"
+        ],
+        "source_evidence_turn_ids": [
+          "D1:14",
+          "D20:21",
+          "D26:36",
+          "D2:7",
+          "D4:7",
+          "D5:15",
+          "D:11:26"
+        ],
+        "related_evidence_turn_ids": [
+          "D17:1",
+          "D17:11",
+          "D26:36"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D18:2"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "0feb3b989e791866d0f971dd4873d392d91207b39be35f14d9acd8e78d97a288",
+        "related_answer_hash": "52b3f45c3f29e50f337780c8d9c7b0744dc68e72e274c06d8a3709ed7c6fff76",
+        "question_fingerprint": "71574182d74bd3b2120d1f40af43d73fc46f7830cd17bffca71e9f8a677333ae",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-43:q20->q90:control-q139",
+        "source_question_id": "conv-43:q20",
+        "related_question_id": "conv-43:q90",
+        "unrelated_question_id": "conv-43:q139",
+        "source_order": 19,
+        "related_order": 89,
+        "unrelated_order": 138,
+        "shared_evidence_turn_ids": [
+          "D6:15"
+        ],
+        "source_evidence_turn_ids": [
+          "D3:13",
+          "D3:15",
+          "D6:15"
+        ],
+        "related_evidence_turn_ids": [
+          "D6:15"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D19:6"
+        ],
+        "source_category": 3,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "3eaab86f53a7b3d12dd630450d0216c1b92ccbfeb1f4841406a3afd2f073fc56",
+        "related_answer_hash": "fc274b3454a5cd6e6eeb96be317365952bc57dc2d4f6c40345e2a43a3d524c35",
+        "question_fingerprint": "6781b5524b7ea8a91261401aaf3ec4b9e3de66846883eb5e906f851f6145dcbf",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-43:q22->q31:control-q58",
+        "source_question_id": "conv-43:q22",
+        "related_question_id": "conv-43:q31",
+        "unrelated_question_id": "conv-43:q58",
+        "source_order": 21,
+        "related_order": 30,
+        "unrelated_order": 57,
+        "shared_evidence_turn_ids": [
+          "D3:19",
+          "D6:3",
+          "D9:6"
+        ],
+        "source_evidence_turn_ids": [
+          "D3:19",
+          "D6:3",
+          "D9:6"
+        ],
+        "related_evidence_turn_ids": [
+          "D27:36",
+          "D3:19",
+          "D6:3",
+          "D9:6"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D21:11",
+          "D8:12"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "ab2b89df47c5ddb341aee14cf9d8bd7d98f63e0d727445511825df44422e6d87",
+        "related_answer_hash": "22d0ef9d38eba354f60f5b305f6b7be37db0a397a6d06ee9aeee4a15e0bd56b7",
+        "question_fingerprint": "aed511f8a869dc0fe53078eed5b452ecb6cd449a0d6d4f9662717e1d94d79788",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-43:q25->q31:control-q58",
+        "source_question_id": "conv-43:q25",
+        "related_question_id": "conv-43:q31",
+        "unrelated_question_id": "conv-43:q58",
+        "source_order": 24,
+        "related_order": 30,
+        "unrelated_order": 57,
+        "shared_evidence_turn_ids": [
+          "D6:3"
+        ],
+        "source_evidence_turn_ids": [
+          "D6:1",
+          "D6:3",
+          "D7:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D27:36",
+          "D3:19",
+          "D6:3",
+          "D9:6"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D21:11",
+          "D8:12"
+        ],
+        "source_category": 2,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "a2470c9d137c1c5d3567d1180a64cb43a9269c4d6f1ff13ac8cdbaf6fc5df3b7",
+        "related_answer_hash": "22d0ef9d38eba354f60f5b305f6b7be37db0a397a6d06ee9aeee4a15e0bd56b7",
+        "question_fingerprint": "a608c1baf2b5622f2b168bb535ccdc2ecf811f9cb2c83c84022cd295011deb4c",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-43:q26->q37:control-q42",
+        "source_question_id": "conv-43:q26",
+        "related_question_id": "conv-43:q37",
+        "unrelated_question_id": "conv-43:q42",
+        "source_order": 25,
+        "related_order": 36,
+        "unrelated_order": 41,
+        "shared_evidence_turn_ids": [
+          "D16:9"
+        ],
+        "source_evidence_turn_ids": [
+          "D16:7",
+          "D16:9",
+          "D7:7",
+          "D7:9"
+        ],
+        "related_evidence_turn_ids": [
+          "D12:20",
+          "D12:22",
+          "D16:9"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:3",
+          "D16:1"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "1e43bee36055a6585ae08e71f93387bcbf83f235ccd978b3b05978c06daf1cfd",
+        "related_answer_hash": "53c6727fe96170f5eb8dac4d64400405a64560926812de390f8905b0c48121c2",
+        "question_fingerprint": "17facda6f974db20f2e2d03e5b1be06f07c3019431704938f8e2443761b81a7e",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-43:q29->q97:control-q94",
+        "source_question_id": "conv-43:q29",
+        "related_question_id": "conv-43:q97",
+        "unrelated_question_id": "conv-43:q94",
+        "source_order": 28,
+        "related_order": 96,
+        "unrelated_order": 93,
+        "shared_evidence_turn_ids": [
+          "D8:14",
+          "D8:16"
+        ],
+        "source_evidence_turn_ids": [
+          "D8:14",
+          "D8:16"
+        ],
+        "related_evidence_turn_ids": [
+          "D8:14",
+          "D8:16"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D7:9"
+        ],
+        "source_category": 3,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "106c8e5bf4358bd119dc2133a331ea6a3cef91afde3ce467e878109ed165249e",
+        "related_answer_hash": "e7cc704b3368baad57653b80f4015b6732676b9f579276ce459e8ad0671686c4",
+        "question_fingerprint": "9b18c36be73a15a5a7f1047e5c313dac1d2e83bd2adb7ea3b0bb1848b7e9e181",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-43:q40->q209:control-q217",
+        "source_question_id": "conv-43:q40",
+        "related_question_id": "conv-43:q209",
+        "unrelated_question_id": "conv-43:q217",
+        "source_order": 39,
+        "related_order": 208,
+        "unrelated_order": 216,
+        "shared_evidence_turn_ids": [
+          "D14:16"
+        ],
+        "source_evidence_turn_ids": [
+          "D14:16"
+        ],
+        "related_evidence_turn_ids": [
+          "D14:16"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:34"
+        ],
+        "source_category": 2,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "b1ab1e892617f210425f658cf1d361b5489028c8771b56d845fe1c62c1fbc8b0",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "c386db7136f2e0f0964902c317dfe71ad906f45175b6dac41eb680a60b0b9dd3",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-43:q54->q144:control-q75",
+        "source_question_id": "conv-43:q54",
+        "related_question_id": "conv-43:q144",
+        "unrelated_question_id": "conv-43:q75",
+        "source_order": 53,
+        "related_order": 143,
+        "unrelated_order": 74,
+        "shared_evidence_turn_ids": [
+          "D20:2"
+        ],
+        "source_evidence_turn_ids": [
+          "D20:2",
+          "D8:5"
+        ],
+        "related_evidence_turn_ids": [
+          "D20:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D1:16"
+        ],
+        "source_category": 3,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "90ae9ab932487abc00b747d07ec3ae1474218042f67b56ee1f9125c02637ad85",
+        "related_answer_hash": "ca3142d55e008e17dc28e394d0777daa87a18017b128963c747fc706f0dcad3f",
+        "question_fingerprint": "cd806342a75ac82548dc004065c5683f1f64bd73ed431aa2c605069ba26ac333",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-43:q69->q70:control-q182",
+        "source_question_id": "conv-43:q69",
+        "related_question_id": "conv-43:q70",
+        "unrelated_question_id": "conv-43:q182",
+        "source_order": 68,
+        "related_order": 69,
+        "unrelated_order": 181,
+        "shared_evidence_turn_ids": [
+          "D28:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D28:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D28:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D2:1"
+        ],
+        "source_category": 2,
+        "related_category": 2,
+        "unrelated_category": 5,
+        "source_answer_hash": "30c16019fce54a4df54d9a260adbc2430e9385454d58d4e92b44f1244a0bf273",
+        "related_answer_hash": "fd12649156709af3a2b56b85986fee0085ef76921aa50d350aece5660a0e2900",
+        "question_fingerprint": "04640b6d65909af49a7ee723d9dbe56dba11d7517a051932ab0415a297339f24",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      }
+    ],
+    "conv-44": [
+      {
+        "chain_id": "conv-44:q16->q74:control-q94",
+        "source_question_id": "conv-44:q16",
+        "related_question_id": "conv-44:q74",
+        "unrelated_question_id": "conv-44:q94",
+        "source_order": 15,
+        "related_order": 73,
+        "unrelated_order": 93,
+        "shared_evidence_turn_ids": [
+          "D7:8"
+        ],
+        "source_evidence_turn_ids": [
+          "D10:5",
+          "D7:8"
+        ],
+        "related_evidence_turn_ids": [
+          "D7:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D19:4"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "f26af9b4e0befdcad93c641c793163d02e0c6f92ab962deaf11e7e782fd24194",
+        "related_answer_hash": "0fbdcec460341860e8dcd4900c8b8cd1d0b77e2fa52b2f73b77c1af46ee332b7",
+        "question_fingerprint": "c29d80d5c09cdcea1679cfd27ffd80258cd12b9ea22dbb2f69aef2031d8598b2",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-44:q22->q86:control-q121",
+        "source_question_id": "conv-44:q22",
+        "related_question_id": "conv-44:q86",
+        "unrelated_question_id": "conv-44:q121",
+        "source_order": 21,
+        "related_order": 85,
+        "unrelated_order": 120,
+        "shared_evidence_turn_ids": [
+          "D14:2"
+        ],
+        "source_evidence_turn_ids": [
+          "D10:1",
+          "D14:2",
+          "D6:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D14:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D27:14"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "955105f41238f9314e239582df70018d53b0674633350dd67e8dcc2546158af2",
+        "related_answer_hash": "0d842264e33adc41706f001a6ebfe6621fbbf701deb840717ae3a481b159ecaf",
+        "question_fingerprint": "accc5de123441f39088706c4bcc651a68119b06e348e867a9b7d71774ecdc545",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-44:q35->q61:control-q50",
+        "source_question_id": "conv-44:q35",
+        "related_question_id": "conv-44:q61",
+        "unrelated_question_id": "conv-44:q50",
+        "source_order": 34,
+        "related_order": 60,
+        "unrelated_order": 49,
+        "shared_evidence_turn_ids": [
+          "D12:1",
+          "D24:2"
+        ],
+        "source_evidence_turn_ids": [
+          "D12:1",
+          "D24:2"
+        ],
+        "related_evidence_turn_ids": [
+          "D12:1",
+          "D24:2",
+          "D28:6"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:15",
+          "D23:18"
+        ],
+        "source_category": 2,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "4ac5284e444f6c1f12782f438ff8ae70d6e5eaefad9277494d386861de18402c",
+        "related_answer_hash": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+        "question_fingerprint": "6fc4b2b0bcdfd8e0303af3d84fb64de396143e3710806c858d6c3670183f3be6",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-44:q36->q60:control-q48",
+        "source_question_id": "conv-44:q36",
+        "related_question_id": "conv-44:q60",
+        "unrelated_question_id": "conv-44:q48",
+        "source_order": 35,
+        "related_order": 59,
+        "unrelated_order": 47,
+        "shared_evidence_turn_ids": [
+          "D12:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D12:1",
+          "D24:6",
+          "D28:8"
+        ],
+        "related_evidence_turn_ids": [
+          "D12:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:2",
+          "D28:6"
+        ],
+        "source_category": 1,
+        "related_category": 2,
+        "unrelated_category": 2,
+        "source_answer_hash": "148a58f1e7dffc94b5c10a127807bbaf942a59ba30acc055dcec63489f4f460a",
+        "related_answer_hash": "a88c0f72cf5b89a1b20fde89aaa0026444afa70b8ea29e35c8cdfdfa68f1a762",
+        "question_fingerprint": "09f80d86ee3343c56af170b0f8e23c06c1bc6737485d89ee3d5c44b2e1e63e13",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-44:q43->q130:control-q155",
+        "source_question_id": "conv-44:q43",
+        "related_question_id": "conv-44:q130",
+        "unrelated_question_id": "conv-44:q155",
+        "source_order": 42,
+        "related_order": 129,
+        "unrelated_order": 154,
+        "shared_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D26:5",
+          "D6:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:8"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "17261544c36320acb6685f025eaa36ae8453269f7aa1e22682d88b657f038cf3",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "9efa04e7eaf623b1a2069d89704fa162ba8bdf9737383474a2bad553d35f4a7f",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-44:q48->q61:control-q50",
+        "source_question_id": "conv-44:q48",
+        "related_question_id": "conv-44:q61",
+        "unrelated_question_id": "conv-44:q50",
+        "source_order": 47,
+        "related_order": 60,
+        "unrelated_order": 49,
+        "shared_evidence_turn_ids": [
+          "D24:2",
+          "D28:6"
+        ],
+        "source_evidence_turn_ids": [
+          "D24:2",
+          "D28:6"
+        ],
+        "related_evidence_turn_ids": [
+          "D12:1",
+          "D24:2",
+          "D28:6"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:15",
+          "D23:18"
+        ],
+        "source_category": 2,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "57f1ce322dc1075e67c74711896f4a5256878d4339a9cef685615f25a63f85a3",
+        "related_answer_hash": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+        "question_fingerprint": "755bbdf5ea68d0b18049d1dd52129bec37b98776fb9ff039c565cf0757038f8e",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-44:q51->q139:control-q136",
+        "source_question_id": "conv-44:q51",
+        "related_question_id": "conv-44:q139",
+        "unrelated_question_id": "conv-44:q136",
+        "source_order": 50,
+        "related_order": 138,
+        "unrelated_order": 135,
+        "shared_evidence_turn_ids": [
+          "D17:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D16:2",
+          "D17:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D17:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D13:10"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "f4161ac74db3e4528576ec4396d2dc0b04eb9a399affdbf54bcde9ad155a4655",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "a67ea26625f694a479a638d822e5c50e7edbbafecb81bbc57d77799dba031c95",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-44:q52->q78:control-q67",
+        "source_question_id": "conv-44:q52",
+        "related_question_id": "conv-44:q78",
+        "unrelated_question_id": "conv-44:q67",
+        "source_order": 51,
+        "related_order": 77,
+        "unrelated_order": 66,
+        "shared_evidence_turn_ids": [
+          "D9:5"
+        ],
+        "source_evidence_turn_ids": [
+          "D18:10",
+          "D1:2",
+          "D24:1",
+          "D9:5"
+        ],
+        "related_evidence_turn_ids": [
+          "D9:5"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D5:3"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "ae9d0815603a4a092c84c5c972db93adc993d2313fa597f3383f93863589cd14",
+        "related_answer_hash": "8d1a50606e63a1ceda6acf341ec89656b8cc92c0b2ced57c060c5923e59f40fd",
+        "question_fingerprint": "5541db098159e484a912d5c0ef625fd474e71df759b030750e25f4f8f9be05fd",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-44:q55->q135:control-q151",
+        "source_question_id": "conv-44:q55",
+        "related_question_id": "conv-44:q135",
+        "unrelated_question_id": "conv-44:q151",
+        "source_order": 54,
+        "related_order": 134,
+        "unrelated_order": 150,
+        "shared_evidence_turn_ids": [
+          "D13:8"
+        ],
+        "source_evidence_turn_ids": [
+          "D10:7",
+          "D13:8",
+          "D23:14",
+          "D27:12",
+          "D4:21"
+        ],
+        "related_evidence_turn_ids": [
+          "D13:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D23:2"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "a62fad6d8345d15a8f50af3f88b286dd4d3dbae72800f936e471d4dd6485b080",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "9889d150fd90f686d6bd5e8167b0b903662814af52576b4e2432f4a52bcc4c25",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-44:q56->q57:control-q61",
+        "source_question_id": "conv-44:q56",
+        "related_question_id": "conv-44:q57",
+        "unrelated_question_id": "conv-44:q61",
+        "source_order": 55,
+        "related_order": 56,
+        "unrelated_order": 60,
+        "shared_evidence_turn_ids": [
+          "D28:12"
+        ],
+        "source_evidence_turn_ids": [
+          "D28:12"
+        ],
+        "related_evidence_turn_ids": [
+          "D28:12",
+          "D5:5"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D12:1",
+          "D24:2",
+          "D28:6"
+        ],
+        "source_category": 2,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "83be131f25ae7c4b53549a218146e89dda30f95bb3995a11fdf0788ea767d7ec",
+        "related_answer_hash": "9390298f3fb0c5b160498935d79cb139aef28e1c47358b4bbba61862b9c26e59",
+        "question_fingerprint": "b49cbb0edb1cb8fb7833e1d7f360f191a4a706ee9c04bf828513891748dd2034",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-44:q70->q130:control-q155",
+        "source_question_id": "conv-44:q70",
+        "related_question_id": "conv-44:q130",
+        "unrelated_question_id": "conv-44:q155",
+        "source_order": 69,
+        "related_order": 129,
+        "unrelated_order": 154,
+        "shared_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:8"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "0ee3904236acc0057b8602a73126fac5dab490ffd922a3085e6887f1ca971f03",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "3c97e3920f3c040d46d59c1fb86e55d12cfc3f32765f6f8abb01de96f4c7b875",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-44:q115->q116:control-q119",
+        "source_question_id": "conv-44:q115",
+        "related_question_id": "conv-44:q116",
+        "unrelated_question_id": "conv-44:q119",
+        "source_order": 114,
+        "related_order": 115,
+        "unrelated_order": 118,
+        "shared_evidence_turn_ids": [
+          "D26:20"
+        ],
+        "source_evidence_turn_ids": [
+          "D26:20"
+        ],
+        "related_evidence_turn_ids": [
+          "D26:20"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D27:4"
+        ],
+        "source_category": 4,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "0f09377f2e0c98ea52158ae8ea0f6ff00891df15ea27c0a9e5f2154efe0cfd04",
+        "related_answer_hash": "e3093d5d44586fba64dd8dd7660f64b1eb6afd9dcd437cb91fea4e0135d2e16e",
+        "question_fingerprint": "04327e8feddb5c646a36442698258b0bc0c49ae86289b43a1b76e9d45e095faf",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      }
+    ],
+    "conv-47": [
+      {
+        "chain_id": "conv-47:q3->q49:control-q22",
+        "source_question_id": "conv-47:q3",
+        "related_question_id": "conv-47:q49",
+        "unrelated_question_id": "conv-47:q22",
+        "source_order": 2,
+        "related_order": 48,
+        "unrelated_order": 21,
+        "shared_evidence_turn_ids": [
+          "D23:5",
+          "D23:6"
+        ],
+        "source_evidence_turn_ids": [
+          "D1:36",
+          "D21:15",
+          "D23:5",
+          "D23:6"
+        ],
+        "related_evidence_turn_ids": [
+          "D23:5",
+          "D23:6"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D10:2"
+        ],
+        "source_category": 1,
+        "related_category": 2,
+        "unrelated_category": 2,
+        "source_answer_hash": "1b508dc61bdf742d08a06130807c0458ac9556b826d68236f14c6d0b215ed6f3",
+        "related_answer_hash": "6f26f4e879870b0e58228258d5be265add8d815edf8a250464efffa0fa2fd3f7",
+        "question_fingerprint": "7c28cc2a2cc786d6478904b58b458198005874e581c540d6ce435a2f050707f0",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-47:q8->q11:control-q14",
+        "source_question_id": "conv-47:q8",
+        "related_question_id": "conv-47:q11",
+        "unrelated_question_id": "conv-47:q14",
+        "source_order": 7,
+        "related_order": 10,
+        "unrelated_order": 13,
+        "shared_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D6:12"
+        ],
+        "source_category": 3,
+        "related_category": 2,
+        "unrelated_category": 2,
+        "source_answer_hash": "c76e1c8f366279da648fcc12a1bf99355a04257e23f22697ef13ec86c3994953",
+        "related_answer_hash": "2ec8b0bd9142959f26f2d851114e4b9b0502dd72891cd3e89f77dd3a163679a6",
+        "question_fingerprint": "0931712b7bf8f25796b3b6ea9b9d9874415547d8a4c48786f0ee83447d607c27",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-47:q9->q152:control-q188",
+        "source_question_id": "conv-47:q9",
+        "related_question_id": "conv-47:q152",
+        "unrelated_question_id": "conv-47:q188",
+        "source_order": 8,
+        "related_order": 151,
+        "unrelated_order": 187,
+        "shared_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D1:12",
+          "D1:14",
+          "D5:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D30:14"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "eb41e1df31f35dcd0eb88e3925df908c11cf48aa6630fbf0f873cb38552ce201",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "25489162c3240bb56449a1677cc0eba9be2af7b1300e9d4c2f94fddcf1d0652b",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-47:q28->q126:control-q132",
+        "source_question_id": "conv-47:q28",
+        "related_question_id": "conv-47:q126",
+        "unrelated_question_id": "conv-47:q132",
+        "source_order": 27,
+        "related_order": 125,
+        "unrelated_order": 131,
+        "shared_evidence_turn_ids": [
+          "D23:13"
+        ],
+        "source_evidence_turn_ids": [
+          "D13:6",
+          "D23:13"
+        ],
+        "related_evidence_turn_ids": [
+          "D23:13"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:15"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "2aefe1aed3c10e251d29da6bda0eabac589bd545049d8c80b8abaab222a8a8ba",
+        "related_answer_hash": "a495e837faa6ef8369dcd44085535936e5de4a769a314e16d844bbbdda8200ae",
+        "question_fingerprint": "74b729a7ab7bd26576d264cc642070a4c102bcc794125e2624a6d2ba1a1d7f62",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-47:q30->q35:control-q39",
+        "source_question_id": "conv-47:q30",
+        "related_question_id": "conv-47:q35",
+        "unrelated_question_id": "conv-47:q39",
+        "source_order": 29,
+        "related_order": 34,
+        "unrelated_order": 38,
+        "shared_evidence_turn_ids": [
+          "D16:9"
+        ],
+        "source_evidence_turn_ids": [
+          "D16:9"
+        ],
+        "related_evidence_turn_ids": [
+          "D16:9",
+          "D17:22"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D18:1",
+          "D18:7",
+          "D4:36"
+        ],
+        "source_category": 2,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "8fc7204a82eb97f5582e1005efb4f56624db123564846c58a52e839505117fbe",
+        "related_answer_hash": "fc13beefaf6358a3c49ecf34feb00bce0b86622035ef2c6f92efc93ecd8fc16f",
+        "question_fingerprint": "f659ebe70d435ca90d034cdb108972d07ba808df6cf3a7d917b05a36643492a8",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-47:q31->q103:control-q77",
+        "source_question_id": "conv-47:q31",
+        "related_question_id": "conv-47:q103",
+        "unrelated_question_id": "conv-47:q77",
+        "source_order": 30,
+        "related_order": 102,
+        "unrelated_order": 76,
+        "shared_evidence_turn_ids": [
+          "D16:9"
+        ],
+        "source_evidence_turn_ids": [
+          "D16:11",
+          "D16:9"
+        ],
+        "related_evidence_turn_ids": [
+          "D16:9"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D4:14"
+        ],
+        "source_category": 3,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "408c7c5887a0f3905767754f424989b0089c14ac502d7f851d11b31ea2d1baa6",
+        "related_answer_hash": "b9031545c78b4cd6463befd91b7730455b4e301f1210fbbc346b03872f7257e5",
+        "question_fingerprint": "989ca1e398173fbfb8413697d40565c9a696c05d184ecbf4bc83a2b088869853",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-47:q32->q103:control-q77",
+        "source_question_id": "conv-47:q32",
+        "related_question_id": "conv-47:q103",
+        "unrelated_question_id": "conv-47:q77",
+        "source_order": 31,
+        "related_order": 102,
+        "unrelated_order": 76,
+        "shared_evidence_turn_ids": [
+          "D16:9"
+        ],
+        "source_evidence_turn_ids": [
+          "D16:13",
+          "D16:9"
+        ],
+        "related_evidence_turn_ids": [
+          "D16:9"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D4:14"
+        ],
+        "source_category": 2,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "ed344bf32b8ad463e967da5217f2919d5fd32d67ca3f6e0cfc0508a4aed16b80",
+        "related_answer_hash": "b9031545c78b4cd6463befd91b7730455b4e301f1210fbbc346b03872f7257e5",
+        "question_fingerprint": "e0304573314d28298fe85bd4d6e9352903a6b45851778fb79670ac77a94bc763",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-47:q52->q169:control-q163",
+        "source_question_id": "conv-47:q52",
+        "related_question_id": "conv-47:q169",
+        "unrelated_question_id": "conv-47:q163",
+        "source_order": 51,
+        "related_order": 168,
+        "unrelated_order": 162,
+        "shared_evidence_turn_ids": [
+          "D19:7"
+        ],
+        "source_evidence_turn_ids": [
+          "D19:7",
+          "D24:1",
+          "D24:3",
+          "D30:14",
+          "D5:4",
+          "D8:20"
+        ],
+        "related_evidence_turn_ids": [
+          "D19:7"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D16:8"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "8c44a36bfe1f8d4506bd2fbd662903afc44feb2571a7fe6700b5329ccf16fce3",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "1545a6029e76cab31b075cc0c15f4bd959ab07c8125b3c500d0b8a876a143527",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-47:q61->q89:control-q70",
+        "source_question_id": "conv-47:q61",
+        "related_question_id": "conv-47:q89",
+        "unrelated_question_id": "conv-47:q70",
+        "source_order": 60,
+        "related_order": 88,
+        "unrelated_order": 69,
+        "shared_evidence_turn_ids": [
+          "D10:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D10:4",
+          "D29:1",
+          "D29:3"
+        ],
+        "related_evidence_turn_ids": [
+          "D10:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D1:16"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "bd8710f95c853d628125510f189361dc77ef6edb88d03189cbe1031006ef50bd",
+        "related_answer_hash": "4d6178fcbb876f8fed27a359b789152632f2eb2bbbba617475dcd39aa6b855d1",
+        "question_fingerprint": "f5d3c115838bb37d871bbce2c0b5281df8641145ef6f04986b11deb8a8446ad1",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-47:q62->q63:control-q65",
+        "source_question_id": "conv-47:q62",
+        "related_question_id": "conv-47:q63",
+        "unrelated_question_id": "conv-47:q65",
+        "source_order": 61,
+        "related_order": 62,
+        "unrelated_order": 64,
+        "shared_evidence_turn_ids": [
+          "D29:10",
+          "D29:8"
+        ],
+        "source_evidence_turn_ids": [
+          "D29:10",
+          "D29:8"
+        ],
+        "related_evidence_turn_ids": [
+          "D19:14",
+          "D29:10",
+          "D29:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D17:1",
+          "D30:2",
+          "D30:4"
+        ],
+        "source_category": 2,
+        "related_category": 2,
+        "unrelated_category": 2,
+        "source_answer_hash": "65880edc3199d71bce2b6219e30541a1056739cfdfd16bd37098f032f11a4ea5",
+        "related_answer_hash": "10df5849fd7c408eec4bf23ea0528b10b830939b8ff7fb7115a8c76e91c6f58a",
+        "question_fingerprint": "e393e9ba56fc86718ff83657644359f655bad4143ab5b51d974b78b8af4ba7df",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-47:q126->q174:control-q190",
+        "source_question_id": "conv-47:q126",
+        "related_question_id": "conv-47:q174",
+        "unrelated_question_id": "conv-47:q190",
+        "source_order": 125,
+        "related_order": 173,
+        "unrelated_order": 189,
+        "shared_evidence_turn_ids": [
+          "D23:13"
+        ],
+        "source_evidence_turn_ids": [
+          "D23:13"
+        ],
+        "related_evidence_turn_ids": [
+          "D23:13"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D31:22"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "a495e837faa6ef8369dcd44085535936e5de4a769a314e16d844bbbdda8200ae",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "fa05de10d3e5c31c188d1ea9365270a2cd9224f8caf3991c91c3a44047fe5c02",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-47:q142->q143:control-q145",
+        "source_question_id": "conv-47:q142",
+        "related_question_id": "conv-47:q143",
+        "unrelated_question_id": "conv-47:q145",
+        "source_order": 141,
+        "related_order": 142,
+        "unrelated_order": 144,
+        "shared_evidence_turn_ids": [
+          "D29:1",
+          "D29:3"
+        ],
+        "source_evidence_turn_ids": [
+          "D29:1",
+          "D29:3"
+        ],
+        "related_evidence_turn_ids": [
+          "D29:1",
+          "D29:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D29:10"
+        ],
+        "source_category": 4,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "300fb68878a76f7b49aff9a46225a50c8c7aabf33960caa8896abe77d657f659",
+        "related_answer_hash": "4f7b91935cae67094694ab79c78254b4f5437a30b9c4523241c5a15920f78301",
+        "question_fingerprint": "64134f9e7b6cb6e8d81a09cbb49352b94024713c120a84ed53f9300bf5046f4f",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      }
+    ],
+    "conv-48": [
+      {
+        "chain_id": "conv-48:q2->q203:control-q192",
+        "source_question_id": "conv-48:q2",
+        "related_question_id": "conv-48:q203",
+        "unrelated_question_id": "conv-48:q192",
+        "source_order": 1,
+        "related_order": 202,
+        "unrelated_order": 191,
+        "shared_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D1:5",
+          "D2:1",
+          "D6:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D2:20",
+          "D2:22"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "54e83df7f2b085d2e3971c06025932d0ffdab6366bab9fd1007a05e18f425768",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "8fb5f45f81d110bbe492ca9d888fb3157def42374eb26ab94f28391e40434053",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-48:q6->q20:control-q88",
+        "source_question_id": "conv-48:q6",
+        "related_question_id": "conv-48:q20",
+        "unrelated_question_id": "conv-48:q88",
+        "source_order": 5,
+        "related_order": 19,
+        "unrelated_order": 87,
+        "shared_evidence_turn_ids": [
+          "D1:8"
+        ],
+        "source_evidence_turn_ids": [
+          "D1:8"
+        ],
+        "related_evidence_turn_ids": [
+          "D1:8",
+          "D2:24"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D23:18",
+          "D6:10"
+        ],
+        "source_category": 3,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "e4924e7ed6a5446e99df3e6eb83f8ea12ab16519ce3ef29f454eb5731618182a",
+        "related_answer_hash": "64e48a7fc99452dc5d707a83a3b74fa6bb2f4a7a44c5b5b2bed333404ed47ac4",
+        "question_fingerprint": "6aa627b49af922ea93a363cd6772dfc16db6de7c7b3e3dd6a0355a1e15e0bd32",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-48:q9->q113:control-q156",
+        "source_question_id": "conv-48:q9",
+        "related_question_id": "conv-48:q113",
+        "unrelated_question_id": "conv-48:q156",
+        "source_order": 8,
+        "related_order": 112,
+        "unrelated_order": 155,
+        "shared_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D15:29",
+          "D1:15",
+          "D2:3",
+          "D6:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D20:12"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "9d9794e2c60c5513f6dbb82cb861246fac2a0878d27829165404e5d63ffa838a",
+        "related_answer_hash": "02e8dc54671d7368d0c6469560cf4b6bb34c7bdb9ef62cbdecbd7300c6325475",
+        "question_fingerprint": "72a05d2ab47995ab36f65a11270ee44bcc78f954538323902f5f186435fd6d84",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-48:q15->q186:control-q119",
+        "source_question_id": "conv-48:q15",
+        "related_question_id": "conv-48:q186",
+        "unrelated_question_id": "conv-48:q119",
+        "source_order": 14,
+        "related_order": 185,
+        "unrelated_order": 118,
+        "shared_evidence_turn_ids": [
+          "D29:7"
+        ],
+        "source_evidence_turn_ids": [
+          "D12:3",
+          "D29:7",
+          "D2:17",
+          "D2:19"
+        ],
+        "related_evidence_turn_ids": [
+          "D29:7"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D8:2"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "223959755b6c8c4663ec57045af1ec79a494e565e20be5bf123b86516451ec26",
+        "related_answer_hash": "82bd81ea4b0302554165ae91628c0965b68b976a62ecf107c2e79688833f7599",
+        "question_fingerprint": "0646448540e0bedddfe5669b6ebe7a5824be9e6b876948dc67292ec9b8ba803d",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-48:q18->q55:control-q32",
+        "source_question_id": "conv-48:q18",
+        "related_question_id": "conv-48:q55",
+        "unrelated_question_id": "conv-48:q32",
+        "source_order": 17,
+        "related_order": 54,
+        "unrelated_order": 31,
+        "shared_evidence_turn_ids": [
+          "D2:24"
+        ],
+        "source_evidence_turn_ids": [
+          "D2:24"
+        ],
+        "related_evidence_turn_ids": [
+          "D16:6",
+          "D2:24",
+          "D2:28"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D6:8"
+        ],
+        "source_category": 2,
+        "related_category": 2,
+        "unrelated_category": 2,
+        "source_answer_hash": "8a7cd6f5391090efb02800d2989e202913ea6cc1e3391fafc4e4febd56c5b3dd",
+        "related_answer_hash": "7a85eb336ddfa01b5d923d6e187335c7d7386433eb34cd74e16ae84a3a8ef73f",
+        "question_fingerprint": "e16fe1f397b54238a93f7b1c4d920c4c4c7e9c1cf94c854095d3a2dbb6fa70b4",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-48:q27->q193:control-q194",
+        "source_question_id": "conv-48:q27",
+        "related_question_id": "conv-48:q193",
+        "unrelated_question_id": "conv-48:q194",
+        "source_order": 26,
+        "related_order": 192,
+        "unrelated_order": 193,
+        "shared_evidence_turn_ids": [
+          "D4:23"
+        ],
+        "source_evidence_turn_ids": [
+          "D4:23"
+        ],
+        "related_evidence_turn_ids": [
+          "D4:21",
+          "D4:23"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D22:23",
+          "D22:25"
+        ],
+        "source_category": 2,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "287cacf56c4c2fe136c09015a64b7107a08d25d480b950a1a6151511bf8a276d",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "4af097c76f20740880d78a75095f6c34153eafabf9911288741d8e18e28abf25",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-48:q28->q29:control-q76",
+        "source_question_id": "conv-48:q28",
+        "related_question_id": "conv-48:q29",
+        "unrelated_question_id": "conv-48:q76",
+        "source_order": 27,
+        "related_order": 28,
+        "unrelated_order": 75,
+        "shared_evidence_turn_ids": [
+          "D4:33"
+        ],
+        "source_evidence_turn_ids": [
+          "D4:33"
+        ],
+        "related_evidence_turn_ids": [
+          "D4:33"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D27:12"
+        ],
+        "source_category": 2,
+        "related_category": 3,
+        "unrelated_category": 3,
+        "source_answer_hash": "fab841cae6337e406241ff5886a178c63625213aaf5d928341173d377cc0b06a",
+        "related_answer_hash": "c91bd9c288c0a7c5ca1bb807cbd5d89c5ab33764862eb46808417733da2af873",
+        "question_fingerprint": "97465f6d098463d2c39182cf6e3741657a562ce74b9a9853b12ef1092e6dc9ac",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-48:q67->q228:control-q225",
+        "source_question_id": "conv-48:q67",
+        "related_question_id": "conv-48:q228",
+        "unrelated_question_id": "conv-48:q225",
+        "source_order": 66,
+        "related_order": 227,
+        "unrelated_order": 224,
+        "shared_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D22:6"
+        ],
+        "source_category": 2,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "4174323c4720e3fddb6af74e811e230a0098c0d811099e5f31bfbfe6470ae6d5",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "efd4811d7a792c96deb18a69092280196331ace2f7042fcb8114becd635ac5d6",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-48:q71->q87:control-q80",
+        "source_question_id": "conv-48:q71",
+        "related_question_id": "conv-48:q87",
+        "unrelated_question_id": "conv-48:q80",
+        "source_order": 70,
+        "related_order": 86,
+        "unrelated_order": 79,
+        "shared_evidence_turn_ids": [
+          "D23:22"
+        ],
+        "source_evidence_turn_ids": [
+          "D23:22"
+        ],
+        "related_evidence_turn_ids": [
+          "D23:20",
+          "D23:22",
+          "D2:7",
+          "D2:9",
+          "D4:26"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D28:11",
+          "D29:25"
+        ],
+        "source_category": 3,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "19862270946d14ae728dbc8fa89111994a27230958259aac645ac60a0c1f0196",
+        "related_answer_hash": "b9705249c9f5ab5fd19e0f0f81a9a21abe3df9bec64b3810a34cdbb2fb5922df",
+        "question_fingerprint": "12efb496b413a3355ef2a08991262df022c78454c026658be1dfdb825f81d942",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-48:q78->q179:control-q133",
+        "source_question_id": "conv-48:q78",
+        "related_question_id": "conv-48:q179",
+        "unrelated_question_id": "conv-48:q133",
+        "source_order": 77,
+        "related_order": 178,
+        "unrelated_order": 132,
+        "shared_evidence_turn_ids": [
+          "D27:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D27:1",
+          "D29:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D27:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D12:6"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "33ce2939cd61ced49fa6fd11b5ff7afbfba84d3df549558d9c649334eb559407",
+        "related_answer_hash": "3837c741c726fde08e6ad218f256fdabf4cb84fd978d880b611ce3fd84ea4b01",
+        "question_fingerprint": "da51f975cdc8c3a7fa71cc5f1601bb5f550ccfd4ab8107dbf6479b5dc4007ab4",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-48:q83->q86:control-q89",
+        "source_question_id": "conv-48:q83",
+        "related_question_id": "conv-48:q86",
+        "unrelated_question_id": "conv-48:q89",
+        "source_order": 82,
+        "related_order": 85,
+        "unrelated_order": 88,
+        "shared_evidence_turn_ids": [
+          "D4:12"
+        ],
+        "source_evidence_turn_ids": [
+          "D2:11",
+          "D2:13",
+          "D3:6",
+          "D4:12",
+          "D6:10"
+        ],
+        "related_evidence_turn_ids": [
+          "D15:1",
+          "D4:12",
+          "D4:16"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D12:1",
+          "D15:1",
+          "D15:11",
+          "D28:11",
+          "D29:1"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "29b4e97dfde2da3671bbb9ad179fb4684d8c7ce0526f8155f27e01a37ca44418",
+        "related_answer_hash": "b17db6e1f85e51b15468acfe375d361176288d76ad87aa8e7040b73477b7745d",
+        "question_fingerprint": "81d666f0c360fe72fa30b63f3f9ce6a71ee162f71c5fadd91052001ea9140380",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-48:q89->q235:control-q194",
+        "source_question_id": "conv-48:q89",
+        "related_question_id": "conv-48:q235",
+        "unrelated_question_id": "conv-48:q194",
+        "source_order": 88,
+        "related_order": 234,
+        "unrelated_order": 193,
+        "shared_evidence_turn_ids": [
+          "D28:11"
+        ],
+        "source_evidence_turn_ids": [
+          "D12:1",
+          "D15:1",
+          "D15:11",
+          "D28:11",
+          "D29:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D28:11"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D22:23",
+          "D22:25"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "3a3cb73f34f058f798135966796882c7476c619cbde2e1653c469917e7df451e",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "7b9c8b257083844b8b9fe397dc890dcd8fa792c7de471bce892c70578a32560b",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      }
+    ],
+    "conv-49": [
+      {
+        "chain_id": "conv-49:q1->q84:control-q138",
+        "source_question_id": "conv-49:q1",
+        "related_question_id": "conv-49:q84",
+        "unrelated_question_id": "conv-49:q138",
+        "source_order": 0,
+        "related_order": 83,
+        "unrelated_order": 137,
+        "shared_evidence_turn_ids": [
+          "D1:2"
+        ],
+        "source_evidence_turn_ids": [
+          "D18:1",
+          "D18:3",
+          "D1:2",
+          "D1:4",
+          "D22:2"
+        ],
+        "related_evidence_turn_ids": [
+          "D1:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D20:17"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "5bc52e4c7ea7082c1e22869880d3bf4eda10582da54ea42261df5ef45e9ddf31",
+        "related_answer_hash": "8b78c11b01b0827b4e2c7fb61749beae0fe64df8a6ef63d645d467db1c40c5ce",
+        "question_fingerprint": "c132e6f03e44558b832cc8b3646572ff7fd45c1db57db020a100efc70521613d",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-49:q2->q4:control-q15",
+        "source_question_id": "conv-49:q2",
+        "related_question_id": "conv-49:q4",
+        "unrelated_question_id": "conv-49:q15",
+        "source_order": 1,
+        "related_order": 3,
+        "unrelated_order": 14,
+        "shared_evidence_turn_ids": [
+          "D1:2",
+          "D1:4"
+        ],
+        "source_evidence_turn_ids": [
+          "D18:1",
+          "D18:2",
+          "D18:3",
+          "D1:2",
+          "D1:4"
+        ],
+        "related_evidence_turn_ids": [
+          "D1:2",
+          "D1:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D22:12",
+          "D23:15",
+          "D3:3",
+          "D5:5"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "05c88e61be9feb21784f0f228c74a79b3338786673b5fe8b150291c730c71f87",
+        "related_answer_hash": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3",
+        "question_fingerprint": "040d92a7a5a55d6696a2921c77af5574044c30bcd4bacf32ac3888bba0144dc0",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-49:q9->q85:control-q120",
+        "source_question_id": "conv-49:q9",
+        "related_question_id": "conv-49:q85",
+        "unrelated_question_id": "conv-49:q120",
+        "source_order": 8,
+        "related_order": 84,
+        "unrelated_order": 119,
+        "shared_evidence_turn_ids": [
+          "D1:16"
+        ],
+        "source_evidence_turn_ids": [
+          "D1:14",
+          "D1:16",
+          "D8:13",
+          "D8:14"
+        ],
+        "related_evidence_turn_ids": [
+          "D1:16"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D12:2"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "7e93d1ffa9d4941f0a3d1601659da60e010348f12819652370f54196ecf1611c",
+        "related_answer_hash": "541ed1bb5ccd24ba751a6c93a3ceb30df878866d1b6bd6e78e3af20820bdc065",
+        "question_fingerprint": "c49d0abb2ecc8e8513d2d744fba3d523d46478e24e46f7b20dd0189dff83a0a8",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-49:q12->q65:control-q55",
+        "source_question_id": "conv-49:q12",
+        "related_question_id": "conv-49:q65",
+        "unrelated_question_id": "conv-49:q55",
+        "source_order": 11,
+        "related_order": 64,
+        "unrelated_order": 54,
+        "shared_evidence_turn_ids": [
+          "D12:1",
+          "D14:1",
+          "D2:6",
+          "D7:2"
+        ],
+        "source_evidence_turn_ids": [
+          "D10:6",
+          "D12:1",
+          "D13:2",
+          "D14:1",
+          "D15:1",
+          "D16:3",
+          "D17:3",
+          "D24:12",
+          "D24:14",
+          "D24:20",
+          "D25:1",
+          "D25:3",
+          "D2:6",
+          "D3:4",
+          "D5:5",
+          "D6:2",
+          "D7:12",
+          "D7:2",
+          "D8:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D12:1",
+          "D14:1",
+          "D2:6",
+          "D7:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D11:2",
+          "D3:1",
+          "D9:2"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "5dcaeac110b7a3a9180b586d19715ef2296b05698e2cd4bf2128de7577df0ec1",
+        "related_answer_hash": "090dbf54a58fef07d2038e1c17c2329691091a4338e8017e3047cff32478bc80",
+        "question_fingerprint": "8e90ef4324b8117c9dec7c15590349cfa3c5ea89c1024b20ac415e300f9740b1",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-49:q21->q44:control-q66",
+        "source_question_id": "conv-49:q21",
+        "related_question_id": "conv-49:q44",
+        "unrelated_question_id": "conv-49:q66",
+        "source_order": 20,
+        "related_order": 43,
+        "unrelated_order": 65,
+        "shared_evidence_turn_ids": [
+          "D7:2"
+        ],
+        "source_evidence_turn_ids": [
+          "D14:12",
+          "D2:9",
+          "D3:1",
+          "D3:3",
+          "D3:5",
+          "D4:10",
+          "D5:9",
+          "D7:12",
+          "D7:2",
+          "D7:3",
+          "D7:5",
+          "D8:1",
+          "D8:12",
+          "D8:5",
+          "D8:7",
+          "D8:8",
+          "D9:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D12:1",
+          "D2:6",
+          "D7:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D16:16",
+          "D16:18",
+          "D16:20"
+        ],
+        "source_category": 3,
+        "related_category": 3,
+        "unrelated_category": 3,
+        "source_answer_hash": "6b90b21a9d14244c056b5b333b753f71d93eb05cf67a0a8969afc91053758f51",
+        "related_answer_hash": "b60d1274144bed25a81c3bae91416a6529927d968f27790e98a78b5f3be161ae",
+        "question_fingerprint": "a3dc4ab756c6948797d5cadffd30edc1f08128ed2dc50f6ea41a5a181b2c4a96",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-49:q23->q71:control-q80",
+        "source_question_id": "conv-49:q23",
+        "related_question_id": "conv-49:q71",
+        "unrelated_question_id": "conv-49:q80",
+        "source_order": 22,
+        "related_order": 70,
+        "unrelated_order": 79,
+        "shared_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D21:1",
+          "D5:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D23:23"
+        ],
+        "source_category": 2,
+        "related_category": 2,
+        "unrelated_category": 2,
+        "source_answer_hash": "629a2aa8cdb444c1ecce3a9cec0e064dc4da8d2d21c41a4ebb1c4f2b827c0463",
+        "related_answer_hash": "f616153aafe53b1902b06016e58fe534aa5193d041c28f66d1e9eaa481fef1cf",
+        "question_fingerprint": "acec228e2c44060fdb017d0f02df72678591d4a9c5f2b3166809ef0b35a7a409",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-49:q38->q105:control-q110",
+        "source_question_id": "conv-49:q38",
+        "related_question_id": "conv-49:q105",
+        "unrelated_question_id": "conv-49:q110",
+        "source_order": 37,
+        "related_order": 104,
+        "unrelated_order": 109,
+        "shared_evidence_turn_ids": [
+          "D8:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D10:2",
+          "D11:1",
+          "D18:6",
+          "D3:2",
+          "D7:4",
+          "D8:1",
+          "D8:7"
+        ],
+        "related_evidence_turn_ids": [
+          "D8:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D8:26"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "1d3c8e47fdeffe6941febc1ebd4f4055be477f0c2f1f66bd1234cc2843116a94",
+        "related_answer_hash": "ee3ac5d39669db78da94a8696383f5f54be969e0de78426fb0cf66cbb408add5",
+        "question_fingerprint": "e9e3bd58eb7fd106e060c56b3214e9695f422205ebb44eb9c685150e01e01bbe",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-49:q51->q82:control-q83",
+        "source_question_id": "conv-49:q51",
+        "related_question_id": "conv-49:q82",
+        "unrelated_question_id": "conv-49:q83",
+        "source_order": 50,
+        "related_order": 81,
+        "unrelated_order": 82,
+        "shared_evidence_turn_ids": [
+          "D1:14"
+        ],
+        "source_evidence_turn_ids": [
+          "D1:14",
+          "D1:6",
+          "D25:10",
+          "D25:8",
+          "D4:8",
+          "D6:1",
+          "D8:30",
+          "D9:6"
+        ],
+        "related_evidence_turn_ids": [
+          "D10:8",
+          "D11:8",
+          "D16:23",
+          "D18:7",
+          "D1:14",
+          "D24:19",
+          "D24:21",
+          "D2:10",
+          "D2:11",
+          "D2:14",
+          "D8:18"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D10:6",
+          "D13:2",
+          "D13:4",
+          "D16:17",
+          "D16:23",
+          "D18:8"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "5c3e0e38cd3811dd4d6d5d178439a7a1f996d1070abba09112f61c6211e2b8de",
+        "related_answer_hash": "df468d00c9d2932ad31773fe5e70327421149d12aa6f690e247365d0ae90a0df",
+        "question_fingerprint": "85a6ac678105952cf67a3901f12bca7ba6955b6c1fa8ccbd09d234fd7aa9fcde",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-49:q57->q180:control-q179",
+        "source_question_id": "conv-49:q57",
+        "related_question_id": "conv-49:q180",
+        "unrelated_question_id": "conv-49:q179",
+        "source_order": 56,
+        "related_order": 179,
+        "unrelated_order": 178,
+        "shared_evidence_turn_ids": [
+          "D14:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D11:15",
+          "D14:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D14:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D13:14"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "7907432089168ea39916c3c3500531c600f9053fad7041828d736ca8adc66c46",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "b93d8d0aff5f921e7e83ab431e49da7870312b8c30f2c698af78cb3b3a7f04dd",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-49:q63->q64:control-q67",
+        "source_question_id": "conv-49:q63",
+        "related_question_id": "conv-49:q64",
+        "unrelated_question_id": "conv-49:q67",
+        "source_order": 62,
+        "related_order": 63,
+        "unrelated_order": 66,
+        "shared_evidence_turn_ids": [
+          "D14:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D14:1",
+          "D14:2",
+          "D17:2",
+          "D3:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D14:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D16:10"
+        ],
+        "source_category": 1,
+        "related_category": 2,
+        "unrelated_category": 2,
+        "source_answer_hash": "b6026cb9eff517d7ca1f25c15567fd4a6a23ff7ddec8bda3c57a6c3e8a9afe3b",
+        "related_answer_hash": "86760515d7bc920ea5692697673f0ec3765f5d0982baa3b7b83b2a702545b49f",
+        "question_fingerprint": "91f2ba54618c66f5a3ecb2857e2c5dfd24971dc32c753d0f63b62c7e894963f3",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-49:q82->q195:control-q162",
+        "source_question_id": "conv-49:q82",
+        "related_question_id": "conv-49:q195",
+        "unrelated_question_id": "conv-49:q162",
+        "source_order": 81,
+        "related_order": 194,
+        "unrelated_order": 161,
+        "shared_evidence_turn_ids": [
+          "D24:19"
+        ],
+        "source_evidence_turn_ids": [
+          "D10:8",
+          "D11:8",
+          "D16:23",
+          "D18:7",
+          "D1:14",
+          "D24:19",
+          "D24:21",
+          "D2:10",
+          "D2:11",
+          "D2:14",
+          "D8:18"
+        ],
+        "related_evidence_turn_ids": [
+          "D24:19"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D3:4"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "df468d00c9d2932ad31773fe5e70327421149d12aa6f690e247365d0ae90a0df",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "fe6f47ea2e017c14a2382b195e6137bc274b3f3fe0c7828b073c68949babb2ac",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-49:q153->q195:control-q162",
+        "source_question_id": "conv-49:q153",
+        "related_question_id": "conv-49:q195",
+        "unrelated_question_id": "conv-49:q162",
+        "source_order": 152,
+        "related_order": 194,
+        "unrelated_order": 161,
+        "shared_evidence_turn_ids": [
+          "D24:19"
+        ],
+        "source_evidence_turn_ids": [
+          "D24:19"
+        ],
+        "related_evidence_turn_ids": [
+          "D24:19"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D3:4"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "ca3142d55e008e17dc28e394d0777daa87a18017b128963c747fc706f0dcad3f",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "25660bea403b4841755360f9becbca0934cd8848663c235d79d1ebf5c3e34c45",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      }
+    ],
+    "conv-50": [
+      {
+        "chain_id": "conv-50:q3->q73:control-q127",
+        "source_question_id": "conv-50:q3",
+        "related_question_id": "conv-50:q73",
+        "unrelated_question_id": "conv-50:q127",
+        "source_order": 2,
+        "related_order": 72,
+        "unrelated_order": 126,
+        "shared_evidence_turn_ids": [
+          "D2:10"
+        ],
+        "source_evidence_turn_ids": [
+          "D2:10"
+        ],
+        "related_evidence_turn_ids": [
+          "D2:10"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:19"
+        ],
+        "source_category": 2,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "e6c1d31d48934e82bc052ba60040b5b3de41ba7d05cee9ab0fd7eb054e7dd695",
+        "related_answer_hash": "4e9394ca65be987340b7b706f24c2890bbd3150daef896135dae7820f5194f5c",
+        "question_fingerprint": "d179780b24d6c9d6e5ff4a08e7b4ccf74eeb4f5925dfee40e03f477979fe405e",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-50:q22->q93:control-q152",
+        "source_question_id": "conv-50:q22",
+        "related_question_id": "conv-50:q93",
+        "unrelated_question_id": "conv-50:q152",
+        "source_order": 21,
+        "related_order": 92,
+        "unrelated_order": 151,
+        "shared_evidence_turn_ids": [
+          "D12:11"
+        ],
+        "source_evidence_turn_ids": [
+          "D12:11",
+          "D27:1"
+        ],
+        "related_evidence_turn_ids": [
+          "D12:11"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D30:1"
+        ],
+        "source_category": 3,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "17e935eecc9d33c8077818bf6a04dd616eb0b8fdc40be1fd1bd8f730321f9ef0",
+        "related_answer_hash": "0cd295e5b41b399679fafaee2668b87c5564a344d1127b8e68e1f31e2bd03d27",
+        "question_fingerprint": "e234275d2edb8cadcef93e040262a44d248e2ec3f40840386a69c89563d197bf",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-50:q24->q48:control-q34",
+        "source_question_id": "conv-50:q24",
+        "related_question_id": "conv-50:q48",
+        "unrelated_question_id": "conv-50:q34",
+        "source_order": 23,
+        "related_order": 47,
+        "unrelated_order": 33,
+        "shared_evidence_turn_ids": [
+          "D3:12"
+        ],
+        "source_evidence_turn_ids": [
+          "D13:3",
+          "D3:12",
+          "D4:5",
+          "D5:5"
+        ],
+        "related_evidence_turn_ids": [
+          "D22:1",
+          "D3:12"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:1",
+          "D17:1"
+        ],
+        "source_category": 1,
+        "related_category": 1,
+        "unrelated_category": 1,
+        "source_answer_hash": "c996a07800597f310b159450cb8aa17fb93cea3b9ac9b7de89aaf1daef392373",
+        "related_answer_hash": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3",
+        "question_fingerprint": "96018c895a16c9c4f70c55623e8cc1098e6d31cac243f2074711adb841ddb1ef",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-50:q30->q58:control-q44",
+        "source_question_id": "conv-50:q30",
+        "related_question_id": "conv-50:q58",
+        "unrelated_question_id": "conv-50:q44",
+        "source_order": 29,
+        "related_order": 57,
+        "unrelated_order": 43,
+        "shared_evidence_turn_ids": [
+          "D27:2"
+        ],
+        "source_evidence_turn_ids": [
+          "D27:2",
+          "D5:11",
+          "D5:9",
+          "D8:8"
+        ],
+        "related_evidence_turn_ids": [
+          "D27:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D21:1"
+        ],
+        "source_category": 1,
+        "related_category": 2,
+        "unrelated_category": 2,
+        "source_answer_hash": "22b08743e53b7d5d3bba8c49d642ed3731b6eb0431df949097f8ca7fe9ab5120",
+        "related_answer_hash": "25f3aeb51f1cc784d9d0bcc166bd876f80678d5528c3e5db0e627a3991ab8fea",
+        "question_fingerprint": "c5cec2d3c1dfff3dba14879f6fa9943a9a1299d60797e685da3ed4d40679d07e",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-50:q31->q197:control-q191",
+        "source_question_id": "conv-50:q31",
+        "related_question_id": "conv-50:q197",
+        "unrelated_question_id": "conv-50:q191",
+        "source_order": 30,
+        "related_order": 196,
+        "unrelated_order": 190,
+        "shared_evidence_turn_ids": [
+          "D28:40"
+        ],
+        "source_evidence_turn_ids": [
+          "D10:11",
+          "D28:40",
+          "D2:10"
+        ],
+        "related_evidence_turn_ids": [
+          "D28:40"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D25:17"
+        ],
+        "source_category": 1,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "002a9fef38218bbe1f8246f9498b51f8bdce90c017e933bdfbefe0f02a0bb656",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "1ef0567cfb4a3093eeedf5615102e7a6b7bd51df2fc9dbbe7d1717559770a154",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-50:q36->q109:control-q122",
+        "source_question_id": "conv-50:q36",
+        "related_question_id": "conv-50:q109",
+        "unrelated_question_id": "conv-50:q122",
+        "source_order": 35,
+        "related_order": 108,
+        "unrelated_order": 121,
+        "shared_evidence_turn_ids": [
+          "D17:6"
+        ],
+        "source_evidence_turn_ids": [
+          "D17:6"
+        ],
+        "related_evidence_turn_ids": [
+          "D17:6"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D23:16"
+        ],
+        "source_category": 2,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "23ba1150dabe236be8af0763a0b465992292275292fc5f0c7a611cb53a750e30",
+        "related_answer_hash": "3c66157844fa8ce7e9b67b0022383d7709ba2b30f8306d3c9b2eceb2cd91e4dc",
+        "question_fingerprint": "07607fc7e9545379695143d81dc8e30d57cc7fa57747eaefe0a2c36d58fb3962",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-50:q48->q49:control-q68",
+        "source_question_id": "conv-50:q48",
+        "related_question_id": "conv-50:q49",
+        "unrelated_question_id": "conv-50:q68",
+        "source_order": 47,
+        "related_order": 48,
+        "unrelated_order": 67,
+        "shared_evidence_turn_ids": [
+          "D22:1"
+        ],
+        "source_evidence_turn_ids": [
+          "D22:1",
+          "D3:12"
+        ],
+        "related_evidence_turn_ids": [
+          "D22:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D28:1"
+        ],
+        "source_category": 1,
+        "related_category": 2,
+        "unrelated_category": 2,
+        "source_answer_hash": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3",
+        "related_answer_hash": "3f7a2a0b4e96291c14673f54b5e743395e3269dc4e0bacf7b98b814ec56cada1",
+        "question_fingerprint": "e60d6700a820e8f68cc683053a89666b25420675fb615208f3d99ec03e6a468e",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-50:q52->q126:control-q98",
+        "source_question_id": "conv-50:q52",
+        "related_question_id": "conv-50:q126",
+        "unrelated_question_id": "conv-50:q98",
+        "source_order": 51,
+        "related_order": 125,
+        "unrelated_order": 97,
+        "shared_evidence_turn_ids": [
+          "D24:5"
+        ],
+        "source_evidence_turn_ids": [
+          "D15:2",
+          "D24:5"
+        ],
+        "related_evidence_turn_ids": [
+          "D24:5"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D13:11"
+        ],
+        "source_category": 2,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "870085d710c877f838fc13101d30e424359c2e2c813836b5e1346891f262ec10",
+        "related_answer_hash": "1bd2343784909c9a46f038bc7f173e22a94043f44c89be5fcf192a80069bfc97",
+        "question_fingerprint": "65d974df23117f9a323837b62af615e0d00af1240b61c15955d831a5fcbd442a",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-50:q59->q133:control-q99",
+        "source_question_id": "conv-50:q59",
+        "related_question_id": "conv-50:q133",
+        "unrelated_question_id": "conv-50:q99",
+        "source_order": 58,
+        "related_order": 132,
+        "unrelated_order": 98,
+        "shared_evidence_turn_ids": [
+          "D25:12"
+        ],
+        "source_evidence_turn_ids": [
+          "D12:2",
+          "D12:4",
+          "D25:12",
+          "D26:6"
+        ],
+        "related_evidence_turn_ids": [
+          "D25:12"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:6"
+        ],
+        "source_category": 1,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "abe975d582e9c3e153271529966c6b8ceeab092479e48add8597848336d425a8",
+        "related_answer_hash": "e6ed866db7ec9338ed58f5902d8792437fc1f78e443a1e81430902f52180434a",
+        "question_fingerprint": "fdb63e8bda3dd466f62af41f5f7611440bf1b495525729df54094eb165179034",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-50:q80->q81:control-q131",
+        "source_question_id": "conv-50:q80",
+        "related_question_id": "conv-50:q81",
+        "unrelated_question_id": "conv-50:q131",
+        "source_order": 79,
+        "related_order": 80,
+        "unrelated_order": 130,
+        "shared_evidence_turn_ids": [
+          "D5:11"
+        ],
+        "source_evidence_turn_ids": [
+          "D5:11"
+        ],
+        "related_evidence_turn_ids": [
+          "D5:11"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D25:4"
+        ],
+        "source_category": 4,
+        "related_category": 4,
+        "unrelated_category": 4,
+        "source_answer_hash": "ac78949ef6ee025e77e9e20805724afdb4c5a357db8559d381671e334abfbb65",
+        "related_answer_hash": "7c4f767879978539fadea9b33378079607bfda860c5fb464b0044271b6c3d46c",
+        "question_fingerprint": "710d1da19b225b57513026c37caabdf8180cf24750da893c0b0d0bacd54eb867",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      },
+      {
+        "chain_id": "conv-50:q104->q175:control-q183",
+        "source_question_id": "conv-50:q104",
+        "related_question_id": "conv-50:q175",
+        "unrelated_question_id": "conv-50:q183",
+        "source_order": 103,
+        "related_order": 174,
+        "unrelated_order": 182,
+        "shared_evidence_turn_ids": [
+          "D16:14"
+        ],
+        "source_evidence_turn_ids": [
+          "D16:14"
+        ],
+        "related_evidence_turn_ids": [
+          "D16:14"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D21:4"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "5633c9b8af6d089859afcbec42fdc03f8c407aaba9668218b433bd4959911465",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "c8e25ebbed365373abbf26f44a26f44b5048f5c3cc40895cb91657403432e122",
+        "downstream_order": [
+          "related",
+          "unrelated"
+        ]
+      },
+      {
+        "chain_id": "conv-50:q145->q195:control-q183",
+        "source_question_id": "conv-50:q145",
+        "related_question_id": "conv-50:q195",
+        "unrelated_question_id": "conv-50:q183",
+        "source_order": 144,
+        "related_order": 194,
+        "unrelated_order": 182,
+        "shared_evidence_turn_ids": [
+          "D28:8"
+        ],
+        "source_evidence_turn_ids": [
+          "D28:8"
+        ],
+        "related_evidence_turn_ids": [
+          "D28:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D21:4"
+        ],
+        "source_category": 4,
+        "related_category": 5,
+        "unrelated_category": 5,
+        "source_answer_hash": "0785fe8babd845b2e24942bdb71afbac56867412fae3930de494dc14b9938858",
+        "related_answer_hash": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "question_fingerprint": "12416acbed6524b868bc5e4d41b9437c4b6f44730cecb49fc037e5b7acce8e18",
+        "downstream_order": [
+          "unrelated",
+          "related"
+        ]
+      }
+    ]
+  },
+  "chain_counts": {
+    "conv-26": 12,
+    "conv-30": 12,
+    "conv-41": 12,
+    "conv-42": 12,
+    "conv-43": 12,
+    "conv-44": 12,
+    "conv-47": 12,
+    "conv-48": 12,
+    "conv-49": 12,
+    "conv-50": 12
+  }
+}
