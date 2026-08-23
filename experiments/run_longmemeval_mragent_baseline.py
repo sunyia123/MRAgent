@@ -143,6 +143,18 @@ def _configure_runtime(turn_policy: str) -> None:
     config.MODEL = config.CHOOSE_MODEL = config.RE_MODEL = MODEL_ID
     config.MODEL_NAME = "deepseekv4flash"
     config.MODEL_TEMPERATURE = TEMPERATURE
+    # common.config is imported before _configure_siliconflow mutates the
+    # environment, so apply the fixed provider mode to the live module too.
+    config.LLM_DISABLE_THINKING = True
+
+
+def _consecutive_api_failures(path: Path) -> int:
+    count = 0
+    for row in reversed(jsonl_rows(path)):
+        if row.get("status") != "failed":
+            break
+        count += 1
+    return count
 
 
 def _task_result(
@@ -264,6 +276,7 @@ def run(
         "turn_policy": turn_policy,
         "model_id": MODEL_ID,
         "temperature": TEMPERATURE,
+        "disable_thinking": True,
         "lm_rewrite_batch": 1,
         "question_type_visible_online": False,
     }
@@ -331,7 +344,7 @@ def run(
             }
             append_jsonl(output_root / "failures.jsonl", failure)
             failures.append(failure)
-            if repeated_count >= 2:
+            if repeated_count >= 2 or _consecutive_api_failures(usage_path) >= 5:
                 break
     status = "complete" if len(complete) == len(tasks) and not failures else "incomplete"
     atomic_json(
