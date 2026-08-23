@@ -84,7 +84,7 @@ def test_locomo_report_does_not_claim_expansion_without_validated_execution(
         "reader": {"cached": False},
         "selected_memory_ids": [],
         "expanded_memory_ids": [],
-        "metrics": {"rule_expansion_candidate_hit": None},
+        "metrics": {"rule_expansion_candidate_hit": None, "answer_f1": 1.0},
         "artifact_trace": {"matched_rules": []},
     }
     conditions = {
@@ -130,6 +130,7 @@ def test_locomo_report_does_not_claim_expansion_without_validated_execution(
     assert "匹配到已验证 combine 规则的目标任务：0" in report
     assert "实际发生候选扩展的目标任务：0" in report
     assert "候选扩展研究问题不能从本次结果识别" in report
+    assert "以 conversation 为聚类单位的 Bootstrap 区间" in report
 
 
 def test_cross_dataset_report_contains_required_research_metadata(tmp_path):

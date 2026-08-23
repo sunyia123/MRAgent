@@ -6,6 +6,7 @@ from pathlib import Path
 from statistics import mean
 from typing import Any, Mapping, Sequence
 
+from experience_control.reporting.formal_statistics import paired_bootstrap_interval
 from experience_control.reporting.contextual_longmemeval import _atomic_markdown
 from experience_control.selection.token_counter import fixed_token_count
 from experiments.ablation_registry import LOCOMO_CONDITIONS
@@ -42,6 +43,60 @@ def _member_reselection(rows: Sequence[Mapping[str, Any]], condition_id: str, la
         selected = set(row["conditions"][condition_id]["matched"]["selected_memory_ids"])
         values.extend(memory_id in selected for memory_id in ids)
     return _accuracy(values)
+
+
+def _cluster_interval_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
+    lines = [
+        "| 条件（相对不写回） | 条件匹配 Accuracy 差 [95% CI] | 条件化迁移差 [95% CI] | 选择性迁移差 [95% CI] |",
+        "|---|---:|---:|---:|",
+    ]
+    for condition in LOCOMO_CONDITIONS:
+        if condition.condition_id == "no_writeback":
+            continue
+        available = [
+            row for row in rows if condition.condition_id in row["conditions"]
+        ]
+        clusters = [str(row["conversation_id"]) for row in available]
+        method = [row["conditions"][condition.condition_id] for row in available]
+        baseline = [row["conditions"]["no_writeback"] for row in available]
+        matched = paired_bootstrap_interval(
+            [float(value["matched"]["judge"]["correct"]) for value in method],
+            [float(value["matched"]["judge"]["correct"]) for value in baseline],
+            clusters=clusters,
+        )
+        conditional = paired_bootstrap_interval(
+            [
+                float(value["matched"]["judge"]["correct"])
+                - float(value["mismatched"]["judge"]["correct"])
+                for value in method
+            ],
+            [
+                float(value["matched"]["judge"]["correct"])
+                - float(value["mismatched"]["judge"]["correct"])
+                for value in baseline
+            ],
+            clusters=clusters,
+        )
+        selective = paired_bootstrap_interval(
+            [
+                float(value["matched"]["judge"]["correct"])
+                - float(value["unrelated"]["judge"]["correct"])
+                for value in method
+            ],
+            [
+                float(value["matched"]["judge"]["correct"])
+                - float(value["unrelated"]["judge"]["correct"])
+                for value in baseline
+            ],
+            clusters=clusters,
+        )
+        lines.append(
+            f"| {condition.display_name} | {matched['estimate']:.4f} "
+            f"[{matched['lower']:.4f}, {matched['upper']:.4f}] | "
+            f"{conditional['estimate']:.4f} [{conditional['lower']:.4f}, {conditional['upper']:.4f}] | "
+            f"{selective['estimate']:.4f} [{selective['lower']:.4f}, {selective['upper']:.4f}] |"
+        )
+    return lines
 
 
 def _cost_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
@@ -155,7 +210,7 @@ def write_locomo_conditional_report(
         f"Prompt 版本：`{config['prompt_versions']}`  ",
         f"失败记录：{len(failures)}",
         "",
-        "| 实验设计 | 条件匹配 Accuracy | 条件不匹配 Accuracy | 无关 Accuracy | 条件化迁移差 | 选择性迁移差 | helpful 重选率 | misleading 再选率 |",
+        "| 实验设计 | 匹配 Acc/F1 | 不匹配 Acc/F1 | 无关 Acc/F1 | 条件化迁移差 | 选择性迁移差 | helpful 重选率 | misleading 再选率 |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for condition in LOCOMO_CONDITIONS:
@@ -174,6 +229,18 @@ def write_locomo_conditional_report(
             row["conditions"][condition.condition_id]["unrelated"]["judge"]["correct"]
             for row in condition_rows
         )
+        matched_f1 = mean(
+            float(row["conditions"][condition.condition_id]["matched"]["metrics"]["answer_f1"])
+            for row in condition_rows
+        )
+        mismatched_f1 = mean(
+            float(row["conditions"][condition.condition_id]["mismatched"]["metrics"]["answer_f1"])
+            for row in condition_rows
+        )
+        unrelated_f1 = mean(
+            float(row["conditions"][condition.condition_id]["unrelated"]["metrics"]["answer_f1"])
+            for row in condition_rows
+        )
         conditional = mean(
             _delta(row, condition.condition_id, "matched")
             - _delta(row, condition.condition_id, "mismatched")
@@ -185,8 +252,9 @@ def write_locomo_conditional_report(
             for row in condition_rows
         )
         lines.append(
-            f"| {condition.display_name} (n={len(condition_rows)}) | {_format(matched)} | {_format(mismatched)} | "
-            f"{_format(unrelated)} | {conditional:.4f} | {selective:.4f} | "
+            f"| {condition.display_name} (n={len(condition_rows)}) | {_format(matched)} / {matched_f1:.4f} | "
+            f"{_format(mismatched)} / {mismatched_f1:.4f} | {_format(unrelated)} / {unrelated_f1:.4f} | "
+            f"{conditional:.4f} | {selective:.4f} | "
             f"{_format(_member_reselection(condition_rows, condition.condition_id, 'helpful'))} | "
             f"{_format(_member_reselection(condition_rows, condition.condition_id, 'misleading'))} |"
         )
@@ -245,6 +313,16 @@ def write_locomo_conditional_report(
             f"- Reader 内容缓存命中率：{_format(_accuracy(reader_cache))}",
             f"- Judge 内容缓存命中率：{_format(_accuracy(judge_cache))}",
             f"- Reviewer 内容缓存命中率：{_format(_accuracy(reviewer_cache))}",
+            *(
+                (
+                    "",
+                    "## 以 conversation 为聚类单位的 Bootstrap 区间",
+                    "",
+                    *_cluster_interval_table(rows),
+                )
+                if len(conversations) == expected_conversations and not failures
+                else ()
+            ),
             "",
             "## 典型案例与失败类型",
             "",
