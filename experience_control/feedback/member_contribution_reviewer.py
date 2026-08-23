@@ -166,7 +166,9 @@ Rationale: one concise trajectory-grounded explanation
             max_retries=self.max_parse_retries,
             retry_instruction=lambda error: (
                 f"The previous response could not be parsed: {error}\n"
-                "Return one fixed section for every selected memory ID and no other sections."
+                "Return one fixed section for each of these selected memory IDs, "
+                f"including unreferenced memories: {', '.join(expected)}. "
+                "Do not omit any listed ID and do not add other sections."
             ),
         )
         return MemberContributionReview(

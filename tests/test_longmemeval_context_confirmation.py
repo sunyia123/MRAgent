@@ -13,6 +13,7 @@ from experiments.run_longmemeval_member_attribution import (
     STRATA,
     deletion_effect_label,
     freeze_attribution_manifest,
+    register_equivalent_attribution_rows,
 )
 import experiments.run_longmemeval_member_attribution as attribution_module
 from experiments.run_longmemeval_context_mvp import build_task_brief
@@ -212,3 +213,46 @@ Rationale: no demonstrated effect
     assert len((runner.output_root / "results.jsonl").read_text(encoding="utf-8").splitlines()) == 12
     assert len((runner.output_root / "interventions.jsonl").read_text(encoding="utf-8").splitlines()) == 24
     assert "100.00%" in (tmp_path / "final.md").read_text(encoding="utf-8")
+
+
+def test_repair_reregisters_only_complete_source_tasks(tmp_path):
+    source = tmp_path / "source"
+    target = tmp_path / "target"
+    source.mkdir()
+    complete = {
+        "task_id": "q1",
+        "status": "complete",
+        "review": {},
+        "interventions": [],
+    }
+    incomplete_review = {"task_id": "q2", "review": {}}
+    for name, rows in {
+        "results.jsonl": [complete],
+        "reviews.jsonl": [{"task_id": "q1", "review": {}}, incomplete_review],
+        "interventions.jsonl": [
+            {"task_id": "q1", "plan_id": "q1:d1"},
+            {"task_id": "q2", "plan_id": "q2:d1"},
+        ],
+    }.items():
+        (source / name).write_text(
+            "\n".join(json.dumps(row) for row in rows) + "\n",
+            encoding="utf-8",
+        )
+    register_equivalent_attribution_rows(
+        source,
+        target,
+        source_commit="a" * 40,
+        repair_commit="b" * 40,
+    )
+    copied_results = [
+        json.loads(line)
+        for line in (target / "results.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    copied_reviews = [
+        json.loads(line)
+        for line in (target / "reviews.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert [row["task_id"] for row in copied_results] == ["q1"]
+    assert [row["task_id"] for row in copied_reviews] == ["q1"]
+    assert copied_results[0]["cache_replay"] is True
+    assert copied_results[0]["equivalence_verified"] is True

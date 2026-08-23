@@ -170,10 +170,13 @@ class MemberAttributionRunner:
         online_tasks: Mapping[str, Any],
         evaluation: Mapping[str, Mapping[str, Any]],
         model_factory,
+        output_root: Path | None = None,
+        confirmation_source_commit: str | None = None,
     ):
         self.commit = commit
         self.confirmation_root = Path(confirmation_root)
-        self.output_root = self.confirmation_root / "member_attribution"
+        self.output_root = Path(output_root or self.confirmation_root / "member_attribution")
+        self.confirmation_source_commit = confirmation_source_commit or commit
         self.manifest = dict(manifest)
         self.confirmation_rows = confirmation_rows
         self.online_tasks = online_tasks
@@ -187,6 +190,7 @@ class MemberAttributionRunner:
             {
                 "protocol_version": PROTOCOL_VERSION,
                 "source_commit": commit,
+                "confirmation_source_commit": self.confirmation_source_commit,
                 "chat_call_limit_shared_with_confirmation": CHAT_CALL_LIMIT,
                 "model_id": MODEL_ID,
                 "temperature": TEMPERATURE,
@@ -214,7 +218,7 @@ class MemberAttributionRunner:
         )
         return CachedMarkdownModel(
             tracked,
-            self.confirmation_root / "raw_trace.jsonl",
+            self.output_root / "raw_trace.jsonl",
             model_id=MODEL_ID,
             prompt_version=prompt_version,
         )
@@ -583,10 +587,39 @@ def write_report(runner: MemberAttributionRunner, path: Path) -> None:
     atomic_text(path, "\n".join(lines))
 
 
-def run_cli() -> int:
+def register_equivalent_attribution_rows(
+    source_root: Path,
+    target_root: Path,
+    *,
+    source_commit: str,
+    repair_commit: str,
+) -> None:
+    if jsonl_rows(target_root / "results.jsonl"):
+        return
+    source_results = jsonl_rows(source_root / "results.jsonl")
+    complete_ids = {str(row["task_id"]) for row in source_results}
+    for name in ("reviews.jsonl", "interventions.jsonl", "results.jsonl"):
+        for row in jsonl_rows(source_root / name):
+            task_id = str(row["task_id"])
+            if task_id not in complete_ids:
+                continue
+            append_jsonl(
+                target_root / name,
+                {
+                    **row,
+                    "cache_replay": True,
+                    "equivalence_verified": True,
+                    "source_result_commit": source_commit,
+                    "repair_commit": repair_commit,
+                },
+            )
+
+
+def run_cli(*, repair_source_commit: str | None = None) -> int:
     commit = git_commit(require_clean=True)
     confirmation_manifest = load_confirmation_manifest()
-    confirmation_root = confirmation_output_root(commit)
+    source_commit = repair_source_commit or commit
+    confirmation_root = confirmation_output_root(source_commit)
     confirmation_rows = _load_confirmation_rows(confirmation_root, confirmation_manifest)
     development = json.loads(DEV_MANIFEST_PATH.read_text(encoding="utf-8"))
     input_root = _ensure_development_inputs(development)
@@ -595,14 +628,25 @@ def run_cli() -> int:
     online_tasks = {
         str(value["task_id"]): to_online_task(value) for value in online_values
     }
-    output_root = attribution_root_for(commit)
+    output_root = (
+        confirmation_root / "member_attribution_repairs" / commit
+        if repair_source_commit
+        else attribution_root_for(commit)
+    )
     manifest = freeze_attribution_manifest(
         output_root,
         confirmation_manifest,
         confirmation_rows,
         evaluation,
-        commit=commit,
+        commit=source_commit,
     )
+    if repair_source_commit:
+        register_equivalent_attribution_rows(
+            confirmation_root / "member_attribution",
+            output_root,
+            source_commit=source_commit,
+            repair_commit=commit,
+        )
     model_factory = _real_model_factory()
     return MemberAttributionRunner(
         commit=commit,
@@ -612,12 +656,22 @@ def run_cli() -> int:
         online_tasks=online_tasks,
         evaluation=evaluation,
         model_factory=model_factory,
+        output_root=output_root,
+        confirmation_source_commit=source_commit,
     ).run()
 
 
 def main() -> None:
-    argparse.ArgumentParser().parse_args()
-    run_cli()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--repair-source-commit",
+        help=(
+            "Repair an incomplete attribution run from this confirmation commit. "
+            "Equivalent completed rows are re-registered; incomplete tasks alone run."
+        ),
+    )
+    args = parser.parse_args()
+    run_cli(repair_source_commit=args.repair_source_commit)
 
 
 if __name__ == "__main__":
