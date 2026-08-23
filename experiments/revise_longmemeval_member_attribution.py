@@ -386,6 +386,11 @@ class MemberAttributionRevision:
                         None if new_item is None else new_item.evidence_sufficient
                     ),
                     "revised_confidence": None if new_item is None else new_item.confidence,
+                    "judge_before": observation["validation_evidence"]["judge_before"],
+                    "judge_after": observation["validation_evidence"]["judge_after"],
+                    "f1_before": observation["validation_evidence"]["f1_before"],
+                    "f1_after": observation["validation_evidence"]["f1_after"],
+                    "rationale": observation["validation_evidence"]["rationale"],
                 }
             )
         changed = [
@@ -499,6 +504,20 @@ class MemberAttributionRevision:
             f"| 旧 Prompt | {old['n']} | {metric(old['accuracy'])} | {metric(old['macro_f1'])} | {metric(old['balanced_accuracy'])} |",
             f"| 修订 Prompt | {revised['n']} | {metric(revised['accuracy'])} | {metric(revised['macro_f1'])} | {metric(revised['balanced_accuracy'])} |",
             "",
+            "### 修订 Reviewer 混淆矩阵",
+            "",
+            "| 实际 \\ 预测 | helpful | no clear effect | misleading |",
+            "|---|---:|---:|---:|",
+            *[
+                f"| {actual} | "
+                + " | ".join(
+                    str(revised["confusion"].get(actual, {}).get(predicted, 0))
+                    for predicted in LABELS
+                )
+                + " |"
+                for actual in LABELS
+            ],
+            "",
             f"旧删除定义发生标签变化或转为 inconclusive：{comparison['old_definition_changed_or_became_inconclusive']} / {coverage['total']}。",
             "",
             "## 置信度",
@@ -525,6 +544,19 @@ class MemberAttributionRevision:
                 f"{row['revised_reviewer'] or '—'} | {row['revised_evidence_sufficient']} | "
                 f"{row['revised_confidence'] if row['revised_confidence'] is not None else '—'} |"
             )
+        conflicts = [
+            row for row in comparison["per_member"] if row["verdict"] == "inconclusive"
+        ]
+        lines.extend(("", "## 典型冲突案例", ""))
+        if conflicts:
+            for row in conflicts[:5]:
+                lines.append(
+                    f"- `{row['task_id']}` / `{row['memory_id']}`：Judge "
+                    f"{int(row['judge_before'])}→{int(row['judge_after'])}，F1 "
+                    f"{row['f1_before']:.4f}→{row['f1_after']:.4f}；{row['rationale']}"
+                )
+        else:
+            lines.append("- 无。")
         atomic_text(self.report_path, "\n".join(lines))
 
     def run(self) -> int:

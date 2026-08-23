@@ -35,22 +35,36 @@ def assess_delete_effect(
         raise ValueError("F1 tolerance must be non-negative")
     delta = deletion_f1 - baseline_f1
     if baseline_correct and not deletion_correct:
-        verdict, label, rationale = (
-            "supported",
-            "helpful",
-            "Deleting the member changed the task from correct to wrong.",
-        )
+        if delta > tolerance:
+            verdict, label, rationale = (
+                "inconclusive",
+                None,
+                "Judge changed from correct to wrong while F1 materially increased.",
+            )
+        else:
+            verdict, label, rationale = (
+                "supported",
+                "helpful",
+                "Deleting the member changed the task from correct to wrong.",
+            )
     elif not baseline_correct and deletion_correct:
-        verdict, label, rationale = (
-            "supported",
-            "misleading",
-            "Deleting the member changed the task from wrong to correct.",
-        )
-    elif not baseline_correct and not deletion_correct and abs(delta) <= tolerance:
+        if delta < -tolerance:
+            verdict, label, rationale = (
+                "inconclusive",
+                None,
+                "Judge changed from wrong to correct while F1 materially decreased.",
+            )
+        else:
+            verdict, label, rationale = (
+                "supported",
+                "misleading",
+                "Deleting the member changed the task from wrong to correct.",
+            )
+    elif abs(delta) <= tolerance:
         verdict, label, rationale = (
             "supported",
             "no clear effect",
-            "Both answers were wrong and the F1 change stayed within the fixed tolerance.",
+            "Judge was unchanged and the F1 change stayed within the fixed tolerance.",
         )
     else:
         verdict, label, rationale = (

@@ -85,11 +85,31 @@ def test_revised_delete_effect_uses_judge_flips_and_tri_state_coverage():
         deletion_correct=False,
         deletion_f1=0.40,
     )
+    both_correct_no_effect = assess_delete_effect(
+        baseline_correct=True,
+        baseline_f1=0.90,
+        deletion_correct=True,
+        deletion_f1=0.91,
+    )
+    conflicting_flip = assess_delete_effect(
+        baseline_correct=True,
+        baseline_f1=0.20,
+        deletion_correct=False,
+        deletion_f1=0.80,
+    )
 
     assert (helpful.verdict, helpful.label) == ("supported", "helpful")
     assert (misleading.verdict, misleading.label) == ("supported", "misleading")
     assert (no_effect.verdict, no_effect.label) == ("supported", "no clear effect")
     assert (uncertain.verdict, uncertain.label) == ("inconclusive", None)
+    assert (both_correct_no_effect.verdict, both_correct_no_effect.label) == (
+        "supported",
+        "no clear effect",
+    )
+    assert (conflicting_flip.verdict, conflicting_flip.label) == (
+        "inconclusive",
+        None,
+    )
 
 
 def test_contribution_agreement_compares_with_majority_and_random_baselines():
