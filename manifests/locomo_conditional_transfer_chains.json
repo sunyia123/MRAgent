@@ -18,6 +18,23 @@
     "mismatched_rule": "shares source evidence, different answer, not a rewrite, different deterministic ContextState signature",
     "unrelated_rule": "does not share source evidence and is matched by context, category, length, and sequence position"
   },
+  "mechanism_subset": {
+    "selection_rule": "first two frozen chains per development conversation and first frozen chain per unseen test conversation in source manifest order; fixed before method results",
+    "chain_ids": [
+      "conv-26:q8->matched-q12:mismatch-q11:unrelated-q16",
+      "conv-26:q16->matched-q39:mismatch-q36:unrelated-q33",
+      "conv-30:q6->matched-q87:mismatch-q9:unrelated-q101",
+      "conv-30:q10->matched-q70:mismatch-q29:unrelated-q69",
+      "conv-41:q7->matched-q170:mismatch-q35:unrelated-q186",
+      "conv-42:q10->matched-q31:mismatch-q80:unrelated-q48",
+      "conv-43:q7->matched-q12:mismatch-q78:unrelated-q10",
+      "conv-44:q1->matched-q30:mismatch-q8:unrelated-q36",
+      "conv-47:q7->matched-q79:mismatch-q11:unrelated-q128",
+      "conv-48:q2->matched-q203:mismatch-q10:unrelated-q192",
+      "conv-49:q8->matched-q61:mismatch-q73:unrelated-q46",
+      "conv-50:q4->matched-q188:mismatch-q159:unrelated-q189"
+    ]
+  },
   "development_conversations": [
     "conv-26",
     "conv-30"

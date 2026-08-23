@@ -212,12 +212,23 @@ def build_rule_branches(
 
 def load_transfer_manifest(path: Path = TRANSFER_MANIFEST) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8"))
+    all_chain_ids = {
+        str(chain["chain_id"])
+        for chains in value.get("chains", {}).values()
+        for chain in chains
+    }
+    mechanism_ids = tuple(
+        str(item)
+        for item in value.get("mechanism_subset", {}).get("chain_ids", ())
+    )
     if (
         value.get("dataset") != "LoCoMo"
         or value.get("manifest_version") != 2
         or value.get("status") != "frozen_before_method_results"
         or tuple(value.get("development_conversations", ())) != ("conv-26", "conv-30")
         or len(value.get("unseen_test_conversations", ())) != 8
+        or not mechanism_ids
+        or not set(mechanism_ids).issubset(all_chain_ids)
     ):
         raise ValueError("invalid frozen LoCoMo conditional-transfer manifest")
     return value
@@ -298,6 +309,14 @@ class LoCoMoConditionalRuleRunner:
                 for conversation in self.conversations
             }
         }
+        self.mechanism_subset_chain_ids = frozenset(
+            str(value)
+            for value in transfer_manifest.get("mechanism_subset", {}).get(
+                "chain_ids", ()
+            )
+        )
+        if not self.mechanism_subset_chain_ids:
+            raise ValueError("LoCoMo manifest must freeze a mechanism subset")
         required = {
             chain[key]
             for conversation in self.conversations
@@ -835,6 +854,12 @@ class LoCoMoConditionalRuleRunner:
             selected_ids,
             source_correct=bool(source_result["judge"]["correct"]),
         )
+        if str(chain["chain_id"]) not in self.mechanism_subset_chain_ids:
+            branches = tuple(
+                branch
+                for branch in branches
+                if branch.condition_id != "unconditional_rules"
+            )
         target_ids = {
             "matched": str(chain["matched_question_id"]),
             "mismatched": str(chain["mismatched_question_id"]),

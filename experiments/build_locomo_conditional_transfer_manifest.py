@@ -206,6 +206,14 @@ def build_manifest(
     missing = [key for key, values in chains.items() if not values]
     if missing:
         raise ValueError(f"no context-matched/mismatched transfer chain for: {missing}")
+    mechanism_subset = [
+        chain["chain_id"]
+        for conversation_id in development["ids"]
+        for chain in chains[conversation_id][:2]
+    ] + [
+        chains[conversation_id][0]["chain_id"]
+        for conversation_id in test["ids"]
+    ]
     value = {
         "manifest_version": 2,
         "dataset": "LoCoMo",
@@ -222,6 +230,10 @@ def build_manifest(
             "matched_rule": "shares source evidence, different answer, not a rewrite, same deterministic ContextState signature",
             "mismatched_rule": "shares source evidence, different answer, not a rewrite, different deterministic ContextState signature",
             "unrelated_rule": "does not share source evidence and is matched by context, category, length, and sequence position",
+        },
+        "mechanism_subset": {
+            "selection_rule": "first two frozen chains per development conversation and first frozen chain per unseen test conversation in source manifest order; fixed before method results",
+            "chain_ids": mechanism_subset,
         },
         "development_conversations": list(development["ids"]),
         "unseen_test_conversations": list(test["ids"]),

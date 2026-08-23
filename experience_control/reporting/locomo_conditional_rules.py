@@ -30,6 +30,8 @@ def _delta(row: Mapping[str, Any], condition_id: str, target: str) -> float:
 def _member_reselection(rows: Sequence[Mapping[str, Any]], condition_id: str, label: str):
     values = []
     for row in rows:
+        if condition_id not in row["conditions"]:
+            continue
         ids = {
             item["memory_id"]
             for item in row["source_review"]["member_attributions"]
@@ -157,33 +159,36 @@ def write_locomo_conditional_report(
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for condition in LOCOMO_CONDITIONS:
+        condition_rows = [
+            row for row in rows if condition.condition_id in row["conditions"]
+        ]
         matched = _accuracy(
             row["conditions"][condition.condition_id]["matched"]["judge"]["correct"]
-            for row in rows
+            for row in condition_rows
         )
         mismatched = _accuracy(
             row["conditions"][condition.condition_id]["mismatched"]["judge"]["correct"]
-            for row in rows
+            for row in condition_rows
         )
         unrelated = _accuracy(
             row["conditions"][condition.condition_id]["unrelated"]["judge"]["correct"]
-            for row in rows
+            for row in condition_rows
         )
         conditional = mean(
             _delta(row, condition.condition_id, "matched")
             - _delta(row, condition.condition_id, "mismatched")
-            for row in rows
+            for row in condition_rows
         )
         selective = mean(
             _delta(row, condition.condition_id, "matched")
             - _delta(row, condition.condition_id, "unrelated")
-            for row in rows
+            for row in condition_rows
         )
         lines.append(
-            f"| {condition.display_name} | {_format(matched)} | {_format(mismatched)} | "
+            f"| {condition.display_name} (n={len(condition_rows)}) | {_format(matched)} | {_format(mismatched)} | "
             f"{_format(unrelated)} | {conditional:.4f} | {selective:.4f} | "
-            f"{_format(_member_reselection(rows, condition.condition_id, 'helpful'))} | "
-            f"{_format(_member_reselection(rows, condition.condition_id, 'misleading'))} |"
+            f"{_format(_member_reselection(condition_rows, condition.condition_id, 'helpful'))} | "
+            f"{_format(_member_reselection(condition_rows, condition.condition_id, 'misleading'))} |"
         )
 
     expansion_hits = [

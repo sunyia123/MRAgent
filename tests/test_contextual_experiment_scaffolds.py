@@ -88,6 +88,20 @@ def test_locomo_manifest_requires_shared_evidence_with_matched_and_mismatched_co
     )
 
 
+def test_frozen_locomo_manifest_has_result_blind_mechanism_subset():
+    manifest = json.loads(
+        Path(__file__).parents[1]
+        .joinpath("manifests", "locomo_conditional_transfer_chains.json")
+        .read_text(encoding="utf-8")
+    )
+    selected = manifest["mechanism_subset"]["chain_ids"]
+    assert len(selected) == 12
+    assert selected[:2] == [
+        chain["chain_id"] for chain in manifest["chains"]["conv-26"][:2]
+    ]
+    assert "fixed before method results" in manifest["mechanism_subset"]["selection_rule"]
+
+
 def test_locomo_branches_share_one_rule_proposal_and_only_change_local_use_policy():
     validated = replace(_rule(), status="validated", support_count=1)
     branches = {branch.condition_id: branch for branch in build_rule_branches(
@@ -162,6 +176,7 @@ def test_locomo_runner_does_not_load_evaluation_labels_during_construction(tmp_p
     manifest = {
         "development_conversations": ["conv-26"],
         "unseen_test_conversations": [],
+        "mechanism_subset": {"chain_ids": ["chain-1"]},
         "chains": {
             "conv-26": [
                 {
