@@ -98,6 +98,7 @@ def _time_scores(
 class HybridRetrievalResult:
     pool: CandidatePool
     prompt_bundles: tuple[MemoryBundle, ...]
+    ranked_bundles: tuple[MemoryBundle, ...]
     highest_chunk_ids: tuple[str, ...]
     parent_vector_scores: tuple[float, ...]
     parent_bm25_scores: tuple[float, ...]
@@ -171,12 +172,12 @@ class HybridRetriever:
         for ranks in route_ranks.values():
             for index, rank in ranks.items():
                 rrf_scores[index] += 1.0 / (self.rrf_k + rank)
-        order = sorted(
+        full_order = sorted(
             range(len(chunked.bundles)),
             key=lambda index: (-rrf_scores[index], index),
-        )[: self.candidate_k]
-        candidates = []
-        for index in order:
+        )
+        ranked_bundles = []
+        for index in full_order:
             scores = {
                 "vector": parent_vector[index],
                 "bm25": parent_bm25[index],
@@ -186,9 +187,10 @@ class HybridRetriever:
             for route, ranks in route_ranks.items():
                 if index in ranks:
                     scores[f"{route}_rank"] = float(ranks[index])
-            candidates.append(
+            ranked_bundles.append(
                 replace(prompt_bundles[index], retrieval_scores=scores)
             )
+        candidates = ranked_bundles[: self.candidate_k]
         pool = CandidatePool(
             task_id=task_id,
             candidates=tuple(candidates),
@@ -199,6 +201,7 @@ class HybridRetriever:
         return HybridRetrievalResult(
             pool=pool,
             prompt_bundles=tuple(prompt_bundles),
+            ranked_bundles=tuple(ranked_bundles),
             highest_chunk_ids=tuple(highest_chunk_ids),
             parent_vector_scores=tuple(parent_vector),
             parent_bm25_scores=tuple(parent_bm25),

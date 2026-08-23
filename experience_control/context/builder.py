@@ -1,16 +1,18 @@
 from __future__ import annotations
 
-from typing import Mapping
+from typing import TYPE_CHECKING, Mapping
 
-from adapters.context.base import ContextAdapter
 from experience_control.core.context import ContextState, Scalar
 from experience_control.core.models import OnlineTask
+
+if TYPE_CHECKING:
+    from adapters.context.base import ContextAdapter
 
 
 class ContextBuilder:
     """Build one leak-free task context with deterministic dataset adapters."""
 
-    def __init__(self, adapter: ContextAdapter):
+    def __init__(self, adapter: "ContextAdapter"):
         self.adapter = adapter
 
     def build(

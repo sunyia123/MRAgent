@@ -255,6 +255,7 @@ def call_markdown_with_parse_retries(
     temperature: float,
     max_retries: int = 2,
     max_attempts: int | None = None,
+    retry_instruction: Callable[[Exception], str] | None = None,
 ) -> ParsedMarkdown[ParsedT]:
     """Call a Markdown role, retrying only contract parsing failures."""
     if not 0 <= max_retries <= 2:
@@ -278,15 +279,20 @@ def call_markdown_with_parse_retries(
             return ParsedMarkdown(parser(raw), tuple(attempts))
         except MarkdownParseError as exc:
             errors.append(str(exc))
+            repair_message = (
+                retry_instruction(exc)
+                if retry_instruction is not None
+                else (
+                    "上一条输出无法按约定读取："
+                    f"{exc}\n请修正格式，只重新输出要求的中文 Markdown 字段。"
+                )
+            )
             messages.extend(
                 [
                     {"role": "assistant", "content": raw},
                     {
                         "role": "user",
-                        "content": (
-                            "上一条输出无法按约定读取："
-                            f"{exc}\n请修正格式，只重新输出要求的中文 Markdown 字段。"
-                        ),
+                        "content": repair_message,
                     },
                 ]
             )

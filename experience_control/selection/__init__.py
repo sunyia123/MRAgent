@@ -35,6 +35,18 @@ from experience_control.selection.set_control_verifier import (
 )
 from experience_control.selection.set_selector import SetSelectionRun, SetSelector
 from experience_control.selection.set_verifier import SetVerificationRun, SetVerifier
+from experience_control.selection.contextual_set_selector import (
+    ContextualSetSelectionRun,
+    ContextualSetSelector,
+)
+from experience_control.selection.contextual_set_verifier import (
+    ContextualSetVerificationRun,
+    ContextualSetVerifier,
+)
+from experience_control.selection.relation_blind_set_control import (
+    RelationBlindSetControl,
+    RelationBlindSetRun,
+)
 
 __all__ = [
     "MarkdownParseError",
@@ -64,4 +76,10 @@ __all__ = [
     "SetSelector",
     "SetVerificationRun",
     "SetVerifier",
+    "ContextualSetSelectionRun",
+    "ContextualSetSelector",
+    "ContextualSetVerificationRun",
+    "ContextualSetVerifier",
+    "RelationBlindSetControl",
+    "RelationBlindSetRun",
 ]
