@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -296,6 +297,17 @@ def test_relation_attribution_stops_after_two_identical_system_failures(
         runner.run()
 
     assert calls == ["q1", "q2"]
+    status = json.loads(
+        (tmp_path / "attribution" / "tasks" / "q2" / "status.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    progress = json.loads(
+        (tmp_path / "attribution" / "progress.json").read_text(encoding="utf-8")
+    )
+    assert status["status"] == "incomplete"
+    assert progress["status"] == "incomplete_failures_require_repair"
+    assert progress["last_successful_task"] is None
 
 
 def test_locomo_stops_after_two_identical_system_failures(tmp_path, monkeypatch):
@@ -329,3 +341,14 @@ def test_locomo_stops_after_two_identical_system_failures(tmp_path, monkeypatch)
         runner.run()
 
     assert calls == [("conv-26", "c1"), ("conv-26", "c2")]
+    status = json.loads(
+        (tmp_path / "locomo" / "tasks" / "c2" / "status.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    progress = json.loads(
+        (tmp_path / "locomo" / "progress.json").read_text(encoding="utf-8")
+    )
+    assert status["status"] == "incomplete"
+    assert progress["status"] == "incomplete_failures_require_repair"
+    assert progress["last_successful_task"] is None

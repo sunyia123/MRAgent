@@ -130,7 +130,15 @@ def test_formal_method_paths_reuse_one_contextual_selection(tmp_path, monkeypatc
         "contextual_verifier": SequenceModel([VERIFICATION]),
         "relation_blind_verifier": SequenceModel([BLIND]),
         "relation_blind_batch": SequenceModel([BLIND]),
-        "reader": SequenceModel([READER] * 5),
+        "reader": SequenceModel(
+            [
+                "Answer: May\nUsed experience IDs: None\nRationale: no history was selected.",
+                "Answer: May\nUsed experience IDs: M1, M2, M3\nRationale: the retrieved set supports May.",
+                "Answer: May\nUsed experience IDs: M3\nRationale: the baseline selected M3.",
+                READER,
+                "Answer: May\nUsed experience IDs: M1, M2\nRationale: the set supports May.",
+            ]
+        ),
     }
 
     def model_factory(task_id, role):

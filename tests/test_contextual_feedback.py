@@ -158,6 +158,7 @@ def test_contextual_reviewer_uses_one_call_for_all_members_and_relations():
     assert len(review.member_attributions) == 2
     assert len(review.proposed_rules) == 1
     assert "gold answers" in model.calls[0][0][0]["content"]
+    assert "When did Alice finish?" in model.calls[0][0][1]["content"]
 
 
 def test_rule_proposer_normalizes_ids_and_rejects_full_qa_leakage():
@@ -184,6 +185,23 @@ def test_rule_proposer_normalizes_ids_and_rejects_full_qa_leakage():
     with pytest.raises(ValueError, match="forbidden"):
         proposer.propose(
             leaked,
+            task_id="q1",
+            selected_memory_ids=("M1", "M2"),
+            locale="en-US",
+            forbidden_texts=("finished in May",),
+        )
+    leaked_rule = replace(
+        review,
+        proposed_rules=(
+            replace(
+                review.proposed_rules[0],
+                task_scope=("finished in May",),
+            ),
+        ),
+    )
+    with pytest.raises(ValueError, match="forbidden"):
+        proposer.propose(
+            leaked_rule,
             task_id="q1",
             selected_memory_ids=("M1", "M2"),
             locale="en-US",

@@ -22,7 +22,7 @@ from experience_control.selection.common import (
 
 
 PROMPT_VERSION = "set-contribution-reviewer-v1"
-CONTEXTUAL_PROMPT_VERSION = "contextual-set-contribution-reviewer-v1"
+CONTEXTUAL_PROMPT_VERSION = "contextual-set-contribution-reviewer-v2"
 REVIEW_LABELS = {"有帮助", "无明显作用", "造成误导"}
 CONFIDENCE_LABELS = {"高", "中", "低"}
 RELATION_TYPES = {"combine_with", "prefer_over", "avoid_for"}
@@ -328,6 +328,7 @@ class SetContributionReviewer:
             "reviewer",
             locale=locale,
             values={
+                "question": task.question,
                 "context": (
                     render_context(context)
                     if flags.include_context_state

@@ -16,7 +16,7 @@ from experience_control.selection.contextual_set_selector import ContextualSetSe
 from experience_control.selection.set_parser import parse_set_verification
 
 
-PROMPT_VERSION = "contextual-set-verifier-v1"
+PROMPT_VERSION = "contextual-set-verifier-v2"
 
 
 @dataclass(frozen=True)
@@ -103,9 +103,10 @@ class ContextualSetVerifier:
             values={
                 "question": task.question,
                 "context": render_context(context),
-                "initial_set": "\n".join(
-                    f"- {memory_id}" for memory_id in base.result.selected_memory_ids
-                ) or "- None",
+                "initial_set": "\n\n".join(
+                    render_memory_card(bundle, locale=context.language)
+                    for bundle in base.selected_bundles
+                ) or ("- 无" if context.language == "zh-CN" else "- None"),
                 "initial_relations": relation_text,
                 "unselected_candidates": "\n\n".join(
                     render_memory_card(bundle, locale=context.language)

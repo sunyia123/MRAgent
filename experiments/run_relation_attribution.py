@@ -24,6 +24,7 @@ from experience_control.evaluation import (
     answer_f1,
 )
 from experience_control.feedback import (
+    CONTEXTUAL_PROMPT_VERSION,
     ContentCachedSetContributionReviewer,
     ReviewFeatures,
     RuleUpdatePolicy,
@@ -32,7 +33,11 @@ from experience_control.feedback import (
 from experience_control.pipeline import ContextualSelectionPipeline
 from experience_control.prompts.concepts import CONCEPT_CONTRACT_VERSION
 from experience_control.prompts.contracts import PROMPT_CONTRACT_VERSION
-from experience_control.reader import ContentCachedReader, FixedReader
+from experience_control.reader import (
+    CONTEXTUAL_READER_PROMPT_VERSION,
+    ContentCachedReader,
+    FixedReader,
+)
 from experience_control.reporting.relation_attribution import (
     write_relation_attribution_report,
 )
@@ -49,6 +54,7 @@ from experience_control.selection.contextual_set_selector import (
     ContextualSetSelector,
 )
 from experience_control.selection.contextual_set_verifier import (
+    PROMPT_VERSION as VERIFIER_PROMPT_VERSION,
     ContextualSetVerifier,
 )
 from experience_control.storage import CachedMarkdownModel
@@ -155,8 +161,8 @@ class AttributionConfig:
     max_parse_retries: int = 2
     effect_threshold: float = 0.01
     max_addition_candidates: int = 1
-    reviewer_prompt_version: str = "contextual-set-contribution-reviewer-v1"
-    reader_prompt_version: str = "contextual-fixed-reader-v1"
+    reviewer_prompt_version: str = CONTEXTUAL_PROMPT_VERSION
+    reader_prompt_version: str = CONTEXTUAL_READER_PROMPT_VERSION
     judge_prompt_version: str = "judge-markdown-v1"
 
     def to_dict(self) -> dict[str, object]:
@@ -442,7 +448,7 @@ class RelationAttributionRunner:
                     self._model(
                         task.task_id,
                         f"mechanism_{condition_id}_unused_verifier",
-                        "contextual-set-verifier-v1",
+                        VERIFIER_PROMPT_VERSION,
                     )
                 ),
                 candidate_k=pool.candidate_k,
@@ -785,11 +791,46 @@ class RelationAttributionRunner:
             artifacts[f"{prefix}/metrics.json"] = intervention["metrics"]
         return artifacts
 
+    def _write_progress(
+        self,
+        *,
+        status: str,
+        completed: int,
+        failed: int,
+        last_successful_task: str | None,
+        current_task: str | None,
+        started_at: float,
+    ) -> None:
+        expected = len(self.audit_manifest["ids"])
+        atomic_json(
+            self.output_root / "progress.json",
+            {
+                "status": status,
+                "stage": "LongMemEval member-relation attribution",
+                "completed": completed,
+                "failed": failed,
+                "expected": expected,
+                "progress": completed / max(expected, 1),
+                "last_successful_task": last_successful_task,
+                "current_task": current_task,
+                "elapsed_seconds": perf_counter() - started_at,
+                "config_hash": self.config_hash,
+                "git_commit": self.commit,
+            },
+        )
+
     def run(self, *, limit: int | None = None) -> int:
+        started_at = perf_counter()
         path = self.output_root / "results.jsonl"
-        existing = {str(row["task_id"]): row for row in jsonl_rows(path)}
-        if any(row.get("config_hash") != self.config_hash for row in existing.values()):
-            raise ValueError("attribution results mix configurations")
+        existing_rows = jsonl_rows(path)
+        existing = {str(row["task_id"]): row for row in existing_rows}
+        if len(existing) != len(existing_rows) or any(
+            row.get("protocol") != PROTOCOL
+            or row.get("git_commit") != self.commit
+            or row.get("config_hash") != self.config_hash
+            for row in existing_rows
+        ):
+            raise ValueError("attribution results mix tasks, commits, protocols, or configurations")
         pending = [task_id for task_id in self.audit_manifest["ids"] if task_id not in existing]
         if limit is not None:
             pending = pending[:limit]
@@ -797,7 +838,24 @@ class RelationAttributionRunner:
         failures = []
         repeated_signature = None
         repeated_count = 0
+        last_success = next(reversed(existing), None)
+        self._write_progress(
+            status="running",
+            completed=len(existing),
+            failed=0,
+            last_successful_task=last_success,
+            current_task=pending[0] if pending else None,
+            started_at=started_at,
+        )
         for task_id in pending:
+            self._write_progress(
+                status="running",
+                completed=len(existing) + completed,
+                failed=len(failures),
+                last_successful_task=last_success,
+                current_task=task_id,
+                started_at=started_at,
+            )
             try:
                 row = self._run_task(task_id)
                 task_root = write_task_artifacts(
@@ -818,6 +876,7 @@ class RelationAttributionRunner:
                     {"status": "complete", "task_id": task_id},
                 )
                 completed += 1
+                last_success = task_id
                 repeated_signature = None
                 repeated_count = 0
                 write_relation_attribution_report(
@@ -837,13 +896,19 @@ class RelationAttributionRunner:
                 )
                 repeated_signature = signature
                 failure = {
+                    "status": "incomplete",
                     "task_id": task_id,
                     "git_commit": self.commit,
                     "config_hash": self.config_hash,
                     "error_type": type(error).__name__,
                     "error": str(error),
+                    "last_successful_task": last_success,
                 }
                 append_jsonl(self.output_root / "failures.jsonl", failure)
+                atomic_json(
+                    self.output_root / "tasks" / safe_task_name(task_id) / "status.json",
+                    failure,
+                )
                 failures.append(failure)
                 if repeated_count >= 2:
                     record_change(
@@ -854,9 +919,24 @@ class RelationAttributionRunner:
                         detail=f"Attribution stopped after repeated {signature[0]} at {task_id}",
                     )
                     break
+        complete_count = len(existing) + completed
+        self._write_progress(
+            status=(
+                "incomplete_failures_require_repair"
+                if failures
+                else "complete"
+                if complete_count == len(self.audit_manifest["ids"])
+                else "paused"
+            ),
+            completed=complete_count,
+            failed=len(failures),
+            last_successful_task=last_success,
+            current_task=None,
+            started_at=started_at,
+        )
         if failures:
             raise RuntimeError("relation attribution has isolated failures")
-        if len(existing) + completed == len(self.audit_manifest["ids"]):
+        if complete_count == len(self.audit_manifest["ids"]):
             write_relation_attribution_report(
                 output_root=self.output_root,
                 report_path=REPORT_PATH,

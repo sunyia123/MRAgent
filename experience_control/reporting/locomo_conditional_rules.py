@@ -85,7 +85,12 @@ def write_locomo_conditional_report(
     if len(hashes) != 1 or len(commits) != 1:
         raise ValueError("LoCoMo report input mixes commits or configurations")
     config = rows[0]["config"]
-    failures = jsonl_rows(output_root / "failures.jsonl")
+    completed_chain_ids = {str(row["chain_id"]) for row in rows}
+    failures = [
+        failure
+        for failure in jsonl_rows(output_root / "failures.jsonl")
+        if str(failure.get("chain_id")) not in completed_chain_ids
+    ]
     source_rule_counts = [len(row["source_rules"]) for row in rows]
     rule_tokens = [
         fixed_token_count(json.dumps(row["source_rules"], ensure_ascii=False))

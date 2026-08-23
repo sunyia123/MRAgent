@@ -1,3 +1,4 @@
+from experience_control.core.context import ContextState
 from experience_control.core.models import MemoryBundle, TaskBrief
 from experience_control.reader.fixed import FixedReader
 
@@ -47,3 +48,25 @@ def test_fixed_reader_retries_invalid_markdown_with_same_selected_memories():
 
     assert result.answer == "Two visits"
     assert "上次输出无法解析" in model.messages[-1]["content"]
+
+
+def test_contextual_reader_rejects_citations_outside_the_final_set():
+    model = FakeMarkdownModel(
+        [
+            "Answer: May\nUsed experience IDs: M2\nRationale: cited M2.",
+            "Answer: May\nUsed experience IDs: M1\nRationale: M1 states May.",
+        ]
+    )
+    reader = FixedReader(model, max_retries=1)
+    task = TaskBrief("q1", "answer", (), (), (), None, "When?")
+    bundle = MemoryBundle(
+        "M1", "event", "May", None, ("D1",), ("D1:1",), ("May",)
+    )
+    context = ContextState(
+        "q1", "longmemeval", "en-US", None, "temporal", (), {}, {}, {}, "v1"
+    )
+
+    result = reader.answer(task, (bundle,), context=context)
+
+    assert result.cited_memory_ids == ("M1",)
+    assert "outside the final set" in model.messages[-1]["content"]

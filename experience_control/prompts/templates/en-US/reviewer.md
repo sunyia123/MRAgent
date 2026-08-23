@@ -1,5 +1,8 @@
 # Current dynamic input
 
+## Current task
+{question}
+
 ## Task–environment context
 {context}
 

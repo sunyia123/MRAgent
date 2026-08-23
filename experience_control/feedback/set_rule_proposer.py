@@ -43,6 +43,15 @@ class SetRuleProposer:
             for item in review.member_attributions
             for value in (item.rationale, item.usage_guidance)
         ] + [item.rationale for item in review.relation_attributions]
+        narrative.extend(
+            value
+            for rule in review.proposed_rules
+            for value in (
+                *rule.task_scope,
+                *(condition.field for condition in rule.conditions),
+                *(str(condition.value) for condition in rule.conditions),
+            )
+        )
         self.sanitizer.validate(narrative, forbidden_texts=forbidden_texts)
         guidance = {
             item.memory_id: item.usage_guidance

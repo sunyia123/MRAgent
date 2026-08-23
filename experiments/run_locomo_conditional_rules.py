@@ -29,6 +29,7 @@ from experience_control.evaluation import (
     answer_f1,
 )
 from experience_control.feedback import (
+    CONTEXTUAL_PROMPT_VERSION,
     ContentCachedSetContributionReviewer,
     SetContributionReviewer,
     SetRuleProposer,
@@ -36,19 +37,24 @@ from experience_control.feedback import (
 from experience_control.pipeline import ContextualSelectionPipeline
 from experience_control.prompts.concepts import CONCEPT_CONTRACT_VERSION
 from experience_control.prompts.contracts import PROMPT_CONTRACT_VERSION
-from experience_control.reader import ContentCachedReader, FixedReader
+from experience_control.reader import (
+    CONTEXTUAL_READER_PROMPT_VERSION,
+    ContentCachedReader,
+    FixedReader,
+)
 from experience_control.reporting.locomo_conditional_rules import (
     write_locomo_conditional_report,
 )
 from experience_control.reporting.change_log import record_change
 from experience_control.reporting.task_artifacts import (
     atomic_json,
+    safe_task_name,
     write_task_artifacts,
 )
 from experience_control.retrieval import EmbeddingCache
 from experience_control.retrieval.hybrid_retriever import HybridRetriever, RETRIEVAL_POLICY
 from experience_control.retrieval.token_chunker import PREPROCESSING_VERSION, TokenChunker
-from experience_control.rules import UsageRuleStore
+from experience_control.rules import RuleMatcher, UsageRuleStore
 from experience_control.rules.matcher import MATCHER_VERSION
 from experience_control.selection.contextual_set_selector import (
     PROMPT_VERSION as SELECTOR_PROMPT_VERSION,
@@ -58,6 +64,7 @@ from experience_control.selection.contextual_set_verifier import (
     PROMPT_VERSION as VERIFIER_PROMPT_VERSION,
     ContextualSetVerifier,
 )
+from experience_control.selection.token_counter import TOKEN_COUNTER_VERSION
 from experience_control.storage import CachedMarkdownModel
 from experiments.ablation_registry import BY_ID, LOCOMO_CONDITIONS
 from experiments.run_longmemeval_nested import ExplicitModel, _configure_siliconflow
@@ -92,12 +99,15 @@ class LoCoMoConditionalConfig:
     verification_confidence_threshold: float = 0.7
     max_parse_retries: int = 2
     priority_step: float = 0.0001
+    max_matched_rules: int = 8
+    max_relation_expansion_candidates: int = 4
     random_seed: int = 20260822
     model_id: str = MODEL_ID
     embedding_model_id: str = EMBEDDING_MODEL_ID
     temperature: float = TEMPERATURE
     chunker_version: str = PREPROCESSING_VERSION
     query_preprocessing_version: str = QUERY_PREPROCESSING_VERSION
+    token_counter_version: str = TOKEN_COUNTER_VERSION
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -298,9 +308,9 @@ class LoCoMoConditionalRuleRunner:
             "prompt_versions": {
                 "selector": SELECTOR_PROMPT_VERSION,
                 "verifier": VERIFIER_PROMPT_VERSION,
-                "reader": "contextual-fixed-reader-v1",
+                "reader": CONTEXTUAL_READER_PROMPT_VERSION,
                 "judge": "judge-markdown-v1",
-                "reviewer": "contextual-set-contribution-reviewer-v1",
+                "reviewer": CONTEXTUAL_PROMPT_VERSION,
             },
             "concept_contract_version": CONCEPT_CONTRACT_VERSION,
             "prompt_contract_version": PROMPT_CONTRACT_VERSION,
@@ -325,12 +335,12 @@ class LoCoMoConditionalRuleRunner:
 
     def _reader(self, task_id: str) -> ContentCachedReader:
         return ContentCachedReader(
-            self._model(task_id, "reader", "contextual-fixed-reader-v1"),
+            self._model(task_id, "reader", CONTEXTUAL_READER_PROMPT_VERSION),
             self.output_root / "cache" / "reader_results.jsonl",
             model_id=self.config.model_id,
             temperature=self.config.temperature,
             max_retries=self.config.max_parse_retries,
-            prompt_version="contextual-fixed-reader-v1",
+            prompt_version=CONTEXTUAL_READER_PROMPT_VERSION,
         )
 
     def _judge(self, task_id: str) -> JudgeRunner:
@@ -426,7 +436,12 @@ class LoCoMoConditionalRuleRunner:
         )
         pipeline = ContextualSelectionPipeline(
             selector, verifier,
+            matcher=RuleMatcher(max_matches=self.config.max_matched_rules),
             candidate_k=self.config.candidate_k,
+            priority_step=self.config.priority_step,
+            max_relation_expansion_candidates=(
+                self.config.max_relation_expansion_candidates
+            ),
         )
         preparation = pipeline.prepare(
             context,
@@ -582,7 +597,11 @@ class LoCoMoConditionalRuleRunner:
         relation_claims = source_online["selection"].verification.result.relation_claims
         if source_online["selection"].final_bundles:
             cached_review = ContentCachedSetContributionReviewer(
-                self._model(source_task.task_id, "set_reviewer", "contextual-set-contribution-reviewer-v1"),
+                self._model(
+                    source_task.task_id,
+                    "set_reviewer",
+                    CONTEXTUAL_PROMPT_VERSION,
+                ),
                 self.output_root / "cache" / "reviewer_results.jsonl",
                 model_id=self.config.model_id,
                 temperature=self.config.temperature,
@@ -749,11 +768,46 @@ class LoCoMoConditionalRuleRunner:
                 add_execution(f"conditions/{condition_id}/{target}", result)
         return artifacts
 
+    def _write_progress(
+        self,
+        *,
+        status: str,
+        completed: int,
+        failed: int,
+        expected: int,
+        last_successful_task: str | None,
+        current_task: str | None,
+        started_at: float,
+    ) -> None:
+        atomic_json(
+            self.output_root / "progress.json",
+            {
+                "status": status,
+                "stage": f"LoCoMo {self.split} conditional-rule transfer",
+                "completed": completed,
+                "failed": failed,
+                "expected": expected,
+                "progress": completed / max(expected, 1),
+                "last_successful_task": last_successful_task,
+                "current_task": current_task,
+                "elapsed_seconds": perf_counter() - started_at,
+                "config_hash": self.config_hash,
+                "git_commit": self.commit,
+            },
+        )
+
     def run(self, *, limit: int | None = None) -> int:
+        started_at = perf_counter()
         path = self.output_root / "results.jsonl"
-        existing = {str(row["chain_id"]): row for row in jsonl_rows(path)}
-        if any(row.get("config_hash") != self.config_hash for row in existing.values()):
-            raise ValueError("LoCoMo results mix configurations")
+        existing_rows = jsonl_rows(path)
+        existing = {str(row["chain_id"]): row for row in existing_rows}
+        if len(existing) != len(existing_rows) or any(
+            row.get("protocol") != PROTOCOL
+            or row.get("git_commit") != self.commit
+            or row.get("config_hash") != self.config_hash
+            for row in existing_rows
+        ):
+            raise ValueError("LoCoMo results mix chains, commits, protocols, or configurations")
         pending = [
             (conversation, chain)
             for conversation in self.conversations
@@ -770,7 +824,26 @@ class LoCoMoConditionalRuleRunner:
             len(self.manifest["chains"][conversation])
             for conversation in self.conversations
         )
+        last_success = next(reversed(existing), None)
+        self._write_progress(
+            status="running",
+            completed=len(existing),
+            failed=0,
+            expected=expected_chains,
+            last_successful_task=last_success,
+            current_task=pending[0][1]["chain_id"] if pending else None,
+            started_at=started_at,
+        )
         for conversation, chain in pending:
+            self._write_progress(
+                status="running",
+                completed=len(existing) + completed,
+                failed=len(failures),
+                expected=expected_chains,
+                last_successful_task=last_success,
+                current_task=str(chain["chain_id"]),
+                started_at=started_at,
+            )
             try:
                 row = self._run_chain(conversation, chain)
                 task_root = write_task_artifacts(
@@ -784,6 +857,7 @@ class LoCoMoConditionalRuleRunner:
                     {"status": "complete", "chain_id": chain["chain_id"]},
                 )
                 completed += 1
+                last_success = str(chain["chain_id"])
                 repeated_signature = None
                 repeated_count = 0
                 expected = len(self.conversations)
@@ -819,14 +893,23 @@ class LoCoMoConditionalRuleRunner:
                 )
                 repeated_signature = signature
                 failure = {
+                    "status": "incomplete",
                     "chain_id": chain["chain_id"],
                     "conversation_id": conversation,
                     "git_commit": self.commit,
                     "config_hash": self.config_hash,
                     "error_type": type(error).__name__,
                     "error": str(error),
+                    "last_successful_task": last_success,
                 }
                 append_jsonl(self.output_root / "failures.jsonl", failure)
+                atomic_json(
+                    self.output_root
+                    / "tasks"
+                    / safe_task_name(str(chain["chain_id"]))
+                    / "status.json",
+                    failure,
+                )
                 failures.append(failure)
                 if repeated_count >= 2:
                     record_change(
@@ -837,9 +920,25 @@ class LoCoMoConditionalRuleRunner:
                         detail=f"LoCoMo stopped after repeated {signature[0]} at {chain['chain_id']}",
                     )
                     break
+        complete_count = len(existing) + completed
+        self._write_progress(
+            status=(
+                "incomplete_failures_require_repair"
+                if failures
+                else "complete"
+                if complete_count == expected_chains
+                else "paused"
+            ),
+            completed=complete_count,
+            failed=len(failures),
+            expected=expected_chains,
+            last_successful_task=last_success,
+            current_task=None,
+            started_at=started_at,
+        )
         if failures:
             raise RuntimeError("LoCoMo conditional-rule run has isolated failures")
-        if self.split == "main_test" and len(existing) + completed == expected_chains:
+        if self.split == "main_test" and complete_count == expected_chains:
             write_locomo_conditional_report(
                 output_root=self.output_root,
                 report_path=REPORT_PATH,

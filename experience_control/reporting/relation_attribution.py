@@ -181,7 +181,12 @@ def write_relation_attribution_report(
     relation_evidence = [
         item for item in evidence if len(item.get("participant_memory_ids", ())) >= 2
     ]
-    failures = jsonl_rows(output_root / "failures.jsonl")
+    completed_ids = {str(row["task_id"]) for row in rows}
+    failures = [
+        failure
+        for failure in jsonl_rows(output_root / "failures.jsonl")
+        if str(failure.get("task_id")) not in completed_ids
+    ]
     supported_cases = [
         str(row["task_id"])
         for row in rows
@@ -270,7 +275,7 @@ def write_relation_attribution_report(
             "",
             (
                 "当前为完整 120 题正式结果，可支持复盘标签、关系声明与受控重放一致性的预注册比较。"
-                if len(rows) == expected
+                if len(rows) == expected and not failures
                 else "当前为累计中途结果，不作为最终论文结论。"
             ),
         ]

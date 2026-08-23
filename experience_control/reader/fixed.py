@@ -21,6 +21,7 @@ _CONTEXTUAL_FIELDS = {
         r"^(Answer|Used experience IDs|Rationale)\s*:\s*(.*)$", re.MULTILINE
     ),
 }
+CONTEXTUAL_READER_PROMPT_VERSION = "contextual-fixed-reader-v2"
 
 
 class FixedReader:
@@ -132,17 +133,24 @@ class FixedReader:
             name: value.strip()
             for name, value in _CONTEXTUAL_FIELDS[locale].findall(response)
         }
-        if names["answer"] not in fields or names["rationale"] not in fields:
+        if any(
+            names[field] not in fields for field in ("answer", "ids", "rationale")
+        ):
             raise ValueError("reader response is missing a required Markdown field")
         raw_ids = re.split(r"[,，、\s]+", fields.get(names["ids"], ""))
-        cited = tuple(
+        cited_values = tuple(
             memory_id
             for memory_id in raw_ids
-            if memory_id and memory_id != names["none"] and memory_id in allowed_ids
+            if memory_id and memory_id != names["none"]
         )
+        unknown = set(cited_values).difference(allowed_ids)
+        if unknown:
+            raise ValueError(
+                f"reader cited experiences outside the final set: {sorted(unknown)}"
+            )
         return ReaderResult(
             answer=fields[names["answer"]],
-            cited_memory_ids=cited,
+            cited_memory_ids=cited_values,
             rationale=fields[names["rationale"]],
             raw_response=response,
         )
@@ -193,3 +201,6 @@ class FixedReader:
             f"reader response failed after {self.max_retries + 1} attempts: "
             f"{last_error}"
         )
+
+
+__all__ = ["CONTEXTUAL_READER_PROMPT_VERSION", "FixedReader"]

@@ -84,6 +84,42 @@ def test_reviewer_cache_uses_actual_context_set_trace_and_outcome(tmp_path):
     assert first.cached is False and second.cached is True
     assert first.cache_key == second.cache_key
     assert len(model.calls) == 1
+    stored = json.loads(
+        (tmp_path / "reviewer.jsonl").read_text(encoding="utf-8").splitlines()[0]
+    )
+    assert stored["input"]["question_hash"]
+    assert stored["input"]["max_proposed_rules"] == 3
+
+
+def test_reviewer_cache_changes_with_question_and_rule_budget(tmp_path):
+    model = SequenceModel([EN_REVIEW, EN_REVIEW, EN_REVIEW])
+    reviewer = ContentCachedSetContributionReviewer(
+        model, tmp_path / "reviewer.jsonl", model_id="deepseek-v4-flash"
+    )
+    bundles = (_bundle("M1"), replace(_bundle("M2"), summary="background"))
+    result = ReaderResult("May", ("M1",), "M1 states the date", "raw")
+
+    original = reviewer.review(
+        _task(), _context(), bundles, result, result_correct=True
+    )
+    changed_question = reviewer.review(
+        replace(_task(), question="Which month did Alice finish?"),
+        _context(),
+        bundles,
+        result,
+        result_correct=True,
+    )
+    changed_budget = reviewer.review(
+        _task(),
+        _context(),
+        bundles,
+        result,
+        result_correct=True,
+        max_proposed_rules=2,
+    )
+
+    assert len({original.cache_key, changed_question.cache_key, changed_budget.cache_key}) == 3
+    assert len(model.calls) == 3
 
 
 def test_reviewer_ablation_features_are_part_of_the_content_cache_key(tmp_path):

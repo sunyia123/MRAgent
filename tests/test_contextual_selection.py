@@ -1,5 +1,7 @@
 from dataclasses import replace
 
+import pytest
+
 from adapters.context.longmemeval import LongMemEvalContextAdapter
 from experience_control.context import ContextBuilder
 from experience_control.core.feature_flags import MethodFeatures
@@ -12,9 +14,12 @@ from experience_control.core.usage_rules import (
 from experience_control.pipeline import ContextualSelectionPipeline
 from experience_control.selection.contextual_set_selector import ContextualSetSelector
 from experience_control.selection.contextual_set_verifier import ContextualSetVerifier
+from experience_control.selection.common import MarkdownParseError
 from experience_control.selection.relation_blind_set_control import (
     RelationBlindSetControl,
 )
+from experience_control.selection.token_counter import fixed_token_count
+from experience_control.rendering.memory_card import render_memory_card
 from experience_control.selection.set_parser_en import parse_selection_en
 from experience_control.selection.set_parser_zh import parse_selection_zh
 
@@ -191,6 +196,8 @@ def test_contextual_selector_and_verifier_each_use_at_most_one_call():
     assert [bundle.memory_id for bundle in verifier.selected_bundles] == ["M1"]
     assert len(selector_model.calls) == len(verifier_model.calls) == 1
     assert "gold answers" in selector.contract.system_prompt
+    assert "fact 1" in verifier.contract.user_prompt
+    assert "fact 2" in verifier.contract.user_prompt
 
 
 def test_explicit_model_recommendation_triggers_the_optional_verifier():
@@ -224,6 +231,29 @@ Check whether the temporal scope is exact.
     )
 
     assert selection.verification_reasons == ("model_recommended",)
+
+
+def test_english_selection_budget_uses_the_rendered_english_cards():
+    candidates = _pool().candidates
+    english_budget = sum(
+        fixed_token_count(render_memory_card(bundle, locale="en-US"))
+        for bundle in candidates[:2]
+    )
+    chinese_budget = sum(
+        fixed_token_count(render_memory_card(bundle, locale="zh-CN"))
+        for bundle in candidates[:2]
+    )
+    assert english_budget > chinese_budget
+
+    with pytest.raises(MarkdownParseError, match="token budget"):
+        parse_selection_en(
+            EN_SELECTION,
+            candidates=candidates,
+            matched_rule_ids=(),
+            max_selected_memories=4,
+            max_selected_tokens=chinese_budget,
+            max_relation_claims=4,
+        )
 
 
 def test_relation_blind_control_uses_the_same_programmatic_trigger():

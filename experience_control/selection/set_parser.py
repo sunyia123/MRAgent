@@ -186,6 +186,7 @@ def parse_relation_claims(
 def _selected(
     value: str,
     *,
+    locale: str,
     candidates: Sequence[MemoryBundle],
     max_selected_memories: int,
     max_selected_tokens: int,
@@ -198,7 +199,7 @@ def _selected(
         raise MarkdownParseError("selected set exceeds the memory-count budget")
     by_id = {candidate.memory_id: candidate for candidate in candidates}
     token_count = sum(
-        fixed_token_count(render_memory_card(by_id[memory_id]))
+        fixed_token_count(render_memory_card(by_id[memory_id], locale=locale))
         for memory_id in selected
     )
     if token_count > max_selected_tokens:
@@ -242,6 +243,7 @@ def parse_set_selection(
     headings = _HEADINGS[normalized]
     selected = _selected(
         _required(sections, headings["set"]),
+        locale=normalized,
         candidates=candidates,
         max_selected_memories=max_selected_memories,
         max_selected_tokens=max_selected_tokens,
@@ -291,6 +293,7 @@ def parse_set_verification(
     headings = _HEADINGS[normalized]
     selected = _selected(
         _required(sections, headings["set"]),
+        locale=normalized,
         candidates=candidates,
         max_selected_memories=max_selected_memories,
         max_selected_tokens=max_selected_tokens,

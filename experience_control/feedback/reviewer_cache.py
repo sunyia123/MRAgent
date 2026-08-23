@@ -106,15 +106,18 @@ class ContentCachedSetContributionReviewer:
 
     def _key(
         self,
+        question: str,
         context: ContextState,
         bundles: Sequence[MemoryBundle],
         relation_claims: Sequence[RelationClaim],
         reader_result: ReaderResult,
         result_correct: bool,
         features: ReviewFeatures,
+        max_proposed_rules: int,
     ) -> tuple[str, dict[str, object]]:
         ordered = tuple(sorted(bundles, key=lambda bundle: bundle.memory_id))
         payload = {
+            "question_hash": _hash(question),
             "context_hash": context.context_hash(),
             "selected_set_hash": _hash(
                 {
@@ -135,6 +138,7 @@ class ContentCachedSetContributionReviewer:
             "temperature": self.temperature,
             "language": context.language,
             "review_features": asdict(features),
+            "max_proposed_rules": max_proposed_rules,
         }
         return _hash(payload), payload
 
@@ -164,12 +168,14 @@ class ContentCachedSetContributionReviewer:
     ) -> CachedSetContributionReview:
         actual_features = features or ReviewFeatures()
         cache_key, payload = self._key(
+            task.question,
             context,
             bundles,
             relation_claims,
             reader_result,
             result_correct,
             actual_features,
+            max_proposed_rules,
         )
         cached = self._cached(cache_key)
         if cached is not None:

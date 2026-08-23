@@ -18,7 +18,11 @@ from experience_control.evaluation import JudgeRunner, RoleTrackedMarkdownModel
 from experience_control.pipeline import ContextualSelectionPipeline
 from experience_control.prompts.concepts import CONCEPT_CONTRACT_VERSION
 from experience_control.prompts.contracts import PROMPT_CONTRACT_VERSION
-from experience_control.reader import ContentCachedReader, FixedReader
+from experience_control.reader import (
+    CONTEXTUAL_READER_PROMPT_VERSION,
+    ContentCachedReader,
+    FixedReader,
+)
 from experience_control.reporting.contextual_longmemeval import (
     write_longmemeval_contextual_report,
 )
@@ -52,7 +56,10 @@ from experience_control.selection.relation_blind_set_control import (
     PROMPT_VERSION as RELATION_BLIND_PROMPT_VERSION,
     RelationBlindSetControl,
 )
-from experience_control.selection.token_counter import fixed_token_count
+from experience_control.selection.token_counter import (
+    TOKEN_COUNTER_VERSION,
+    fixed_token_count,
+)
 from experience_control.storage import CachedMarkdownModel, CandidatePoolStore
 from experiments.ablation_registry import BY_ID, LONGMEMEVAL_CONDITIONS
 from experiments.run_longmemeval_nested import (
@@ -93,7 +100,7 @@ PROMPT_VERSIONS = {
     "selector": SELECTOR_PROMPT_VERSION,
     "verifier": VERIFIER_PROMPT_VERSION,
     "relation_blind": RELATION_BLIND_PROMPT_VERSION,
-    "reader": "contextual-fixed-reader-v1",
+    "reader": CONTEXTUAL_READER_PROMPT_VERSION,
     "judge": "judge-markdown-v1",
     "prompt_contract": PROMPT_CONTRACT_VERSION,
     "concept_contract": CONCEPT_CONTRACT_VERSION,
@@ -120,6 +127,7 @@ class ContextualLongMemEvalConfig(SetSelectionExperimentConfig):
     prompt_language: str = "en-US"
     context_adapter_version: str = LongMemEvalContextAdapter.version
     rule_matcher_version: str = MATCHER_VERSION
+    token_counter_version: str = TOKEN_COUNTER_VERSION
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -720,7 +728,7 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
                 repeated_count = repeated_count + 1 if signature == repeated_signature else 1
                 repeated_signature = signature
                 failure = {
-                    "status": "failed",
+                    "status": "incomplete",
                     "task_id": task.task_id,
                     "git_commit": self.commit,
                     "config_hash": self.config_hash,
