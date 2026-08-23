@@ -267,3 +267,32 @@ def test_context_and_time_ablations_share_the_same_pipeline():
     assert prepared.context.agent_features == {}
     assert prepared.context.temporal_anchor is None
     assert prepared.context.task_intent == "unspecified"
+
+
+def test_minimality_and_candidate_order_ablations_change_only_declared_inputs():
+    context = ContextBuilder(LongMemEvalContextAdapter()).build(_task())
+    model = SequenceModel([EN_SELECTION])
+    selection = ContextualSetSelector(model).select(
+        _task(),
+        context,
+        _pool(),
+        (),
+        max_selected_tokens=10000,
+        require_minimal_set=False,
+    )
+    assert "minimality is disabled" in selection.contract.user_prompt
+
+    pipeline = ContextualSelectionPipeline(
+        ContextualSetSelector(UnusedModel()),
+        ContextualSetVerifier(UnusedModel()),
+        candidate_k=3,
+    )
+    prepared = pipeline.prepare(
+        context,
+        _pool(),
+        (),
+        features=MethodFeatures(permute_candidate_order=True),
+    )
+    assert [
+        bundle.memory_id for bundle in prepared.candidate_pool.candidates
+    ] == ["M3", "M2", "M1"]

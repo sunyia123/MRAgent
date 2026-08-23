@@ -38,6 +38,61 @@ class FixedReader:
         self.max_retries = max_retries
 
     @staticmethod
+    def render_messages(
+        task: TaskBrief,
+        bundles: Sequence[MemoryBundle],
+        *,
+        context: ContextState | None = None,
+    ) -> list[dict[str, str]]:
+        if context is None:
+            return [
+                {
+                    "role": "system",
+                    "content": (
+                        "你是固定 Reader。只能使用给出的历史记忆回答；"
+                        "不得推测未提供的信息，并严格使用要求的 Markdown 字段。"
+                    ),
+                },
+                {"role": "user", "content": render_reader_prompt(task, bundles)},
+            ]
+        if task.task_id.split(":")[-1] != context.task_id.split(":")[-1]:
+            raise ValueError("task and Reader context IDs do not match")
+        locale = context.language
+        constraints = {
+            "temporal_anchor": context.temporal_anchor,
+            **dict(context.constraints),
+            **{
+                f"environment.{key}": value
+                for key, value in context.environment_features.items()
+            },
+            **{
+                f"agent.{key}": value
+                for key, value in context.agent_features.items()
+            },
+        }
+        visible_constraints = "\n".join(
+            f"- {key}: {value}"
+            for key, value in constraints.items()
+            if value is not None
+        ) or ("- 无" if locale == "zh-CN" else "- None")
+        experiences = "\n\n".join(
+            render_memory_card(bundle, locale=locale) for bundle in bundles
+        ) or ("未选择经验。" if locale == "zh-CN" else "No experience selected.")
+        contract = build_prompt_contract(
+            "reader",
+            locale=locale,
+            values={
+                "question": task.raw_question,
+                "constraints": visible_constraints,
+                "experiences": experiences,
+            },
+        )
+        return [
+            {"role": "system", "content": contract.system_prompt},
+            {"role": "user", "content": contract.user_prompt},
+        ]
+
+    @staticmethod
     def _parse(response: str, allowed_ids: set[str]) -> ReaderResult:
         fields = {name: value.strip() for name, value in _FIELD.findall(response)}
         if "答案" not in fields:
@@ -99,57 +154,12 @@ class FixedReader:
         *,
         context: ContextState | None = None,
     ) -> ReaderResult:
-        if context is None:
-            prompt = render_reader_prompt(task, bundles)
-            messages = [
-                {
-                    "role": "system",
-                    "content": (
-                        "你是固定 Reader。只能使用给出的历史记忆回答；"
-                        "不得推测未提供的信息，并严格使用要求的 Markdown 字段。"
-                    ),
-                },
-                {"role": "user", "content": prompt},
-            ]
-            parser = lambda value, ids: self._parse(value, ids)
-        else:
-            if task.task_id.split(":")[-1] != context.task_id.split(":")[-1]:
-                raise ValueError("task and Reader context IDs do not match")
-            locale = context.language
-            constraints = {
-                "temporal_anchor": context.temporal_anchor,
-                **dict(context.constraints),
-                **{
-                    f"environment.{key}": value
-                    for key, value in context.environment_features.items()
-                },
-                **{
-                    f"agent.{key}": value
-                    for key, value in context.agent_features.items()
-                },
-            }
-            visible_constraints = "\n".join(
-                f"- {key}: {value}"
-                for key, value in constraints.items()
-                if value is not None
-            ) or ("- 无" if locale == "zh-CN" else "- None")
-            experiences = "\n\n".join(
-                render_memory_card(bundle, locale=locale) for bundle in bundles
-            ) or ("未选择经验。" if locale == "zh-CN" else "No experience selected.")
-            contract = build_prompt_contract(
-                "reader",
-                locale=locale,
-                values={
-                    "question": task.raw_question,
-                    "constraints": visible_constraints,
-                    "experiences": experiences,
-                },
-            )
-            messages = [
-                {"role": "system", "content": contract.system_prompt},
-                {"role": "user", "content": contract.user_prompt},
-            ]
-            parser = lambda value, ids: self._parse_contextual(value, ids, locale)
+        messages = self.render_messages(task, bundles, context=context)
+        parser = (
+            (lambda value, ids: self._parse(value, ids))
+            if context is None
+            else (lambda value, ids: self._parse_contextual(value, ids, context.language))
+        )
         allowed_ids = {bundle.memory_id for bundle in bundles}
         last_error = ""
         for _ in range(self.max_retries + 1):

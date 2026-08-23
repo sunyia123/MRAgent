@@ -72,7 +72,7 @@ class RelationInterventionValidator:
             raise ValueError("intervention IDs must belong to the frozen candidate pool")
         plans = []
         for attribution in review.member_attributions:
-            if attribution.memory_id not in selected or not attribution.evidence_sufficient:
+            if attribution.memory_id not in selected:
                 continue
             active = tuple(item for item in selected if item != attribution.memory_id)
             plans.append(

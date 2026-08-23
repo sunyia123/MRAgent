@@ -24,19 +24,35 @@ from experience_control.evaluation import (
 )
 from experience_control.feedback import (
     ContentCachedSetContributionReviewer,
+    ReviewFeatures,
     RuleUpdatePolicy,
+    SetContributionReviewer,
 )
-from experience_control.reader import ContentCachedReader
+from experience_control.pipeline import ContextualSelectionPipeline
+from experience_control.prompts.concepts import CONCEPT_CONTRACT_VERSION
+from experience_control.prompts.contracts import PROMPT_CONTRACT_VERSION
+from experience_control.reader import ContentCachedReader, FixedReader
 from experience_control.reporting.relation_attribution import (
     write_relation_attribution_report,
 )
+from experience_control.reporting.task_artifacts import atomic_json, write_task_artifacts
 from experience_control.rules import RuleConsolidator, UsageRuleStore
+from experience_control.selection.contextual_set_selector import (
+    PROMPT_VERSION as SELECTOR_PROMPT_VERSION,
+    ContextualSetSelector,
+)
+from experience_control.selection.contextual_set_verifier import (
+    ContextualSetVerifier,
+)
 from experience_control.storage import CachedMarkdownModel
 from experiments.run_longmemeval_contextual_set import (
     ContextualLongMemEvalConfig,
     PROTOCOL as SELECTION_PROTOCOL,
+    _bundle_tokens,
+    _contract_trace,
     build_contextual_task,
 )
+from experiments.ablation_registry import BY_ID, MECHANISM_ABLATIONS
 from experiments.run_longmemeval_nested import ExplicitModel, _configure_siliconflow
 from experiments.scientific_common import (
     MODEL_ID,
@@ -56,6 +72,28 @@ from experiments.scientific_common import (
 PROTOCOL = "longmemeval-contextual-attribution-v1"
 AUDIT_MANIFEST = ROOT / "manifests" / "longmemeval_set_contribution_120.json"
 REPORT_PATH = ROOT / "reports" / "LongMemEval_成员关系归因与消融.md"
+
+ATTRIBUTION_REVIEW_CONDITIONS = {
+    "without_reader_trace": (
+        "不提供 Reader 引用和依据",
+        ReviewFeatures(include_reader_trace=False),
+    ),
+    "without_context_state": (
+        "不提供任务—环境状态",
+        ReviewFeatures(include_context_state=False),
+    ),
+    "without_relation_attribution": (
+        "不要求关系归因",
+        ReviewFeatures(include_relation_attribution=False),
+    ),
+}
+
+
+def _messages_markdown(messages: Sequence[Mapping[str, str]]) -> str:
+    return "\n\n".join(
+        f"## {message['role'].title()}\n\n{message['content']}"
+        for message in messages
+    )
 
 
 @dataclass(frozen=True)
@@ -154,6 +192,16 @@ class RelationAttributionRunner:
             "audit_manifest_hash": canonical_hash(self.audit_manifest),
             "config": self.config.to_dict(),
             "formal_selection_protocol": SELECTION_PROTOCOL,
+            "mechanism_ablation_features": {
+                condition.condition_id: condition.features.to_dict()
+                for condition in MECHANISM_ABLATIONS
+            },
+            "attribution_review_features": {
+                condition_id: asdict(features)
+                for condition_id, (_, features) in ATTRIBUTION_REVIEW_CONDITIONS.items()
+            },
+            "concept_contract_version": CONCEPT_CONTRACT_VERSION,
+            "prompt_contract_version": PROMPT_CONTRACT_VERSION,
         }
         self.config_hash = canonical_hash(self.config_payload)
 
@@ -171,9 +219,11 @@ class RelationAttributionRunner:
             prompt_version=prompt_version,
         )
 
-    def _reader(self, task_id: str) -> ContentCachedReader:
+    def _reader(
+        self, task_id: str, *, role: str = "intervention_reader"
+    ) -> ContentCachedReader:
         return ContentCachedReader(
-            self._model(task_id, "intervention_reader", self.config.reader_prompt_version),
+            self._model(task_id, role, self.config.reader_prompt_version),
             self.output_root / "cache" / "reader_results.jsonl",
             model_id=self.config.model_id,
             temperature=self.config.temperature,
@@ -181,9 +231,11 @@ class RelationAttributionRunner:
             prompt_version=self.config.reader_prompt_version,
         )
 
-    def _judge(self, task_id: str) -> JudgeRunner:
+    def _judge(
+        self, task_id: str, *, role: str = "intervention_judge"
+    ) -> JudgeRunner:
         return JudgeRunner(
-            self.model_factory(task_id, "intervention_judge"),
+            self.model_factory(task_id, role),
             self.output_root / "cache" / "judge_results.jsonl",
             usage_recorder=self.usage,
             temperature=self.config.temperature,
@@ -200,6 +252,7 @@ class RelationAttributionRunner:
         reader_result: ReaderResult,
         correct: bool,
         relation_claims: Sequence[RelationClaim],
+        features: ReviewFeatures | None = None,
     ):
         if not bundles:
             return SetContributionReview((), (), (), ""), None
@@ -216,14 +269,173 @@ class RelationAttributionRunner:
             reader_result,
             result_correct=correct,
             relation_claims=relation_claims,
+            features=features,
         )
         return cached.review, {
             "cache_key": cached.cache_key,
             "cached": cached.cached,
         }
 
+    def _run_review_ablations(
+        self,
+        task: OnlineTask,
+        context,
+        bundles: Sequence[MemoryBundle],
+        reader_result: ReaderResult,
+        correct: bool,
+        relation_claims: Sequence[RelationClaim],
+        full_review: SetContributionReview,
+        full_cache: Mapping[str, Any] | None,
+    ) -> dict[str, dict[str, Any]]:
+        values = {
+            "full_review": {
+                "display_name": "完整集合复盘",
+                "features": asdict(ReviewFeatures()),
+                "review": full_review.canonical_dict(),
+                "cache": full_cache,
+                "execute_controlled_replay": True,
+            },
+            "full_without_replay": {
+                "display_name": "完整复盘但不执行受控重放",
+                "features": asdict(ReviewFeatures()),
+                "review": full_review.canonical_dict(),
+                "cache": {**(full_cache or {}), "cache_replay": True},
+                "execute_controlled_replay": False,
+            },
+        }
+        for condition_id, (display_name, features) in ATTRIBUTION_REVIEW_CONDITIONS.items():
+            review, cache = self._review(
+                task,
+                context,
+                bundles,
+                reader_result,
+                correct,
+                relation_claims,
+                features=features,
+            )
+            contract = SetContributionReviewer.render_contextual_contract(
+                task,
+                context,
+                bundles,
+                reader_result,
+                result_correct=correct,
+                relation_claims=relation_claims,
+                features=features,
+            )
+            values[condition_id] = {
+                "display_name": display_name,
+                "features": asdict(features),
+                "review": review.canonical_dict(),
+                "cache": cache,
+                "execute_controlled_replay": False,
+                "reviewer_prompt": contract.system_prompt + "\n\n" + contract.user_prompt,
+            }
+        return values
+
+    def _run_mechanism_ablations(
+        self,
+        task: OnlineTask,
+        context,
+        pool: CandidatePool,
+        formal: Mapping[str, Any],
+        label: Mapping[str, Any],
+    ) -> dict[str, dict[str, Any]]:
+        brief = build_contextual_task(task, ContextualLongMemEvalConfig())
+        results: dict[str, dict[str, Any]] = {}
+        for condition in MECHANISM_ABLATIONS:
+            condition_id = condition.condition_id
+            if condition_id == "without_verifier":
+                reused = dict(formal["methods"]["contextual_set"])
+                results[condition_id] = {
+                    **reused,
+                    "condition_id": condition_id,
+                    "display_name": condition.display_name,
+                    "cache_replay": True,
+                    "source_condition": "contextual_set",
+                }
+                continue
+            selector = ContextualSetSelector(
+                self._model(
+                    task.task_id,
+                    f"mechanism_{condition_id}_selector",
+                    SELECTOR_PROMPT_VERSION,
+                ),
+                temperature=self.config.temperature,
+                max_parse_retries=self.config.max_parse_retries,
+            )
+            pipeline = ContextualSelectionPipeline(
+                selector,
+                ContextualSetVerifier(
+                    self._model(
+                        task.task_id,
+                        f"mechanism_{condition_id}_unused_verifier",
+                        "contextual-set-verifier-v1",
+                    )
+                ),
+                candidate_k=pool.candidate_k,
+            )
+            preparation = pipeline.prepare(
+                context,
+                pool,
+                (),
+                features=condition.features,
+                ranked_candidates=pool.candidates,
+                retrieval_trace={"source": "frozen_main_candidate_pool"},
+            )
+            selection = selector.select(
+                task,
+                preparation.context,
+                preparation.candidate_pool,
+                preparation.matched_rules,
+                max_selected_memories=4,
+                max_selected_tokens=2048,
+                max_relation_claims=(
+                    4 if condition.features.expose_relation_claims else 0
+                ),
+                require_minimal_set=condition.features.enforce_minimal_set,
+            )
+            reader = self._reader(task.task_id, role="mechanism_reader").answer(
+                brief,
+                selection.selected_bundles,
+                context=preparation.context,
+            )
+            judged = self._judge(task.task_id, role="mechanism_judge").evaluate_offline(
+                task_id=f"{task.task_id}:{condition_id}",
+                question=task.question,
+                reference_answer=str(label["answer"]),
+                predicted_answer=reader.result.answer,
+                language=preparation.context.language,
+            )
+            results[condition_id] = {
+                "condition_id": condition_id,
+                "display_name": condition.display_name,
+                "features": condition.features.to_dict(),
+                "context_hash": preparation.context.context_hash(),
+                "selected_memory_ids": list(selection.result.selected_memory_ids),
+                "selected_token_count": _bundle_tokens(
+                    selection.selected_bundles, preparation.context.language
+                ),
+                "selection_trace": {
+                    **selection.to_dict(),
+                    "prompt_contract": _contract_trace(selection),
+                },
+                "reader": {
+                    **asdict(reader.result),
+                    "cache_key": reader.cache_key,
+                    "cached": reader.cached,
+                },
+                "judge": asdict(judged),
+                "metrics": {
+                    "answer_f1": answer_f1(
+                        reader.result.answer, str(label["answer"])
+                    )
+                },
+            }
+        return results
+
     def _run_task(self, task_id: str) -> dict[str, Any]:
         started = perf_counter()
+        usage_before = len(self.usage.records())
         formal = self.formal_rows[task_id]
         task = self.online_tasks[task_id]
         context = ContextBuilder(LongMemEvalContextAdapter()).build(task)
@@ -246,6 +458,31 @@ class RelationAttributionRunner:
             bool(method["judge"]["correct"]),
             claims,
         )
+        review_ablations = self._run_review_ablations(
+            task,
+            context,
+            selected,
+            reader_result,
+            bool(method["judge"]["correct"]),
+            claims,
+            review,
+            review_cache,
+        )
+        reviewer_prompt = None
+        if selected:
+            reviewer_contract = SetContributionReviewer.render_contextual_contract(
+                task,
+                context,
+                selected,
+                reader_result,
+                result_correct=bool(method["judge"]["correct"]),
+                relation_claims=claims,
+            )
+            reviewer_prompt = (
+                reviewer_contract.system_prompt
+                + "\n\n"
+                + reviewer_contract.user_prompt
+            )
         addition = tuple(
             bundle.memory_id
             for bundle in pool.candidates
@@ -255,6 +492,9 @@ class RelationAttributionRunner:
             task_id, pool, selected_ids, review, addition_memory_ids=addition
         )
         label = self.evaluation[task_id]
+        mechanism_ablations = self._run_mechanism_ablations(
+            task, context, pool, formal, label
+        )
         brief = build_contextual_task(task, ContextualLongMemEvalConfig())
         baseline_metrics = {
             "judge": float(bool(method["judge"]["correct"])),
@@ -291,6 +531,25 @@ class RelationAttributionRunner:
                         "reader": {**asdict(reader.result), "cache_key": reader.cache_key, "cached": reader.cached},
                         "judge": asdict(judged),
                         "metrics": metrics,
+                        "artifact_trace": {
+                            "reader_prompt": _messages_markdown(
+                                FixedReader.render_messages(
+                                    brief,
+                                    tuple(sorted(bundles, key=lambda item: item.memory_id)),
+                                    context=context,
+                                )
+                            ),
+                            "reader_response": reader.result.raw_response,
+                            "judge_prompt": _messages_markdown(
+                                JudgeRunner.render_messages(
+                                    task.question,
+                                    str(label["answer"]),
+                                    reader.result.answer,
+                                    context.language,
+                                )
+                            ),
+                            "judge_response": judged.raw_response,
+                        },
                     }
                 )
             evidence.append(
@@ -316,17 +575,30 @@ class RelationAttributionRunner:
             ),
             evidence=evidence,
         ) if review.proposed_rules else None
+        usage_after = self.usage.records()
         return {
             "status": "complete",
             "protocol": PROTOCOL,
             "task_id": task_id,
             "git_commit": self.commit,
             "config_hash": self.config_hash,
+            "config": self.config_payload,
             "context_hash": context.context_hash(),
+            "context": context.canonical_dict(),
+            "candidate_pool": pool.to_dict(),
+            "candidate_pool_hash": canonical_hash(pool.to_dict()),
+            "selected_memory_ids": list(selected_ids),
             "formal_result_hash": canonical_hash(method),
+            "formal_baselines": {
+                condition_id: formal["methods"][condition_id]
+                for condition_id in ("contextual_set", "contextual_verified")
+            },
             "review": review.canonical_dict(),
             "review_cache": review_cache,
+            "review_ablations": review_ablations,
+            "reviewer_prompt": reviewer_prompt,
             "plans": [plan.to_dict() for plan in plans],
+            "mechanism_ablations": mechanism_ablations,
             "interventions": interventions,
             "validation_evidence": [item.canonical_dict() for item in evidence],
             "rule_update": (
@@ -341,8 +613,62 @@ class RelationAttributionRunner:
                     "skipped_rule_ids": [], "validation_ids": []
                 }
             ),
+            "api_usage": [record.to_dict() for record in usage_after[usage_before:]],
             "elapsed_seconds": perf_counter() - started,
         }
+
+    def _task_artifacts(self, row: Mapping[str, Any]) -> Mapping[str, object]:
+        artifacts: dict[str, object] = {
+            "context.json": row["context"],
+            "candidate_pool.json": row["candidate_pool"],
+            "candidate_pool_hash.txt": str(row["candidate_pool_hash"]),
+            "final_set.json": {
+                "selected_memory_ids": row["selected_memory_ids"]
+            },
+            "contribution_review.json": row["review"],
+            "review_ablations.json": row["review_ablations"],
+            "proposed_rules.json": row["review"]["proposed_rules"],
+            "intervention_plans.json": row["plans"],
+            "mechanism_ablations.json": row["mechanism_ablations"],
+            "rule_update.json": row["rule_update"],
+            "usage.json": row["api_usage"],
+            "config.json": row["config"],
+            "config_hash.txt": str(row["config_hash"]),
+            "git_commit.txt": str(row["git_commit"]),
+            "status.json": {
+                "status": "evaluated_pending_append",
+                "task_id": row["task_id"],
+            },
+        }
+        if row.get("reviewer_prompt"):
+            artifacts["reviewer_prompt.md"] = row["reviewer_prompt"]
+            artifacts["reviewer_response.md"] = row["review"]["raw_markdown"]
+        for condition_id, value in row["review_ablations"].items():
+            prefix = f"review_ablations/{condition_id}"
+            artifacts[f"{prefix}/review.json"] = value["review"]
+            if value.get("reviewer_prompt"):
+                artifacts[f"{prefix}/reviewer_prompt.md"] = value[
+                    "reviewer_prompt"
+                ]
+                artifacts[f"{prefix}/reviewer_response.md"] = value["review"][
+                    "raw_markdown"
+                ]
+        for index, intervention in enumerate(row["interventions"]):
+            prefix = f"interventions/{index:03d}-{intervention['plan_id']}"
+            trace = intervention["artifact_trace"]
+            artifacts[f"{prefix}/variant.json"] = {
+                "plan_id": intervention["plan_id"],
+                "variant": intervention["variant"],
+                "active_memory_ids": intervention["active_memory_ids"],
+            }
+            artifacts[f"{prefix}/reader_prompt.md"] = trace["reader_prompt"]
+            artifacts[f"{prefix}/reader_response.md"] = trace["reader_response"]
+            artifacts[f"{prefix}/reader_result.json"] = intervention["reader"]
+            artifacts[f"{prefix}/judge_prompt.md"] = trace["judge_prompt"]
+            artifacts[f"{prefix}/judge_response.md"] = trace["judge_response"]
+            artifacts[f"{prefix}/judge_result.json"] = intervention["judge"]
+            artifacts[f"{prefix}/metrics.json"] = intervention["metrics"]
+        return artifacts
 
     def run(self, *, limit: int | None = None) -> int:
         path = self.output_root / "results.jsonl"
@@ -356,16 +682,34 @@ class RelationAttributionRunner:
         failures = []
         for task_id in pending:
             try:
-                append_jsonl(path, self._run_task(task_id))
-                completed += 1
-                write_relation_attribution_report(
-                    output_root=self.output_root,
-                    report_path=REPORT_PATH,
+                row = self._run_task(task_id)
+                task_root = write_task_artifacts(
+                    self.output_root,
+                    task_id=task_id,
+                    artifacts=self._task_artifacts(row),
                 )
+                evidence_path = task_root / "validation_evidence.jsonl"
+                recorded = {
+                    canonical_hash(value) for value in jsonl_rows(evidence_path)
+                }
+                for value in row["validation_evidence"]:
+                    if canonical_hash(value) not in recorded:
+                        append_jsonl(evidence_path, value)
+                append_jsonl(path, row)
+                atomic_json(
+                    task_root / "status.json",
+                    {"status": "complete", "task_id": task_id},
+                )
+                completed += 1
                 write_relation_attribution_report(
                     output_root=self.output_root,
                     report_path=ROOT / "reports" / "live" / "成员关系归因进度.md",
                 )
+                if len(existing) + completed == len(self.audit_manifest["ids"]):
+                    write_relation_attribution_report(
+                        output_root=self.output_root,
+                        report_path=REPORT_PATH,
+                    )
             except Exception as error:
                 failure = {
                     "task_id": task_id,
@@ -378,6 +722,11 @@ class RelationAttributionRunner:
                 failures.append(failure)
         if failures:
             raise RuntimeError("relation attribution has isolated failures")
+        if len(existing) + completed == len(self.audit_manifest["ids"]):
+            write_relation_attribution_report(
+                output_root=self.output_root,
+                report_path=REPORT_PATH,
+            )
         return completed
 
 

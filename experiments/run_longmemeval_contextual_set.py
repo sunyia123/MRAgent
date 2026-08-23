@@ -18,7 +18,7 @@ from experience_control.evaluation import JudgeRunner, RoleTrackedMarkdownModel
 from experience_control.pipeline import ContextualSelectionPipeline
 from experience_control.prompts.concepts import CONCEPT_CONTRACT_VERSION
 from experience_control.prompts.contracts import PROMPT_CONTRACT_VERSION
-from experience_control.reader import ContentCachedReader
+from experience_control.reader import ContentCachedReader, FixedReader
 from experience_control.reporting.contextual_longmemeval import (
     write_longmemeval_contextual_report,
 )
@@ -156,6 +156,13 @@ def _contract_trace(run) -> dict[str, object] | None:
     }
 
 
+def _messages_markdown(messages: Sequence[Mapping[str, str]]) -> str:
+    return "\n\n".join(
+        f"## {message['role'].title()}\n\n{message['content']}"
+        for message in messages
+    )
+
+
 class _ContextBoundReader(ContentCachedReader):
     def __init__(self, *args, context, **kwargs):
         super().__init__(*args, **kwargs)
@@ -203,6 +210,8 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
                 for condition in LONGMEMEVAL_CONDITIONS
             },
             "prompt_versions": PROMPT_VERSIONS,
+            "concept_contract_version": CONCEPT_CONTRACT_VERSION,
+            "prompt_contract_version": PROMPT_CONTRACT_VERSION,
             "retrieval_policy": RETRIEVAL_POLICY,
             "rule_matcher_version": MATCHER_VERSION,
             "legacy_sequential_selector": "deprecated_not_mixed",
@@ -427,12 +436,18 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             "contextual_verified": {
                 **l5.to_dict(),
                 "prompt_contract": _contract_trace(l5),
-                "base_contextual_selection": l4.to_dict(),
+                "base_contextual_selection": {
+                    **l4.to_dict(),
+                    "prompt_contract": _contract_trace(l4),
+                },
             },
             "equal_call_relation_blind": {
                 **l6.to_dict(),
                 "prompt_contract": _contract_trace(l6),
-                "base_contextual_selection": l4.to_dict(),
+                "base_contextual_selection": {
+                    **l4.to_dict(),
+                    "prompt_contract": _contract_trace(l4),
+                },
             },
         }
         reader = self._reader(task.task_id)
@@ -477,8 +492,13 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
         self,
         row: Mapping[str, Any],
         *,
+        task: OnlineTask,
+        brief: TaskBrief,
         context,
         preparation,
+        selected: Mapping[str, Sequence[MemoryBundle]],
+        all_bundles: Sequence[MemoryBundle],
+        reference_answer: str,
     ) -> Mapping[str, object]:
         artifacts: dict[str, object] = {
             "context.json": context.canonical_dict(),
@@ -498,7 +518,15 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             "config.json": row["config"],
             "config_hash.txt": str(row["config_hash"]),
             "git_commit.txt": str(row["git_commit"]),
+            "usage.json": row["api_usage"],
             "status.json": {"status": "evaluated_pending_append", "task_id": row["task_id"]},
+        }
+        available = {
+            bundle.memory_id: bundle
+            for bundle in (
+                *all_bundles,
+                *(bundle for values in selected.values() for bundle in values),
+            )
         }
         for condition_id, method in row["methods"].items():
             prefix = f"methods/{condition_id}"
@@ -511,14 +539,60 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             artifacts[f"{prefix}/reader_result.json"] = method["reader"]
             artifacts[f"{prefix}/judge_result.json"] = method["judge"]
             artifacts[f"{prefix}/metrics.json"] = method["metrics"]
+            bundles = tuple(
+                sorted(
+                    (
+                        available[memory_id]
+                        for memory_id in method["selected_memory_ids"]
+                        if memory_id in available
+                    ),
+                    key=lambda bundle: bundle.memory_id,
+                )
+            )
+            artifacts[f"{prefix}/reader_prompt.md"] = _messages_markdown(
+                FixedReader.render_messages(brief, bundles, context=context)
+            )
+            artifacts[f"{prefix}/reader_response.md"] = method["reader"][
+                "raw_response"
+            ]
+            artifacts[f"{prefix}/judge_prompt.md"] = _messages_markdown(
+                JudgeRunner.render_messages(
+                    task.question,
+                    reference_answer,
+                    method["reader"]["answer"],
+                    context.language,
+                )
+            )
+            artifacts[f"{prefix}/judge_response.md"] = method["judge"][
+                "raw_response"
+            ]
+            base_trace = trace.get("base_contextual_selection", {})
+            base_contract = base_trace.get("prompt_contract")
+            if base_contract:
+                artifacts[f"{prefix}/selector_prompt.md"] = (
+                    base_contract["system_prompt"]
+                    + "\n\n"
+                    + base_contract["user_prompt"]
+                )
+                base_attempts = base_trace.get("raw_attempts", ())
+                if base_attempts:
+                    artifacts[f"{prefix}/selector_response.md"] = base_attempts[-1]
             contract = trace.get("prompt_contract")
             if contract:
-                artifacts[f"{prefix}/selection_prompt.md"] = (
+                kind = (
+                    "verifier"
+                    if condition_id in {
+                        "contextual_verified",
+                        "equal_call_relation_blind",
+                    }
+                    else "selector"
+                )
+                artifacts[f"{prefix}/{kind}_prompt.md"] = (
                     contract["system_prompt"] + "\n\n" + contract["user_prompt"]
                 )
                 attempts = trace.get("raw_attempts", ())
                 if attempts:
-                    artifacts[f"{prefix}/selection_response.md"] = attempts[-1]
+                    artifacts[f"{prefix}/{kind}_response.md"] = attempts[-1]
         return artifacts
 
     def _run_task(self, task: OnlineTask, last_successful_task: str | None) -> dict[str, Any]:
@@ -537,6 +611,7 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
         methods, diagnostic = self._evaluate(
             task, brief, prompt_bundles, pool, methods
         )
+        reference_answer = str(dict(self.evaluation_loader(task.task_id))["answer"])
         usage_after = self.usage.records()
         embedding_after = jsonl_rows(self.embedding_usage_path)
         row = {
@@ -571,7 +646,14 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             self.output_root,
             task_id=task.task_id,
             artifacts=self._task_artifacts(
-                row, context=context, preparation=online_trace["preparation"]
+                row,
+                task=task,
+                brief=brief,
+                context=context,
+                preparation=online_trace["preparation"],
+                selected=online_trace["selected"],
+                all_bundles=prompt_bundles,
+                reference_answer=reference_answer,
             ),
         )
         return row
@@ -660,6 +742,8 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             current_task=None,
             started_at=started_at,
         )
+        if complete_count:
+            self._write_reports()
         if failures:
             raise RuntimeError(
                 "contextual LongMemEval pass has isolated failures: "
@@ -671,20 +755,28 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
         split = str(self.manifest["split"])
         expected = len(self.online_tasks)
         roots = ((split, self.output_root, expected),)
-        write_longmemeval_contextual_report(
-            output_roots=roots,
-            report_path=ROOT / "reports" / "LongMemEval_任务环境条件化集合选择.md",
-        )
+        completed = len(jsonl_rows(self.output_root / "results.jsonl"))
         live_name = (
             "LongMemEval_开发集进度.md"
             if split == "development" else "LongMemEval_主测试进度.md"
         )
-        live_path = ROOT / "reports" / "live" / live_name
-        write_longmemeval_contextual_report(output_roots=roots, report_path=live_path)
-        completed = len(jsonl_rows(self.output_root / "results.jsonl"))
+        if completed == expected or (completed and completed % 5 == 0):
+            write_longmemeval_contextual_report(
+                output_roots=roots,
+                report_path=ROOT / "reports" / "live" / live_name,
+            )
         if completed and completed % 10 == 0:
             snapshot = ROOT / "reports" / "live" / "snapshots" / f"{split}-{completed:03d}.md"
             write_longmemeval_contextual_report(output_roots=roots, report_path=snapshot)
+        if split == "main_test" and completed == expected:
+            development_root = scientific_output_root(self.commit, "dev60")
+            write_longmemeval_contextual_report(
+                output_roots=(
+                    ("development", development_root, 60),
+                    (split, self.output_root, expected),
+                ),
+                report_path=ROOT / "reports" / "LongMemEval_任务环境条件化集合选择.md",
+            )
 
 
 def load_mragent_baseline(path: Path, expected_task_ids: Sequence[str]) -> MrAgentBaselineLoader:

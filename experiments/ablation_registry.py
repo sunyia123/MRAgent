@@ -89,24 +89,17 @@ MECHANISM_ABLATIONS = (
         False,
     ),
     ExperimentCondition(
-        "without_rule_conditions",
-        "删除规则环境条件",
+        "without_minimal_set",
+        "取消最小经验集约束",
         "contextual_set",
-        MethodFeatures(use_rule_conditions=False, use_set_verifier=False),
+        MethodFeatures(enforce_minimal_set=False, use_set_verifier=False),
         False,
     ),
     ExperimentCondition(
-        "without_relation_expansion",
-        "禁止规则关系扩展候选",
+        "permuted_candidate_order",
+        "固定置换候选顺序",
         "contextual_set",
-        MethodFeatures(allow_relation_expansion=False, use_set_verifier=False),
-        False,
-    ),
-    ExperimentCondition(
-        "validated_rules_only",
-        "只执行已验证规则",
-        "contextual_set",
-        MethodFeatures(require_validated_rules=True, use_set_verifier=False),
+        MethodFeatures(permute_candidate_order=True, use_set_verifier=False),
         False,
     ),
 )
@@ -119,8 +112,18 @@ BY_ID = {
 LOCOMO_CONDITIONS = (
     ExperimentCondition("no_writeback", "不进行反馈写回", "locomo_no_writeback", BASE),
     ExperimentCondition("numeric_priority", "只更新数值优先级", "locomo_numeric_priority", BASE),
-    ExperimentCondition("unconditional_rules", "写入无条件使用规则", "locomo_unconditional_rules", BASE),
-    ExperimentCondition("conditional_rules", "写入带环境条件的使用规则", "locomo_conditional_rules", BASE),
+    ExperimentCondition(
+        "unconditional_rules",
+        "写入无条件使用规则",
+        "locomo_unconditional_rules",
+        MethodFeatures(allow_relation_expansion=False, locale="en-US"),
+    ),
+    ExperimentCondition(
+        "conditional_rules",
+        "写入带环境条件的使用规则",
+        "locomo_conditional_rules",
+        MethodFeatures(allow_relation_expansion=False, locale="en-US"),
+    ),
     ExperimentCondition(
         "conditional_expansion",
         "条件化规则进一步扩展候选",

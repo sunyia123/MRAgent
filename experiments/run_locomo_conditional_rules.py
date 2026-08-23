@@ -7,7 +7,7 @@ import os
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from time import perf_counter
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from adapters.context.locomo import LoCoMoContextAdapter
 from adapters.datasets.locomo import LoCoMoAdapter
@@ -29,18 +29,25 @@ from experience_control.evaluation import (
 )
 from experience_control.feedback import (
     ContentCachedSetContributionReviewer,
+    SetContributionReviewer,
     SetRuleProposer,
 )
 from experience_control.pipeline import ContextualSelectionPipeline
-from experience_control.reader import ContentCachedReader
+from experience_control.prompts.concepts import CONCEPT_CONTRACT_VERSION
+from experience_control.prompts.contracts import PROMPT_CONTRACT_VERSION
+from experience_control.reader import ContentCachedReader, FixedReader
 from experience_control.reporting.locomo_conditional_rules import (
     write_locomo_conditional_report,
 )
-from experience_control.reporting.task_artifacts import atomic_json
+from experience_control.reporting.task_artifacts import (
+    atomic_json,
+    write_task_artifacts,
+)
 from experience_control.retrieval import EmbeddingCache
-from experience_control.retrieval.hybrid_retriever import HybridRetriever
+from experience_control.retrieval.hybrid_retriever import HybridRetriever, RETRIEVAL_POLICY
 from experience_control.retrieval.token_chunker import PREPROCESSING_VERSION, TokenChunker
 from experience_control.rules import UsageRuleStore
+from experience_control.rules.matcher import MATCHER_VERSION
 from experience_control.selection.contextual_set_selector import (
     PROMPT_VERSION as SELECTOR_PROMPT_VERSION,
     ContextualSetSelector,
@@ -198,6 +205,17 @@ def _result_value(value) -> dict[str, object]:
     }
 
 
+def _prompt_markdown(contract) -> str:
+    return contract.system_prompt + "\n\n" + contract.user_prompt
+
+
+def _messages_markdown(messages: Sequence[Mapping[str, str]]) -> str:
+    return "\n\n".join(
+        f"## {message['role'].title()}\n\n{message['content']}"
+        for message in messages
+    )
+
+
 class LoCoMoConditionalRuleRunner:
     def __init__(
         self,
@@ -206,7 +224,7 @@ class LoCoMoConditionalRuleRunner:
         commit: str,
         transfer_manifest: Mapping[str, Any],
         tasks: Mapping[str, OnlineTask],
-        evaluation: Mapping[str, Mapping[str, Any]],
+        evaluation_loader: Callable[[str], Mapping[str, Any]],
         output_root: Path,
         embedder,
         tokenizer,
@@ -219,7 +237,7 @@ class LoCoMoConditionalRuleRunner:
         self.commit = commit
         self.manifest = dict(transfer_manifest)
         self.tasks = dict(tasks)
-        self.evaluation = dict(evaluation)
+        self.evaluation_loader = evaluation_loader
         self.output_root = Path(output_root)
         self.embedder = embedder
         self.tokenizer = tokenizer
@@ -240,8 +258,8 @@ class LoCoMoConditionalRuleRunner:
             for chain in self.manifest["chains"][conversation]
             for key in keys
         }
-        if not required.issubset(self.tasks) or not required.issubset(self.evaluation):
-            raise ValueError("tasks and evaluation do not cover the frozen transfer chains")
+        if not required.issubset(self.tasks):
+            raise ValueError("online tasks do not cover the frozen transfer chains")
         for task_id in required:
             assert_online_only(asdict(self.tasks[task_id]))
         self.usage = UsageRecorder(self.output_root / "usage.jsonl")
@@ -264,6 +282,17 @@ class LoCoMoConditionalRuleRunner:
                 for condition in LOCOMO_CONDITIONS
             },
             "source_computation": "shared_once_before_rule_branches",
+            "prompt_versions": {
+                "selector": SELECTOR_PROMPT_VERSION,
+                "verifier": VERIFIER_PROMPT_VERSION,
+                "reader": "contextual-fixed-reader-v1",
+                "judge": "judge-markdown-v1",
+                "reviewer": "contextual-set-contribution-reviewer-v1",
+            },
+            "concept_contract_version": CONCEPT_CONTRACT_VERSION,
+            "prompt_contract_version": PROMPT_CONTRACT_VERSION,
+            "retrieval_policy": RETRIEVAL_POLICY,
+            "rule_matcher_version": MATCHER_VERSION,
         }
         self.config_hash = canonical_hash(self.config_payload)
 
@@ -417,7 +446,7 @@ class LoCoMoConditionalRuleRunner:
 
     def _evaluate(self, online, condition_id: str) -> dict[str, Any]:
         task = online["task"]
-        label = self.evaluation[task.task_id]
+        label = dict(self.evaluation_loader(task.task_id))
         judged = self._judge(task.task_id).evaluate_offline(
             task_id=f"{task.task_id}:{condition_id}",
             question=task.question,
@@ -431,6 +460,21 @@ class LoCoMoConditionalRuleRunner:
             for bundle in online["selection"].final_bundles
             for turn_id in bundle.source_turn_ids
         }
+        expanded_ids = set(online["selection"].preparation.expanded_memory_ids)
+        expanded_turns = {
+            turn_id
+            for bundle in online["candidate_pool"].candidates
+            if bundle.memory_id in expanded_ids
+            for turn_id in bundle.source_turn_ids
+        }
+        ordered_bundles = tuple(
+            sorted(
+                online["selection"].final_bundles,
+                key=lambda bundle: bundle.memory_id,
+            )
+        )
+        selector_run = online["selection"].selection
+        verifier_run = online["selection"].verification
         return {
             "task_id": task.task_id,
             "selected_memory_ids": [
@@ -449,6 +493,53 @@ class LoCoMoConditionalRuleRunner:
                 "evidence_recall": (
                     None if not evidence else len(evidence & selected_turns) / len(evidence)
                 ),
+                "rule_expansion_candidate_hit": (
+                    None
+                    if not evidence or not expanded_ids
+                    else bool(evidence & expanded_turns)
+                ),
+            },
+            "artifact_trace": {
+                "context": online["context"].canonical_dict(),
+                "candidate_pool": online["candidate_pool"].to_dict(),
+                "candidate_pool_hash": canonical_hash(
+                    online["candidate_pool"].to_dict()
+                ),
+                "matched_rules": [
+                    {
+                        "rule": match.rule.canonical_dict(),
+                        "match_score": match.match_score,
+                    }
+                    for match in online["matched_rules"]
+                ],
+                "retrieval": online["retrieval"],
+                "selector_prompt": _prompt_markdown(selector_run.contract),
+                "selector_response": selector_run.raw_attempts[-1],
+                "verifier_prompt": (
+                    None
+                    if verifier_run.contract is None
+                    else _prompt_markdown(verifier_run.contract)
+                ),
+                "verifier_response": (
+                    None
+                    if not verifier_run.raw_attempts
+                    else verifier_run.raw_attempts[-1]
+                ),
+                "reader_prompt": _messages_markdown(
+                    FixedReader.render_messages(
+                        _brief(task), ordered_bundles, context=online["context"]
+                    )
+                ),
+                "reader_response": online["reader"].result.raw_response,
+                "judge_prompt": _messages_markdown(
+                    JudgeRunner.render_messages(
+                        task.question,
+                        str(label["answer"]),
+                        online["reader"].result.answer,
+                        online["context"].language,
+                    )
+                ),
+                "judge_response": judged.raw_response,
             },
         }
 
@@ -465,6 +556,8 @@ class LoCoMoConditionalRuleRunner:
 
     def _run_chain(self, conversation_id: str, chain: Mapping[str, Any]) -> dict[str, Any]:
         started = perf_counter()
+        usage_before = len(self.usage.records())
+        embedding_before = len(jsonl_rows(self.embedding_usage_path))
         source_task = self.tasks[str(chain["source_question_id"])]
         source_branch = RuleBranch(
             "shared_source", (), (), {},
@@ -490,10 +583,20 @@ class LoCoMoConditionalRuleRunner:
             )
             review = cached_review.review
             review_cache = {"cache_key": cached_review.cache_key, "cached": cached_review.cached}
+            review_contract = SetContributionReviewer.render_contextual_contract(
+                source_task,
+                source_online["context"],
+                source_online["selection"].final_bundles,
+                source_online["reader"].result,
+                result_correct=bool(source_result["judge"]["correct"]),
+                relation_claims=relation_claims,
+            )
+            reviewer_prompt = _prompt_markdown(review_contract)
         else:
             review = SetContributionReview((), (), (), "")
             review_cache = None
-        source_label = self.evaluation[source_task.task_id]
+            reviewer_prompt = None
+        source_label = dict(self.evaluation_loader(source_task.task_id))
         proposals = SetRuleProposer().propose(
             review,
             task_id=source_task.task_id,
@@ -537,6 +640,8 @@ class LoCoMoConditionalRuleRunner:
             }
             for condition_id, targets in online_outputs.items()
         }
+        usage_after = self.usage.records()
+        embedding_after = jsonl_rows(self.embedding_usage_path)
         return {
             "status": "complete",
             "protocol": PROTOCOL,
@@ -544,9 +649,11 @@ class LoCoMoConditionalRuleRunner:
             "chain_id": chain["chain_id"],
             "git_commit": self.commit,
             "config_hash": self.config_hash,
+            "config": self.config_payload,
             "source": source_result,
             "source_review": review.canonical_dict(),
             "source_review_cache": review_cache,
+            "source_reviewer_prompt": reviewer_prompt,
             "source_rules": [] if proposals is None else [rule.canonical_dict() for rule in proposals.rules],
             "branches": {
                 condition_id: {
@@ -559,8 +666,71 @@ class LoCoMoConditionalRuleRunner:
                 for condition_id, branch in persisted_branches.items()
             },
             "conditions": conditions,
+            "api_usage": [
+                record.to_dict() for record in usage_after[usage_before:]
+            ] + list(embedding_after[embedding_before:]),
             "elapsed_seconds": perf_counter() - started,
         }
+
+    def _chain_artifacts(self, row: Mapping[str, Any]) -> Mapping[str, object]:
+        artifacts: dict[str, object] = {
+            "config.json": row["config"],
+            "config_hash.txt": str(row["config_hash"]),
+            "git_commit.txt": str(row["git_commit"]),
+            "usage.json": row["api_usage"],
+            "source/contribution_review.json": row["source_review"],
+            "source/proposed_rules.json": row["source_rules"],
+            "status.json": {
+                "status": "evaluated_pending_append",
+                "chain_id": row["chain_id"],
+            },
+        }
+        if row.get("source_reviewer_prompt"):
+            artifacts["source/reviewer_prompt.md"] = row["source_reviewer_prompt"]
+            artifacts["source/reviewer_response.md"] = row["source_review"][
+                "raw_markdown"
+            ]
+
+        def add_execution(prefix: str, result: Mapping[str, Any]) -> None:
+            trace = result["artifact_trace"]
+            artifacts[f"{prefix}/context.json"] = trace["context"]
+            artifacts[f"{prefix}/candidate_pool.json"] = trace["candidate_pool"]
+            artifacts[f"{prefix}/candidate_pool_hash.txt"] = trace[
+                "candidate_pool_hash"
+            ]
+            artifacts[f"{prefix}/matched_rules.json"] = trace["matched_rules"]
+            artifacts[f"{prefix}/retrieval_trace.json"] = trace["retrieval"]
+            artifacts[f"{prefix}/selector_prompt.md"] = trace["selector_prompt"]
+            artifacts[f"{prefix}/selector_response.md"] = trace[
+                "selector_response"
+            ]
+            if trace.get("verifier_prompt"):
+                artifacts[f"{prefix}/verifier_prompt.md"] = trace[
+                    "verifier_prompt"
+                ]
+                artifacts[f"{prefix}/verifier_response.md"] = trace[
+                    "verifier_response"
+                ]
+            artifacts[f"{prefix}/selection_result.json"] = result["selection"]
+            artifacts[f"{prefix}/verification_result.json"] = result[
+                "verification"
+            ]
+            artifacts[f"{prefix}/final_set.json"] = {
+                "selected_memory_ids": result["selected_memory_ids"]
+            }
+            artifacts[f"{prefix}/reader_prompt.md"] = trace["reader_prompt"]
+            artifacts[f"{prefix}/reader_response.md"] = trace["reader_response"]
+            artifacts[f"{prefix}/reader_result.json"] = result["reader"]
+            artifacts[f"{prefix}/judge_prompt.md"] = trace["judge_prompt"]
+            artifacts[f"{prefix}/judge_response.md"] = trace["judge_response"]
+            artifacts[f"{prefix}/judge_result.json"] = result["judge"]
+            artifacts[f"{prefix}/metrics.json"] = result["metrics"]
+
+        add_execution("source", row["source"])
+        for condition_id, targets in row["conditions"].items():
+            for target, result in targets.items():
+                add_execution(f"conditions/{condition_id}/{target}", result)
+        return artifacts
 
     def run(self, *, limit: int | None = None) -> int:
         path = self.output_root / "results.jsonl"
@@ -577,22 +747,49 @@ class LoCoMoConditionalRuleRunner:
             pending = pending[:limit]
         completed = 0
         failures = []
+        expected_chains = sum(
+            len(self.manifest["chains"][conversation])
+            for conversation in self.conversations
+        )
         for conversation, chain in pending:
             try:
                 row = self._run_chain(conversation, chain)
+                task_root = write_task_artifacts(
+                    self.output_root,
+                    task_id=str(chain["chain_id"]),
+                    artifacts=self._chain_artifacts(row),
+                )
                 append_jsonl(path, row)
+                atomic_json(
+                    task_root / "status.json",
+                    {"status": "complete", "chain_id": chain["chain_id"]},
+                )
                 completed += 1
                 expected = len(self.conversations)
-                write_locomo_conditional_report(
-                    output_root=self.output_root,
-                    report_path=REPORT_PATH,
-                    expected_conversations=expected,
-                )
                 write_locomo_conditional_report(
                     output_root=self.output_root,
                     report_path=ROOT / "reports" / "live" / "LoCoMo_条件化规则进度.md",
                     expected_conversations=expected,
                 )
+                total_completed = len(existing) + completed
+                if total_completed and total_completed % 5 == 0:
+                    write_locomo_conditional_report(
+                        output_root=self.output_root,
+                        report_path=(
+                            ROOT
+                            / "reports"
+                            / "live"
+                            / "snapshots"
+                            / f"locomo-{self.split}-{total_completed:03d}.md"
+                        ),
+                        expected_conversations=expected,
+                    )
+                if self.split == "main_test" and total_completed == expected_chains:
+                    write_locomo_conditional_report(
+                        output_root=self.output_root,
+                        report_path=REPORT_PATH,
+                        expected_conversations=expected,
+                    )
             except Exception as error:
                 failure = {
                     "chain_id": chain["chain_id"],
@@ -606,6 +803,12 @@ class LoCoMoConditionalRuleRunner:
                 failures.append(failure)
         if failures:
             raise RuntimeError("LoCoMo conditional-rule run has isolated failures")
+        if self.split == "main_test" and len(existing) + completed == expected_chains:
+            write_locomo_conditional_report(
+                output_root=self.output_root,
+                report_path=REPORT_PATH,
+                expected_conversations=len(self.conversations),
+            )
         return completed
 
 
@@ -676,14 +879,20 @@ def run_cli(
     manifest = load_transfer_manifest()
     adapter = LoCoMoAdapter(ROOT / "data" / "official" / "locomo10.json")
     tasks = {task.task_id: task for task in adapter.online_tasks()}
-    evaluation = adapter.eval_labels()
+    labels: dict[str, Mapping[str, Any]] | None = None
+
+    def evaluation_loader(task_id: str) -> Mapping[str, Any]:
+        nonlocal labels
+        if labels is None:
+            labels = adapter.eval_labels()
+        return labels[task_id]
     model_factory, embedder, tokenizer = _real_dependencies()
     runner = LoCoMoConditionalRuleRunner(
         split=split,
         commit=commit,
         transfer_manifest=manifest,
         tasks=tasks,
-        evaluation=evaluation,
+        evaluation_loader=evaluation_loader,
         output_root=_scope_output(commit, split),
         embedder=embedder,
         tokenizer=tokenizer,

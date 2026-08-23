@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from experience_control.core.models import OnlineTask
 from experience_control.core.usage_rules import (
     ConditionalUsageRule,
     MemberAttribution,
@@ -13,6 +14,7 @@ from experience_control.core.usage_rules import (
 from experience_control.rules import RuleConsolidator, UsageRuleStore
 from experiments.build_locomo_conditional_transfer_manifest import conversation_chains
 from experiments.run_locomo_conditional_rules import (
+    LoCoMoConditionalRuleRunner,
     build_rule_branches,
     run_cli as run_locomo,
 )
@@ -84,6 +86,8 @@ def test_locomo_branches_share_one_rule_proposal_and_only_change_local_use_polic
     assert branches["numeric_priority"].numeric_priorities == {"M1": 1, "M2": -1}
     assert branches["unconditional_rules"].persisted_rules[0].conditions == ()
     assert branches["conditional_rules"].persisted_rules == (_rule(),)
+    assert branches["conditional_rules"].features.allow_relation_expansion is False
+    assert branches["conditional_expansion"].features.allow_relation_expansion is True
     assert branches["nonpersistent_rules"].persisted_rules == ()
     assert branches["nonpersistent_rules"].generated_rules == (_rule(),)
     assert branches["shuffled_bindings"].persisted_rules[0].signature() != _rule().signature()
@@ -120,3 +124,37 @@ def test_new_locomo_formal_path_has_no_legacy_online_selector_classes():
         "ReflectionWriter",
     ):
         assert legacy not in source
+
+
+def test_locomo_runner_does_not_load_evaluation_labels_during_construction(tmp_path):
+    tasks = {
+        task_id: OnlineTask(task_id, "conv-26", "question", None, ())
+        for task_id in ("source", "matched", "mismatched", "unrelated")
+    }
+    manifest = {
+        "development_conversations": ["conv-26"],
+        "unseen_test_conversations": [],
+        "chains": {
+            "conv-26": [
+                {
+                    "chain_id": "chain-1",
+                    "source_question_id": "source",
+                    "matched_question_id": "matched",
+                    "mismatched_question_id": "mismatched",
+                    "unrelated_question_id": "unrelated",
+                }
+            ]
+        },
+    }
+
+    LoCoMoConditionalRuleRunner(
+        split="development",
+        commit="a" * 40,
+        transfer_manifest=manifest,
+        tasks=tasks,
+        evaluation_loader=lambda task_id: pytest.fail("evaluation loaded online"),
+        output_root=tmp_path / "run",
+        embedder=lambda texts: (),
+        tokenizer=object(),
+        model_factory=lambda task_id, role: None,
+    )

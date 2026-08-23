@@ -18,6 +18,7 @@ from experience_control.core.usage_rules import (
 )
 from experience_control.feedback.set_contribution_reviewer import (
     CONTEXTUAL_PROMPT_VERSION,
+    ReviewFeatures,
     SetContributionReviewer,
 )
 from experience_control.prompts.concepts import CONCEPT_CONTRACT_VERSION
@@ -110,6 +111,7 @@ class ContentCachedSetContributionReviewer:
         relation_claims: Sequence[RelationClaim],
         reader_result: ReaderResult,
         result_correct: bool,
+        features: ReviewFeatures,
     ) -> tuple[str, dict[str, object]]:
         ordered = tuple(sorted(bundles, key=lambda bundle: bundle.memory_id))
         payload = {
@@ -132,6 +134,7 @@ class ContentCachedSetContributionReviewer:
             "concept_contract_version": CONCEPT_CONTRACT_VERSION,
             "temperature": self.temperature,
             "language": context.language,
+            "review_features": asdict(features),
         }
         return _hash(payload), payload
 
@@ -157,9 +160,16 @@ class ContentCachedSetContributionReviewer:
         result_correct: bool,
         relation_claims: Sequence[RelationClaim] = (),
         max_proposed_rules: int = 3,
+        features: ReviewFeatures | None = None,
     ) -> CachedSetContributionReview:
+        actual_features = features or ReviewFeatures()
         cache_key, payload = self._key(
-            context, bundles, relation_claims, reader_result, result_correct
+            context,
+            bundles,
+            relation_claims,
+            reader_result,
+            result_correct,
+            actual_features,
         )
         cached = self._cached(cache_key)
         if cached is not None:
@@ -176,6 +186,7 @@ class ContentCachedSetContributionReviewer:
             result_correct=result_correct,
             relation_claims=relation_claims,
             max_proposed_rules=max_proposed_rules,
+            features=actual_features,
         )
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
         with self.cache_path.open("a", encoding="utf-8", newline="\n") as output:

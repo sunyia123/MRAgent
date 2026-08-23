@@ -1,0 +1,4065 @@
+{
+  "manifest_version": 2,
+  "dataset": "LoCoMo",
+  "split": "development_and_unseen_test_conditional_transfer",
+  "status": "frozen_before_method_results",
+  "source": {
+    "path": "data/official/locomo10.json",
+    "sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4"
+  },
+  "source_manifests": [
+    "locomo_dev.json",
+    "locomo_test_8convs.json"
+  ],
+  "selection": {
+    "seed": 20260822,
+    "max_chains_per_conversation": 8,
+    "matched_rule": "shares source evidence, different answer, not a rewrite, same deterministic ContextState signature",
+    "mismatched_rule": "shares source evidence, different answer, not a rewrite, different deterministic ContextState signature",
+    "unrelated_rule": "does not share source evidence and is matched by context, category, length, and sequence position"
+  },
+  "development_conversations": [
+    "conv-26",
+    "conv-30"
+  ],
+  "unseen_test_conversations": [
+    "conv-41",
+    "conv-42",
+    "conv-43",
+    "conv-44",
+    "conv-47",
+    "conv-48",
+    "conv-49",
+    "conv-50"
+  ],
+  "chains": {
+    "conv-26": [
+      {
+        "chain_id": "conv-26:q8->matched-q12:mismatch-q11:unrelated-q16",
+        "source_question_id": "conv-26:q8",
+        "matched_question_id": "conv-26:q12",
+        "mismatched_question_id": "conv-26:q11",
+        "unrelated_question_id": "conv-26:q16",
+        "source_order": 7,
+        "matched_order": 11,
+        "mismatched_order": 10,
+        "unrelated_order": 15,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D2:14",
+          "D3:13"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D3:13"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D3:13"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D1:12",
+          "D1:18",
+          "D5:4",
+          "D9:1"
+        ],
+        "answer_hashes": {
+          "source": "947f187506f7629c81c81879a2cb2256455038e4ac770091d897fa0a8b945e3b",
+          "matched": "295099c764e6439694e99d2c5be4b5f9fbd84b7826dcfcc7704f16585fbf42bf",
+          "mismatched": "eee7b03d291548a90a01f60c05db2f3d6b7636a3d59aef1c1f17f6b9caedab93",
+          "unrelated": "935f455192c83aa7bdbd9c74d109315e06876d83c72cb5bdad6a46759e3eba4d"
+        },
+        "question_fingerprint": "e575b3423fa44e81426e29210b19dbe7121becc680716e0e4656059e2db732ab"
+      },
+      {
+        "chain_id": "conv-26:q16->matched-q39:mismatch-q36:unrelated-q33",
+        "source_question_id": "conv-26:q16",
+        "matched_question_id": "conv-26:q39",
+        "mismatched_question_id": "conv-26:q36",
+        "unrelated_question_id": "conv-26:q33",
+        "source_order": 15,
+        "matched_order": 38,
+        "mismatched_order": 35,
+        "unrelated_order": 32,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:12",
+          "D1:18",
+          "D5:4",
+          "D9:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D1:18",
+          "D9:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D9:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D1:3",
+          "D3:1",
+          "D5:1",
+          "D8:17"
+        ],
+        "answer_hashes": {
+          "source": "935f455192c83aa7bdbd9c74d109315e06876d83c72cb5bdad6a46759e3eba4d",
+          "matched": "294edc3fa0b29f87de7f32fa058ddd7f649126135208e333f1643fe5569d32fb",
+          "mismatched": "cb8bc1bf9f9479451782d84aa629aa7bbf12b8b39a164e0c4df957d377bb6d1a",
+          "unrelated": "31cfb875047ad38d5414bb2cece0f0bfa6f6199192e201c2ca709bde3a931045"
+        },
+        "question_fingerprint": "d728cc6b9826f1611384d7914f630359dc73773a4d14c38a1602657f27dbeaf8"
+      },
+      {
+        "chain_id": "conv-26:q16->matched-q25:mismatch-q17:unrelated-q38",
+        "source_question_id": "conv-26:q16",
+        "matched_question_id": "conv-26:q25",
+        "mismatched_question_id": "conv-26:q17",
+        "unrelated_question_id": "conv-26:q38",
+        "source_order": 15,
+        "matched_order": 24,
+        "mismatched_order": 16,
+        "unrelated_order": 37,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:12",
+          "D1:18",
+          "D5:4",
+          "D9:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D5:4"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D5:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D8:6; D9:17"
+        ],
+        "answer_hashes": {
+          "source": "935f455192c83aa7bdbd9c74d109315e06876d83c72cb5bdad6a46759e3eba4d",
+          "matched": "b7df3cfdc46f02e76e3a20c3af7ecf5a24946ce56f3d863e0e8613f3150c70ed",
+          "mismatched": "622137724ac1b1b8a767325e451dfe9b1ac4d07d04b35f65fa2ef6e8b483e6d1",
+          "unrelated": "0829103205fbe7963996bfacbaeaab326bb8eded5bd97e9b677f7c05fbe44b5b"
+        },
+        "question_fingerprint": "72a2dcb283bad4eaea34439eb3ade1ba4ac5a590db5fbe2fe20352d151ab46cc"
+      },
+      {
+        "chain_id": "conv-26:q20->matched-q96:mismatch-q32:unrelated-q107",
+        "source_question_id": "conv-26:q20",
+        "matched_question_id": "conv-26:q96",
+        "mismatched_question_id": "conv-26:q32",
+        "unrelated_question_id": "conv-26:q107",
+        "source_order": 19,
+        "matched_order": 95,
+        "mismatched_order": 31,
+        "unrelated_order": 106,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D4:8",
+          "D6:6"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D4:8"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D4:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D7:19"
+        ],
+        "answer_hashes": {
+          "source": "929fb36dd2bf15fc228a9a279c9040a1051eabcee23653e9a240c01fdd84f197",
+          "matched": "0ee6a51e90bdfd0b47b77ee0459d912b5534ae88eb303ba20e4ed5753e852663",
+          "mismatched": "24dbd7075b15dd01f6b690bd7fe9353626923733295bb9e32bef5915d1ab26a8",
+          "unrelated": "c071cf5f5ed6f884cc70155b6f05f755fd46a302d05e4261b7e92ce878bbfed8"
+        },
+        "question_fingerprint": "2091b8cd99d31c732a7e2877c2aa2ed866e33d6ccc4766fdea1ae22f8fe270c2"
+      },
+      {
+        "chain_id": "conv-26:q33->matched-q40:mismatch-q34:unrelated-q35",
+        "source_question_id": "conv-26:q33",
+        "matched_question_id": "conv-26:q40",
+        "mismatched_question_id": "conv-26:q34",
+        "unrelated_question_id": "conv-26:q35",
+        "source_order": 32,
+        "matched_order": 39,
+        "mismatched_order": 33,
+        "unrelated_order": 34,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:3",
+          "D3:1",
+          "D5:1",
+          "D8:17"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D3:3",
+          "D9:2"
+        ],
+        "answer_hashes": {
+          "source": "31cfb875047ad38d5414bb2cece0f0bfa6f6199192e201c2ca709bde3a931045",
+          "matched": "9baee7a04b93bac23e6706b61daf2267466d010ff266bcecee4ea3568bd5dc28",
+          "mismatched": "c0f2c750722a065e78e99153f53f9e714b818cfa011d4b4a0e9018d0c18b6ef6",
+          "unrelated": "1043b43bf281b88b38778fc718c52988128408e6c4d2baa4cdcfc212faafc621"
+        },
+        "question_fingerprint": "844d87adef0aab297b109e4de2e3dc67b571f86716e3075fc950cf5575df7aee"
+      },
+      {
+        "chain_id": "conv-26:q35->matched-q40:mismatch-q37:unrelated-q71",
+        "source_question_id": "conv-26:q35",
+        "matched_question_id": "conv-26:q40",
+        "mismatched_question_id": "conv-26:q37",
+        "unrelated_question_id": "conv-26:q71",
+        "source_order": 34,
+        "matched_order": 39,
+        "mismatched_order": 36,
+        "unrelated_order": 70,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D3:3",
+          "D9:2"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D9:2"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D9:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:13",
+          "D17:19"
+        ],
+        "answer_hashes": {
+          "source": "1043b43bf281b88b38778fc718c52988128408e6c4d2baa4cdcfc212faafc621",
+          "matched": "9baee7a04b93bac23e6706b61daf2267466d010ff266bcecee4ea3568bd5dc28",
+          "mismatched": "427bdd5752550848b07de3a6283af6e7809cad4757586dd2cef8e19e2986c888",
+          "unrelated": "a6609bb985c1c5f66cfeb20fd2cd94f205b057d77e58abbc1ca13c0e53fc073c"
+        },
+        "question_fingerprint": "658ea05f882ee3f3aaac80e1cf85329c9f3006c77811551eb1f9910725894ac0"
+      },
+      {
+        "chain_id": "conv-26:q39->matched-q49:mismatch-q113:unrelated-q72",
+        "source_question_id": "conv-26:q39",
+        "matched_question_id": "conv-26:q49",
+        "mismatched_question_id": "conv-26:q113",
+        "unrelated_question_id": "conv-26:q72",
+        "source_order": 38,
+        "matched_order": 48,
+        "mismatched_order": 112,
+        "unrelated_order": 71,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "knowledge_update",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:18",
+          "D3:14",
+          "D6:4",
+          "D8:4",
+          "D8:6",
+          "D9:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D8:4"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D8:6"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D17:10",
+          "D7:11"
+        ],
+        "answer_hashes": {
+          "source": "294edc3fa0b29f87de7f32fa058ddd7f649126135208e333f1643fe5569d32fb",
+          "matched": "36107bea92116f70bb46b13ed2afd42d00d7f5f543872aa18d402811c9d10ba8",
+          "mismatched": "938ffb9c42ee22342253e4f6f5bdc04640c41fc76f4c7bfbcb5fbc5b9d5ed86f",
+          "unrelated": "e8c514950cf39703c777373cb4e9690accc60e25ac4bef3971c9b10974fe83ef"
+        },
+        "question_fingerprint": "5bfe52ff37e2baf7706e3d23458ea3431c4a86e24605de9a38223d97846c4d3e"
+      },
+      {
+        "chain_id": "conv-26:q39->matched-q56:mismatch-q113:unrelated-q72",
+        "source_question_id": "conv-26:q39",
+        "matched_question_id": "conv-26:q56",
+        "mismatched_question_id": "conv-26:q113",
+        "unrelated_question_id": "conv-26:q72",
+        "source_order": 38,
+        "matched_order": 55,
+        "mismatched_order": 112,
+        "unrelated_order": 71,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "knowledge_update",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:18",
+          "D3:14",
+          "D6:4",
+          "D8:4",
+          "D8:6",
+          "D9:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D8:6"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D8:6"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D17:10",
+          "D7:11"
+        ],
+        "answer_hashes": {
+          "source": "294edc3fa0b29f87de7f32fa058ddd7f649126135208e333f1643fe5569d32fb",
+          "matched": "4e5a540c97d7e28363d0f680d5421fa4da342e4182e56633630c18a558a6dc58",
+          "mismatched": "938ffb9c42ee22342253e4f6f5bdc04640c41fc76f4c7bfbcb5fbc5b9d5ed86f",
+          "unrelated": "e8c514950cf39703c777373cb4e9690accc60e25ac4bef3971c9b10974fe83ef"
+        },
+        "question_fingerprint": "997eef1dfba9d6477fc0230482fe764532f5bf7f8cca459e45dcb330be7ce094"
+      }
+    ],
+    "conv-30": [
+      {
+        "chain_id": "conv-30:q6->matched-q87:mismatch-q9:unrelated-q101",
+        "source_question_id": "conv-30:q6",
+        "matched_question_id": "conv-30:q87",
+        "mismatched_question_id": "conv-30:q9",
+        "unrelated_question_id": "conv-30:q101",
+        "source_order": 5,
+        "matched_order": 86,
+        "mismatched_order": 8,
+        "unrelated_order": 100,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:20",
+          "D2:4",
+          "D2:8"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D2:8"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D2:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D13:11"
+        ],
+        "answer_hashes": {
+          "source": "4a39fe2a6fd13f90814357c2b5d45b578969bff027a1c8f168b9ad6d121dfa8e",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "c306f1bbf7eb17b2c7a6a70d3cfafd4b298c1ecfb90387c7422390214ffc04cf",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "5fe91aedb428648f9e2da0c596788b414f986a67c6b4f3d253532259eaadb24d"
+      },
+      {
+        "chain_id": "conv-30:q10->matched-q70:mismatch-q29:unrelated-q69",
+        "source_question_id": "conv-30:q10",
+        "matched_question_id": "conv-30:q70",
+        "mismatched_question_id": "conv-30:q29",
+        "unrelated_question_id": "conv-30:q69",
+        "source_order": 9,
+        "matched_order": 69,
+        "mismatched_order": 28,
+        "unrelated_order": 68,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D15:1",
+          "D2:5"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D15:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D15:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:17"
+        ],
+        "answer_hashes": {
+          "source": "a8a4c692b93bfde4d4a743e8191afce2141aaac9cd56b421037b455c7c7d16e0",
+          "matched": "7a56009fd2ce72cf8efda3e200fd3987d21f19457d7da1db89c25966edef5116",
+          "mismatched": "3624ce3ea0427cfa339a07fe04140513136165156524092bad1cf993e052dcbf",
+          "unrelated": "8577da2ea54085708b3b851bc50315a36bb740ba5135e747cfb12457b5d3060f"
+        },
+        "question_fingerprint": "7d60adc5605aca9276e72ced1590310908e62432523a314c8d5ecc13b9360c43"
+      },
+      {
+        "chain_id": "conv-30:q10->matched-q102:mismatch-q29:unrelated-q96",
+        "source_question_id": "conv-30:q10",
+        "matched_question_id": "conv-30:q102",
+        "mismatched_question_id": "conv-30:q29",
+        "unrelated_question_id": "conv-30:q96",
+        "source_order": 9,
+        "matched_order": 101,
+        "mismatched_order": 28,
+        "unrelated_order": 95,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D15:1",
+          "D2:5"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D15:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D15:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D9:10"
+        ],
+        "answer_hashes": {
+          "source": "a8a4c692b93bfde4d4a743e8191afce2141aaac9cd56b421037b455c7c7d16e0",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "3624ce3ea0427cfa339a07fe04140513136165156524092bad1cf993e052dcbf",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "0a2932e6a92358d8d26bff905ed69013647dda2c2a6bdcb87dbc56664e039ac5"
+      },
+      {
+        "chain_id": "conv-30:q15->matched-q16:mismatch-q26:unrelated-q38",
+        "source_question_id": "conv-30:q15",
+        "matched_question_id": "conv-30:q16",
+        "mismatched_question_id": "conv-30:q26",
+        "unrelated_question_id": "conv-30:q38",
+        "source_order": 14,
+        "matched_order": 15,
+        "mismatched_order": 25,
+        "unrelated_order": 37,
+        "source_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D8:13"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D8:13"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D8:13"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D19:4"
+        ],
+        "answer_hashes": {
+          "source": "b3558cc074781c4bcaf935a86b99d3041f7c60c2481e00b914b25e43b1b87c44",
+          "matched": "893875593a335455a1ae051ffb7bb5c143416cbb94340b75da69ac26e47985b5",
+          "mismatched": "ded891c2c26f6f91d744d7b3d49fe7a8e99f4022e13f2b3b0f1275ae901f1f60",
+          "unrelated": "3b85199b17abaf9a414116ec677bae7b60707a55a83e150a294436aaec008559"
+        },
+        "question_fingerprint": "6e13e7da7bce866d906d25ac9bd4a2c36e5300b7feff7d38f2811baa20fa1532"
+      },
+      {
+        "chain_id": "conv-30:q24->matched-q78:mismatch-q33:unrelated-q63",
+        "source_question_id": "conv-30:q24",
+        "matched_question_id": "conv-30:q78",
+        "mismatched_question_id": "conv-30:q33",
+        "unrelated_question_id": "conv-30:q63",
+        "source_order": 23,
+        "matched_order": 77,
+        "mismatched_order": 32,
+        "unrelated_order": 62,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D13:4",
+          "D16:3",
+          "D5:5",
+          "D8:4"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D16:3"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D16:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D10:8"
+        ],
+        "answer_hashes": {
+          "source": "53bbdfd4e10b6b17600faeaf3a4f0c19fb4afb0c5a0bc359173c4507262b16a9",
+          "matched": "4636ea4f2724b4ff314859c0bf54a683497e45a5a0075e4cdcf2db5908c969e4",
+          "mismatched": "3624ce3ea0427cfa339a07fe04140513136165156524092bad1cf993e052dcbf",
+          "unrelated": "d2441bd7c6c4fc6fda2a4334be207dec523392e5ae0c26068286a508fef44ad7"
+        },
+        "question_fingerprint": "6e8efe85049e5310080332035c3b10a5a66028c32fdafe3b096ddbea5887d72d"
+      },
+      {
+        "chain_id": "conv-30:q24->matched-q25:mismatch-q33:unrelated-q28",
+        "source_question_id": "conv-30:q24",
+        "matched_question_id": "conv-30:q25",
+        "mismatched_question_id": "conv-30:q33",
+        "unrelated_question_id": "conv-30:q28",
+        "source_order": 23,
+        "matched_order": 24,
+        "mismatched_order": 32,
+        "unrelated_order": 27,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D13:4",
+          "D16:3",
+          "D5:5",
+          "D8:4"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D8:4"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D16:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:14",
+          "D1:14",
+          "D1:16",
+          "D1:17",
+          "D9:10"
+        ],
+        "answer_hashes": {
+          "source": "53bbdfd4e10b6b17600faeaf3a4f0c19fb4afb0c5a0bc359173c4507262b16a9",
+          "matched": "80b2061c69235ef3392277eda3cfd5a380863c4981974e5171bd3a0891e0dd5d",
+          "mismatched": "3624ce3ea0427cfa339a07fe04140513136165156524092bad1cf993e052dcbf",
+          "unrelated": "8a798890fe93817163b10b5f7bd2ca4d25d84c52739a645a889c173eee7d9d3d"
+        },
+        "question_fingerprint": "09b9aa3e050e42d5982b38593679c996813bbd20f20bcb67d9b4c87b23eed123"
+      },
+      {
+        "chain_id": "conv-30:q24->matched-q103:mismatch-q33:unrelated-q96",
+        "source_question_id": "conv-30:q24",
+        "matched_question_id": "conv-30:q103",
+        "mismatched_question_id": "conv-30:q33",
+        "unrelated_question_id": "conv-30:q96",
+        "source_order": 23,
+        "matched_order": 102,
+        "mismatched_order": 32,
+        "unrelated_order": 95,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D13:4",
+          "D16:3",
+          "D5:5",
+          "D8:4"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D16:3"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D16:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D9:10"
+        ],
+        "answer_hashes": {
+          "source": "53bbdfd4e10b6b17600faeaf3a4f0c19fb4afb0c5a0bc359173c4507262b16a9",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "3624ce3ea0427cfa339a07fe04140513136165156524092bad1cf993e052dcbf",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "89241a1b3f0cc80e7ffd430dc8706563037026a0c52e4c36ed0354b6f4d2734a"
+      },
+      {
+        "chain_id": "conv-30:q28->matched-q96:mismatch-q84:unrelated-q102",
+        "source_question_id": "conv-30:q28",
+        "matched_question_id": "conv-30:q96",
+        "mismatched_question_id": "conv-30:q84",
+        "unrelated_question_id": "conv-30:q102",
+        "source_order": 27,
+        "matched_order": 95,
+        "mismatched_order": 83,
+        "unrelated_order": 101,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D14:14",
+          "D1:14",
+          "D1:16",
+          "D1:17",
+          "D9:10"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D9:10"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D1:17"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:1"
+        ],
+        "answer_hashes": {
+          "source": "8a798890fe93817163b10b5f7bd2ca4d25d84c52739a645a889c173eee7d9d3d",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "21e74bf4779346bf7f53f57434a93e4ee0829f3e646ba32c32e7bb836cde001e"
+      }
+    ],
+    "conv-41": [
+      {
+        "chain_id": "conv-41:q7->matched-q170:mismatch-q35:unrelated-q186",
+        "source_question_id": "conv-41:q7",
+        "matched_question_id": "conv-41:q170",
+        "mismatched_question_id": "conv-41:q35",
+        "unrelated_question_id": "conv-41:q186",
+        "source_order": 6,
+        "matched_order": 169,
+        "mismatched_order": 34,
+        "unrelated_order": 185,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D14:10",
+          "D19:1",
+          "D2:1",
+          "D4:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D14:10"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D19:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D28:1"
+        ],
+        "answer_hashes": {
+          "source": "7b66bd792a1ce08a50fd45207aab28282389a29f26f8953a20aa9d78f7e5a89d",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "b25cab113342263e9d129da2ad0f88f5d2acf616e2c1ac4c50a194e81ba3c675",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "ccdb76afa044becf04fc5a34ad382b2d7935cb783c56d41ace245cbe2c22cc66"
+      },
+      {
+        "chain_id": "conv-41:q7->matched-q111:mismatch-q35:unrelated-q149",
+        "source_question_id": "conv-41:q7",
+        "matched_question_id": "conv-41:q111",
+        "mismatched_question_id": "conv-41:q35",
+        "unrelated_question_id": "conv-41:q149",
+        "source_order": 6,
+        "matched_order": 110,
+        "mismatched_order": 34,
+        "unrelated_order": 148,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D14:10",
+          "D19:1",
+          "D2:1",
+          "D4:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D19:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D19:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D31:10"
+        ],
+        "answer_hashes": {
+          "source": "7b66bd792a1ce08a50fd45207aab28282389a29f26f8953a20aa9d78f7e5a89d",
+          "matched": "bd4962c7aa8bfea4607da85433f1c24f68c481420503ffc0548787424d026a17",
+          "mismatched": "b25cab113342263e9d129da2ad0f88f5d2acf616e2c1ac4c50a194e81ba3c675",
+          "unrelated": "dcb7b5851ee86d7b807efb4ce604cd14cdb96c21fe6198ad73f42cbf2ca11e1f"
+        },
+        "question_fingerprint": "ac0c3fbc10435ca24231fd722a6e74a4208bd8ccc834a821e8c0e55cb31ddc21"
+      },
+      {
+        "chain_id": "conv-41:q38->matched-q118:mismatch-q57:unrelated-q152",
+        "source_question_id": "conv-41:q38",
+        "matched_question_id": "conv-41:q118",
+        "mismatched_question_id": "conv-41:q57",
+        "unrelated_question_id": "conv-41:q152",
+        "source_order": 37,
+        "matched_order": 117,
+        "mismatched_order": 56,
+        "unrelated_order": 151,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D15:1",
+          "D15:11",
+          "D21:22",
+          "D24:1",
+          "D29:4"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D21:22"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D29:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D32:11"
+        ],
+        "answer_hashes": {
+          "source": "5a86e0c34abc201b79a469037321bc2f3385dcb071a8b3a57552d042f0fe81a6",
+          "matched": "a77b0f1dd41724b6e9e7cd9f0e68fcdc1afb0768fd64def43859b27d5664f7b1",
+          "mismatched": "d923c5b480cb9b9af27f07bad3fc595e9592b290906e86adf4f8c2cfa9aec486",
+          "unrelated": "ea0b23f9b305a657363b413d18ce5cc4d89a5c0d51e811c2804d43d0e0b9ba4f"
+        },
+        "question_fingerprint": "77379d91e7b9e85e16f42e4624dcf64468f84294ccd45ad966ef8f0354daf717"
+      },
+      {
+        "chain_id": "conv-41:q43->matched-q180:mismatch-q44:unrelated-q157",
+        "source_question_id": "conv-41:q43",
+        "matched_question_id": "conv-41:q180",
+        "mismatched_question_id": "conv-41:q44",
+        "unrelated_question_id": "conv-41:q157",
+        "source_order": 42,
+        "matched_order": 179,
+        "mismatched_order": 43,
+        "unrelated_order": 156,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D14:21",
+          "D23:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D7:16"
+        ],
+        "answer_hashes": {
+          "source": "f3c5afce61926f4980188c208539969dc3cb28a6ba395377917cf6ae290dba29",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "ff4c1d230be46eb2e53ca1d3254339af7b47a7f827c7d4de1e6744b6634056d7",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "28dce05bda19f03d05c79006730312774a912d68d3e9b95bff08bf9e383366ec"
+      },
+      {
+        "chain_id": "conv-41:q43->matched-q123:mismatch-q44:unrelated-q115",
+        "source_question_id": "conv-41:q43",
+        "matched_question_id": "conv-41:q123",
+        "mismatched_question_id": "conv-41:q44",
+        "unrelated_question_id": "conv-41:q115",
+        "source_order": 42,
+        "matched_order": 122,
+        "mismatched_order": 43,
+        "unrelated_order": 114,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D14:21",
+          "D23:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D19:12"
+        ],
+        "answer_hashes": {
+          "source": "f3c5afce61926f4980188c208539969dc3cb28a6ba395377917cf6ae290dba29",
+          "matched": "bbbacbb5828c58b55d4ca6713d4579d34dcb7329513382da323b9f4037ddfcfe",
+          "mismatched": "ff4c1d230be46eb2e53ca1d3254339af7b47a7f827c7d4de1e6744b6634056d7",
+          "unrelated": "544d589c59bad1268d38bfa5705ec39daecddf4c0203d844f2df5d881ba8f782"
+        },
+        "question_fingerprint": "e5af5dc10e6e51e8cde3cb49da87f73d32755ccc78bf5f313c2162a10826acc2"
+      },
+      {
+        "chain_id": "conv-41:q43->matched-q121:mismatch-q44:unrelated-q117",
+        "source_question_id": "conv-41:q43",
+        "matched_question_id": "conv-41:q121",
+        "mismatched_question_id": "conv-41:q44",
+        "unrelated_question_id": "conv-41:q117",
+        "source_order": 42,
+        "matched_order": 120,
+        "mismatched_order": 43,
+        "unrelated_order": 116,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D14:21",
+          "D23:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D21:5"
+        ],
+        "answer_hashes": {
+          "source": "f3c5afce61926f4980188c208539969dc3cb28a6ba395377917cf6ae290dba29",
+          "matched": "d8864644c15d33be9c0aef2d08c8fc105adc040de488b0116882a2cc6aa4492b",
+          "mismatched": "ff4c1d230be46eb2e53ca1d3254339af7b47a7f827c7d4de1e6744b6634056d7",
+          "unrelated": "e1e748afc93fc5739df365819c7d094fba8a2eb8a71df68ede19db1a43d51d2f"
+        },
+        "question_fingerprint": "54baeaf48640020b41a1114677f60638771a4b37cbea62cf4cb82fd9a0a62324"
+      },
+      {
+        "chain_id": "conv-41:q46->matched-q126:mismatch-q128:unrelated-q127",
+        "source_question_id": "conv-41:q46",
+        "matched_question_id": "conv-41:q126",
+        "mismatched_question_id": "conv-41:q128",
+        "unrelated_question_id": "conv-41:q127",
+        "source_order": 45,
+        "matched_order": 125,
+        "mismatched_order": 127,
+        "unrelated_order": 126,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D24:3",
+          "D7:2"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D24:3"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D24:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:1"
+        ],
+        "answer_hashes": {
+          "source": "d27cf0fadaf5e92cce91e86ebf979017f17dd6576d9da77488569c84dbe2a676",
+          "matched": "c36037ddbaa13594ff3cffaf3ddae0b8a81f59741df4508001d3e2ecb828c629",
+          "mismatched": "050128e0ca19d51fc684104158647ae7bee2f2cf3dffbf17e25c3e6d54dfafb8",
+          "unrelated": "3c4c046d86ac4edcece3c62d2eed164bd6d35e0037bad781f769310233169a67"
+        },
+        "question_fingerprint": "4e82f42a6b54e440984cc4e5a42346255a76231670c3b42b2cc46ea93e5332f1"
+      },
+      {
+        "chain_id": "conv-41:q61->matched-q192:mismatch-q190:unrelated-q170",
+        "source_question_id": "conv-41:q61",
+        "matched_question_id": "conv-41:q192",
+        "mismatched_question_id": "conv-41:q190",
+        "unrelated_question_id": "conv-41:q170",
+        "source_order": 60,
+        "matched_order": 191,
+        "mismatched_order": 189,
+        "unrelated_order": 169,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D30:1",
+          "D31:4"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D31:4"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D30:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:10"
+        ],
+        "answer_hashes": {
+          "source": "4f2732b210ac9bd17b75271d6d6531068e44eac39eb7da84f680cf9730b1673c",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "deb0655e05863c393f71607386002a4b7a2456c6d93bec9274b6dffaa236ce49"
+      }
+    ],
+    "conv-42": [
+      {
+        "chain_id": "conv-42:q10->matched-q31:mismatch-q80:unrelated-q48",
+        "source_question_id": "conv-42:q10",
+        "matched_question_id": "conv-42:q31",
+        "mismatched_question_id": "conv-42:q80",
+        "unrelated_question_id": "conv-42:q48",
+        "source_order": 9,
+        "matched_order": 30,
+        "mismatched_order": 79,
+        "unrelated_order": 47,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "count",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D2:3"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D2:3"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D2:3"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:8",
+          "D23:1"
+        ],
+        "answer_hashes": {
+          "source": "3099879cb5b88e6d615a0c9b03f45ff7a61e8abef185fa4663183ff8f6b7d3ad",
+          "matched": "c6a1549a8573af81a4ad5bddde32fc6f52e67d86d6bd2b3ac76bfdb5006d6086",
+          "mismatched": "8b5b9db0c13db24256c829aa364aa90c6d2eba318b9232a4ab9313b954d3555f",
+          "unrelated": "b768971acc230e5b7e60aa43d4c0a675b37725c9b35fde1557adce9e8eef60d8"
+        },
+        "question_fingerprint": "f3c8b4b4cbef96da922bd0d0758ea105d63d51d8d6ab0280827e831d0bca53e6"
+      },
+      {
+        "chain_id": "conv-42:q24->matched-q28:mismatch-q50:unrelated-q71",
+        "source_question_id": "conv-42:q24",
+        "matched_question_id": "conv-42:q28",
+        "mismatched_question_id": "conv-42:q50",
+        "unrelated_question_id": "conv-42:q71",
+        "source_order": 23,
+        "matched_order": 27,
+        "mismatched_order": 49,
+        "unrelated_order": 70,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "count",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D14:1",
+          "D24:12",
+          "D24:13",
+          "D2:7",
+          "D3:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D2:7"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D14:1",
+          "D24:12"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D25:21",
+          "D25:23",
+          "D28:31"
+        ],
+        "answer_hashes": {
+          "source": "192c590c64933cd56ffb10e70aa43a4d8d2c756d5be9078ad8134b0380bd8ce3",
+          "matched": "e77678586a9d0784efa9da95463aad84abfb03fd1ebad1f5c8ffacc103b4e9c5",
+          "mismatched": "dc8ffdbf2736dbdf39508017ac594e0d069f3eee9b0f29ece256aa7d831f9ef6",
+          "unrelated": "e756ad4f02a154637db48e8cf506f40a8b84bf7fdd5d5d606d9c61effbd0f142"
+        },
+        "question_fingerprint": "b6f0a9f985b420ed14504bfdb35883e58ec5e471bd1ffff1f5d9d2ed57ade0cf"
+      },
+      {
+        "chain_id": "conv-42:q59->matched-q118:mismatch-q96:unrelated-q188",
+        "source_question_id": "conv-42:q59",
+        "matched_question_id": "conv-42:q118",
+        "mismatched_question_id": "conv-42:q96",
+        "unrelated_question_id": "conv-42:q188",
+        "source_order": 58,
+        "matched_order": 117,
+        "mismatched_order": 95,
+        "unrelated_order": 187,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:11",
+          "D10:19",
+          "D19:17",
+          "D27:23",
+          "D2:14",
+          "D9:12",
+          "D9:14"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D10:11"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D27:23"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D28:12"
+        ],
+        "answer_hashes": {
+          "source": "77a0f047824dcf57e1b3f730a8dccd05b12a293f5f894de03202b34d89f67a02",
+          "matched": "5e737f891db1175442a39fde73e51d781a545506d71c95477a6deb5988bd7f9a",
+          "mismatched": "b13fe7d90b6a813d7ba1d335024a935847379f46344bc28cb52167aff62ee710",
+          "unrelated": "24cfbcb6c8efa41ae415e333a4ae592f741aac9ef6544b130fd8979bde16d290"
+        },
+        "question_fingerprint": "1781854df6329513a59f09ea7124e3c8682c242d118ecbee09efc794649d9cdc"
+      },
+      {
+        "chain_id": "conv-42:q59->matched-q61:mismatch-q91:unrelated-q88",
+        "source_question_id": "conv-42:q59",
+        "matched_question_id": "conv-42:q61",
+        "mismatched_question_id": "conv-42:q91",
+        "unrelated_question_id": "conv-42:q88",
+        "source_order": 58,
+        "matched_order": 60,
+        "mismatched_order": 90,
+        "unrelated_order": 87,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:11",
+          "D10:19",
+          "D19:17",
+          "D27:23",
+          "D2:14",
+          "D9:12",
+          "D9:14"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D27:23"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D9:12"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D29:6"
+        ],
+        "answer_hashes": {
+          "source": "77a0f047824dcf57e1b3f730a8dccd05b12a293f5f894de03202b34d89f67a02",
+          "matched": "ed47bfd10de2cc8a8c22232ef3f638a3c888fcb1020ae970dba3579e3086e07a",
+          "mismatched": "7e9da21ee269e317cfa45366522a4a51963194f3349d54902416578cdb83e955",
+          "unrelated": "e067e8beb3a29632e1a9c1a074dac8b34b7fd3a6eb8851cf0111a3f409345f93"
+        },
+        "question_fingerprint": "c40bb2c4f6980a8356f1c1e65dd6b04c64ee71bb7d2d19040655054d28857b18"
+      },
+      {
+        "chain_id": "conv-42:q59->matched-q115:mismatch-q96:unrelated-q108",
+        "source_question_id": "conv-42:q59",
+        "matched_question_id": "conv-42:q115",
+        "mismatched_question_id": "conv-42:q96",
+        "unrelated_question_id": "conv-42:q108",
+        "source_order": 58,
+        "matched_order": 114,
+        "mismatched_order": 95,
+        "unrelated_order": 107,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:11",
+          "D10:19",
+          "D19:17",
+          "D27:23",
+          "D2:14",
+          "D9:12",
+          "D9:14"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D9:14"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D27:23"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D5:6"
+        ],
+        "answer_hashes": {
+          "source": "77a0f047824dcf57e1b3f730a8dccd05b12a293f5f894de03202b34d89f67a02",
+          "matched": "1b89808acffdf8b6cd4bafaa1fdcc069457f6876bbfd15e13b5d299059bd452f",
+          "mismatched": "b13fe7d90b6a813d7ba1d335024a935847379f46344bc28cb52167aff62ee710",
+          "unrelated": "086e6827e7ea9f1976c4d06338afa6ca9f518661621268d40685c8f20049011a"
+        },
+        "question_fingerprint": "6d8bcaf7c102b4b3a0f1728039acea12814f2a2da9757ea70c96e7548dcae202"
+      },
+      {
+        "chain_id": "conv-42:q64->matched-q94:mismatch-q96:unrelated-q107",
+        "source_question_id": "conv-42:q64",
+        "matched_question_id": "conv-42:q94",
+        "mismatched_question_id": "conv-42:q96",
+        "unrelated_question_id": "conv-42:q107",
+        "source_order": 63,
+        "matched_order": 93,
+        "mismatched_order": 95,
+        "unrelated_order": 106,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:6",
+          "D1:7",
+          "D23:17",
+          "D27:1",
+          "D27:23"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D10:6"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D27:23"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D4:16"
+        ],
+        "answer_hashes": {
+          "source": "a8c2f42593d63dd9f5cced1b8b8b7a1dd92369c90f5a4df048a4bfa62f47a609",
+          "matched": "766bd9614c13b2c2c0b3aa398445c5b8ce2d06c8a9c44746c104135bcae83bf2",
+          "mismatched": "b13fe7d90b6a813d7ba1d335024a935847379f46344bc28cb52167aff62ee710",
+          "unrelated": "703c3982c9debef8f652343d525055f6e2704e6391eb185a02c5e2fd39e6615d"
+        },
+        "question_fingerprint": "43b1c4a16c5ca706bd0aa45189f4d61c456e9e9069b0ca39a57868abe37756ec"
+      },
+      {
+        "chain_id": "conv-42:q64->matched-q204:mismatch-q96:unrelated-q238",
+        "source_question_id": "conv-42:q64",
+        "matched_question_id": "conv-42:q204",
+        "mismatched_question_id": "conv-42:q96",
+        "unrelated_question_id": "conv-42:q238",
+        "source_order": 63,
+        "matched_order": 203,
+        "mismatched_order": 95,
+        "unrelated_order": 237,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:6",
+          "D1:7",
+          "D23:17",
+          "D27:1",
+          "D27:23"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D10:6"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D27:23"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D22:19"
+        ],
+        "answer_hashes": {
+          "source": "a8c2f42593d63dd9f5cced1b8b8b7a1dd92369c90f5a4df048a4bfa62f47a609",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "b13fe7d90b6a813d7ba1d335024a935847379f46344bc28cb52167aff62ee710",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "73fbe7ded76fd749762ee1d623c628cca705b918ebb229cb257a41ac2783a367"
+      },
+      {
+        "chain_id": "conv-42:q82->matched-q153:mismatch-q151:unrelated-q106",
+        "source_question_id": "conv-42:q82",
+        "matched_question_id": "conv-42:q153",
+        "mismatched_question_id": "conv-42:q151",
+        "unrelated_question_id": "conv-42:q106",
+        "source_order": 81,
+        "matched_order": 152,
+        "mismatched_order": 150,
+        "unrelated_order": 105,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:11",
+          "D10:9",
+          "D19:8",
+          "D20:10",
+          "D20:2",
+          "D21:11",
+          "D21:17",
+          "D21:3",
+          "D22:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D20:10"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D19:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D4:3"
+        ],
+        "answer_hashes": {
+          "source": "f59b6faa43c0d65fa371597108733c61a6a469e8810bd83c4443e7eb15b3e255",
+          "matched": "6c1ee22bf42ee46c8446ce10facee3df76a72135fe5055e6cbfe07b233fabf1a",
+          "mismatched": "763710a6d2df7ad7ee91bd4e158324e9608bbac7203404d203c3dc2add94153a",
+          "unrelated": "92a6476619ac7d21e22f26656341d13fe7ec84512065a97ce3fdcf95da49c2ce"
+        },
+        "question_fingerprint": "598196ea60cc0dacc6374271d1f0ab5ee9719d65a5425040a4f4a5968830e6c5"
+      }
+    ],
+    "conv-43": [
+      {
+        "chain_id": "conv-43:q7->matched-q12:mismatch-q78:unrelated-q10",
+        "source_question_id": "conv-43:q7",
+        "matched_question_id": "conv-43:q12",
+        "mismatched_question_id": "conv-43:q78",
+        "unrelated_question_id": "conv-43:q10",
+        "source_order": 6,
+        "matched_order": 11,
+        "mismatched_order": 77,
+        "unrelated_order": 9,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "count",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D3:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D3:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D3:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D25:2",
+          "D29:4",
+          "D3:13",
+          "D3:15"
+        ],
+        "answer_hashes": {
+          "source": "3624ce3ea0427cfa339a07fe04140513136165156524092bad1cf993e052dcbf",
+          "matched": "6bbed1b598cd62c008c238f05be1e5b5ae5caf07255352dcf63ea3e34c2aab32",
+          "mismatched": "22fec1eb7f3ba3e27150b2f50716c735aaf01533b659191e5fb0c97504847138",
+          "unrelated": "43ee47195600864ccd0665fad6ac86f5bcb3a8c7250c9e176305ed6ed159fe0c"
+        },
+        "question_fingerprint": "b86ad38d0d7a79c57febc1758b2c08e1869b1694f750ba98cc0a6eb0f17e4b69"
+      },
+      {
+        "chain_id": "conv-43:q12->matched-q73:mismatch-q78:unrelated-q103",
+        "source_question_id": "conv-43:q12",
+        "matched_question_id": "conv-43:q73",
+        "mismatched_question_id": "conv-43:q78",
+        "unrelated_question_id": "conv-43:q103",
+        "source_order": 11,
+        "matched_order": 72,
+        "mismatched_order": 77,
+        "unrelated_order": 102,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "count",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:7",
+          "D2:14",
+          "D3:1",
+          "D3:25"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D1:7"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D3:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D9:10"
+        ],
+        "answer_hashes": {
+          "source": "6bbed1b598cd62c008c238f05be1e5b5ae5caf07255352dcf63ea3e34c2aab32",
+          "matched": "c837196b144e18dc7e33e3e91cd4c468a20e2d6a2e034144d80321c74a07cd0b",
+          "mismatched": "22fec1eb7f3ba3e27150b2f50716c735aaf01533b659191e5fb0c97504847138",
+          "unrelated": "be9cd7d526b4756ae28d6ef9b415fa35870a9569ca0c3c6ceaf689e56c3df52e"
+        },
+        "question_fingerprint": "605041caa5c4fa334d429ca39e7badc47869c48cb583fadb326742b0dcae3d2a"
+      },
+      {
+        "chain_id": "conv-43:q12->matched-q180:mismatch-q183:unrelated-q208",
+        "source_question_id": "conv-43:q12",
+        "matched_question_id": "conv-43:q180",
+        "mismatched_question_id": "conv-43:q183",
+        "unrelated_question_id": "conv-43:q208",
+        "source_order": 11,
+        "matched_order": 179,
+        "mismatched_order": 182,
+        "unrelated_order": 207,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "count",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:7",
+          "D2:14",
+          "D3:1",
+          "D3:25"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D1:7"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D3:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D13:6"
+        ],
+        "answer_hashes": {
+          "source": "6bbed1b598cd62c008c238f05be1e5b5ae5caf07255352dcf63ea3e34c2aab32",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "4b5446157e95cf884b756e93eade7445f29096828843824e9a67685ae0fec34f"
+      },
+      {
+        "chain_id": "conv-43:q16->matched-q86:mismatch-q59:unrelated-q122",
+        "source_question_id": "conv-43:q16",
+        "matched_question_id": "conv-43:q86",
+        "mismatched_question_id": "conv-43:q59",
+        "unrelated_question_id": "conv-43:q122",
+        "source_order": 15,
+        "matched_order": 85,
+        "mismatched_order": 58,
+        "unrelated_order": 121,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D4:8"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D4:8"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D4:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:7"
+        ],
+        "answer_hashes": {
+          "source": "d751a3817c72d9294aeb12a50fcd7e8ce20444b5d56aa5b6e212bfd3a697744b",
+          "matched": "14d2bf3d96f3a286ea2970e0c0406828a80522e3e9c1e687888e88d28cefc69c",
+          "mismatched": "4a65d9eb8d969e72609843322a371efe9ef21f6fa3507f8bbdbd40b15df442de",
+          "unrelated": "9d10d34f71c7bdcd1c40fad9cf6025d27a43d501bc4c30884c9421504480ecc6"
+        },
+        "question_fingerprint": "d2e68d7c93194b48a59427e344869f01fed3d5ba9080e506f0654c22a0e5b69d"
+      },
+      {
+        "chain_id": "conv-43:q26->matched-q194:mismatch-q193:unrelated-q213",
+        "source_question_id": "conv-43:q26",
+        "matched_question_id": "conv-43:q194",
+        "mismatched_question_id": "conv-43:q193",
+        "unrelated_question_id": "conv-43:q213",
+        "source_order": 25,
+        "matched_order": 193,
+        "mismatched_order": 192,
+        "unrelated_order": 212,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D16:7",
+          "D16:9",
+          "D7:7",
+          "D7:9"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D7:9"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D7:7"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:7"
+        ],
+        "answer_hashes": {
+          "source": "1e43bee36055a6585ae08e71f93387bcbf83f235ccd978b3b05978c06daf1cfd",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "1ed02e4ed1d94ebe637cb9c853b543a56391ad3886536be27dabd33155d4ed74"
+      },
+      {
+        "chain_id": "conv-43:q29->matched-q66:mismatch-q97:unrelated-q58",
+        "source_question_id": "conv-43:q29",
+        "matched_question_id": "conv-43:q66",
+        "mismatched_question_id": "conv-43:q97",
+        "unrelated_question_id": "conv-43:q58",
+        "source_order": 28,
+        "matched_order": 65,
+        "mismatched_order": 96,
+        "unrelated_order": 57,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D8:14",
+          "D8:16"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D8:16"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D8:14",
+          "D8:16"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D21:11",
+          "D8:12"
+        ],
+        "answer_hashes": {
+          "source": "106c8e5bf4358bd119dc2133a331ea6a3cef91afde3ce467e878109ed165249e",
+          "matched": "299aa96a9eab7d5e3b89688fbbdfaffce2260b5d1f21a3f80694b5d82d1eccae",
+          "mismatched": "e7cc704b3368baad57653b80f4015b6732676b9f579276ce459e8ad0671686c4",
+          "unrelated": "0ec8116cbb283f928a7c3eb4f475e428576467675b7f84ace1f47ed82b692edc"
+        },
+        "question_fingerprint": "bfd6371e68331435d5bde839cc8685bb32c40c40d5b62473197036626712a916"
+      },
+      {
+        "chain_id": "conv-43:q29->matched-q197:mismatch-q97:unrelated-q192",
+        "source_question_id": "conv-43:q29",
+        "matched_question_id": "conv-43:q197",
+        "mismatched_question_id": "conv-43:q97",
+        "unrelated_question_id": "conv-43:q192",
+        "source_order": 28,
+        "matched_order": 196,
+        "mismatched_order": 96,
+        "unrelated_order": 191,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D8:14",
+          "D8:16"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D8:16"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D8:14",
+          "D8:16"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D6:17"
+        ],
+        "answer_hashes": {
+          "source": "106c8e5bf4358bd119dc2133a331ea6a3cef91afde3ce467e878109ed165249e",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "e7cc704b3368baad57653b80f4015b6732676b9f579276ce459e8ad0671686c4",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "775b813522c48851aa6c6173c27ef3cd9d597948c5ff0564728bd4ca3c411756"
+      },
+      {
+        "chain_id": "conv-43:q29->matched-q98:mismatch-q97:unrelated-q112",
+        "source_question_id": "conv-43:q29",
+        "matched_question_id": "conv-43:q98",
+        "mismatched_question_id": "conv-43:q97",
+        "unrelated_question_id": "conv-43:q112",
+        "source_order": 28,
+        "matched_order": 97,
+        "mismatched_order": 96,
+        "unrelated_order": 111,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D8:14",
+          "D8:16"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D8:16"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D8:14",
+          "D8:16"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D12:4"
+        ],
+        "answer_hashes": {
+          "source": "106c8e5bf4358bd119dc2133a331ea6a3cef91afde3ce467e878109ed165249e",
+          "matched": "7d6f6380d22a82534f8cbf52ad581976a503ebab1e0f1e7cbd040144ce160ba7",
+          "mismatched": "e7cc704b3368baad57653b80f4015b6732676b9f579276ce459e8ad0671686c4",
+          "unrelated": "f300f10844ecfc75f12a0deb789ce9ddb41209c38307e65436e81d43ad4658d9"
+        },
+        "question_fingerprint": "029e4dad1488e006faf321e192378e19adb82c4cba2f0a90f6a52bade504898d"
+      }
+    ],
+    "conv-44": [
+      {
+        "chain_id": "conv-44:q1->matched-q30:mismatch-q8:unrelated-q36",
+        "source_question_id": "conv-44:q1",
+        "matched_question_id": "conv-44:q30",
+        "mismatched_question_id": "conv-44:q8",
+        "unrelated_question_id": "conv-44:q36",
+        "source_order": 0,
+        "matched_order": 29,
+        "mismatched_order": 7,
+        "unrelated_order": 35,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "count",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:7"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D1:7"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D1:7"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D12:1",
+          "D24:6",
+          "D28:8"
+        ],
+        "answer_hashes": {
+          "source": "73a2af8864fc500fa49048bf3003776c19938f360e56bd03663866fb3087884a",
+          "matched": "ad52a395418b2ab632100d06ceede8304dfadbbe712cde815b38d40a17379e8e",
+          "mismatched": "020ded93d339b3c4594590d26e1bb1eaa1c607ed6687dfcd58ac71152c0fa97b",
+          "unrelated": "148a58f1e7dffc94b5c10a127807bbaf942a59ba30acc055dcec63489f4f460a"
+        },
+        "question_fingerprint": "39d7f9513d625e9a7740f485232456ababe0d99d4d17047f2b2bfff39d9e1200"
+      },
+      {
+        "chain_id": "conv-44:q3->matched-q53:mismatch-q39:unrelated-q54",
+        "source_question_id": "conv-44:q3",
+        "matched_question_id": "conv-44:q53",
+        "mismatched_question_id": "conv-44:q39",
+        "unrelated_question_id": "conv-44:q54",
+        "source_order": 2,
+        "matched_order": 52,
+        "mismatched_order": 38,
+        "unrelated_order": 53,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D13:1",
+          "D19:15",
+          "D23:1",
+          "D25:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D25:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D2:18",
+          "D3:1",
+          "D5:7",
+          "D8:27"
+        ],
+        "answer_hashes": {
+          "source": "b5166e85902be0758a28ae1028ea61355efb8390f4bbda07b43f1e7832ca204d",
+          "matched": "b861112d6c8fb293d17d573ab001702d32d74f3436bc2a1aadf1ede5ffe8a320",
+          "mismatched": "b4f00300a5899ea46e5b01c7094e02bc88995d72b1093eaab3fd3ec15d08ed94",
+          "unrelated": "87f976c41e3c19a92d993a7952bd702cdb90f1f0f7b8f687c34554d37313ce4f"
+        },
+        "question_fingerprint": "fa8d9b7a08dd5d76f75622dcb8b2c82e82894408f01389eca3ba676fa417ea29"
+      },
+      {
+        "chain_id": "conv-44:q3->matched-q4:mismatch-q39:unrelated-q10",
+        "source_question_id": "conv-44:q3",
+        "matched_question_id": "conv-44:q4",
+        "mismatched_question_id": "conv-44:q39",
+        "unrelated_question_id": "conv-44:q10",
+        "source_order": 2,
+        "matched_order": 3,
+        "mismatched_order": 38,
+        "unrelated_order": 9,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D13:1",
+          "D19:15",
+          "D23:1",
+          "D25:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D13:1",
+          "D25:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D25:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D10:1",
+          "D14:2",
+          "D16:6",
+          "D27:2",
+          "D6:2"
+        ],
+        "answer_hashes": {
+          "source": "b5166e85902be0758a28ae1028ea61355efb8390f4bbda07b43f1e7832ca204d",
+          "matched": "9995dd7f96a9435dbfcf36f096f7789769a7694a8cad24cdbdfe176ea4055d9f",
+          "mismatched": "b4f00300a5899ea46e5b01c7094e02bc88995d72b1093eaab3fd3ec15d08ed94",
+          "unrelated": "7e48fb6ddb598c500d53407d9758eadca510f5a48dad1b66aaf048ba41a7c92c"
+        },
+        "question_fingerprint": "067093fcdc4e80589454fb247a16219e2b5dcbde71e4e068f2ce7b3df616d0b9"
+      },
+      {
+        "chain_id": "conv-44:q4->matched-q54:mismatch-q39:unrelated-q53",
+        "source_question_id": "conv-44:q4",
+        "matched_question_id": "conv-44:q54",
+        "mismatched_question_id": "conv-44:q39",
+        "unrelated_question_id": "conv-44:q53",
+        "source_order": 3,
+        "matched_order": 53,
+        "mismatched_order": 38,
+        "unrelated_order": 52,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D13:1",
+          "D23:3",
+          "D25:1",
+          "D27:1",
+          "D3:1",
+          "D3:11",
+          "D4:2",
+          "D6:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D3:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D25:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D1:14",
+          "D20:21",
+          "D20:5",
+          "D23:1"
+        ],
+        "answer_hashes": {
+          "source": "9995dd7f96a9435dbfcf36f096f7789769a7694a8cad24cdbdfe176ea4055d9f",
+          "matched": "87f976c41e3c19a92d993a7952bd702cdb90f1f0f7b8f687c34554d37313ce4f",
+          "mismatched": "b4f00300a5899ea46e5b01c7094e02bc88995d72b1093eaab3fd3ec15d08ed94",
+          "unrelated": "b861112d6c8fb293d17d573ab001702d32d74f3436bc2a1aadf1ede5ffe8a320"
+        },
+        "question_fingerprint": "1705d9ae7718c219819eacf9d4022fcc5b759229eaee907e1b02b541f2d0a12a"
+      },
+      {
+        "chain_id": "conv-44:q10->matched-q138:mismatch-q11:unrelated-q141",
+        "source_question_id": "conv-44:q10",
+        "matched_question_id": "conv-44:q138",
+        "mismatched_question_id": "conv-44:q11",
+        "unrelated_question_id": "conv-44:q141",
+        "source_order": 9,
+        "matched_order": 137,
+        "mismatched_order": 10,
+        "unrelated_order": 140,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:1",
+          "D14:2",
+          "D16:6",
+          "D27:2",
+          "D6:2"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D14:2"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D6:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D18:10"
+        ],
+        "answer_hashes": {
+          "source": "7e48fb6ddb598c500d53407d9758eadca510f5a48dad1b66aaf048ba41a7c92c",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "3624ce3ea0427cfa339a07fe04140513136165156524092bad1cf993e052dcbf",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "ae9786123d98b8627193bfd058bf6acfeabbc0aaae918ea2964da47dad46278e"
+      },
+      {
+        "chain_id": "conv-44:q10->matched-q127:mismatch-q11:unrelated-q128",
+        "source_question_id": "conv-44:q10",
+        "matched_question_id": "conv-44:q127",
+        "mismatched_question_id": "conv-44:q11",
+        "unrelated_question_id": "conv-44:q128",
+        "source_order": 9,
+        "matched_order": 126,
+        "mismatched_order": 10,
+        "unrelated_order": 127,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:1",
+          "D14:2",
+          "D16:6",
+          "D27:2",
+          "D6:2"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D6:2"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D6:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "answer_hashes": {
+          "source": "7e48fb6ddb598c500d53407d9758eadca510f5a48dad1b66aaf048ba41a7c92c",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "3624ce3ea0427cfa339a07fe04140513136165156524092bad1cf993e052dcbf",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "7eeb5018c74458524a919f6139eed73b408b9f13d55c4b9dba8b8d3638fed624"
+      },
+      {
+        "chain_id": "conv-44:q10->matched-q69:mismatch-q11:unrelated-q89",
+        "source_question_id": "conv-44:q10",
+        "matched_question_id": "conv-44:q69",
+        "mismatched_question_id": "conv-44:q11",
+        "unrelated_question_id": "conv-44:q89",
+        "source_order": 9,
+        "matched_order": 68,
+        "mismatched_order": 10,
+        "unrelated_order": 88,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:1",
+          "D14:2",
+          "D16:6",
+          "D27:2",
+          "D6:2"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D6:2"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D6:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D16:8"
+        ],
+        "answer_hashes": {
+          "source": "7e48fb6ddb598c500d53407d9758eadca510f5a48dad1b66aaf048ba41a7c92c",
+          "matched": "6eabcb909805bb3e7ca67181c68f9e7790c3bb69332a5823a5bcac8c4174367d",
+          "mismatched": "3624ce3ea0427cfa339a07fe04140513136165156524092bad1cf993e052dcbf",
+          "unrelated": "6eae8c0bdd17d3b89723049508938aa70edbc820fd06c47f1c58c38765130fc7"
+        },
+        "question_fingerprint": "b4301823cd63d2612a2133712e8d999d7d6b929a360baaa49fd8de02a0c62e1b"
+      },
+      {
+        "chain_id": "conv-44:q27->matched-q34:mismatch-q28:unrelated-q53",
+        "source_question_id": "conv-44:q27",
+        "matched_question_id": "conv-44:q34",
+        "mismatched_question_id": "conv-44:q28",
+        "unrelated_question_id": "conv-44:q53",
+        "source_order": 26,
+        "matched_order": 33,
+        "mismatched_order": 27,
+        "unrelated_order": 52,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "knowledge_update",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:16",
+          "D12:3",
+          "D16:1",
+          "D18:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D12:3",
+          "D18:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D10:16",
+          "D12:3",
+          "D16:1",
+          "D18:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D1:14",
+          "D20:21",
+          "D20:5",
+          "D23:1"
+        ],
+        "answer_hashes": {
+          "source": "00e13ed7af55b27622f1d6eab5bec0147e68efe28dc2b12461117afa1a5ed40e",
+          "matched": "5a004a124e7eb70680b453fb16387c8de20d102c4fc9a0fb3276d2e5db21370d",
+          "mismatched": "81afd0d1b2eee76fae3b406edd2746fe606df68aaa36783eef7901483909534e",
+          "unrelated": "b861112d6c8fb293d17d573ab001702d32d74f3436bc2a1aadf1ede5ffe8a320"
+        },
+        "question_fingerprint": "ee7622f6e860a430d75ac5c7f8f08db6da057d2008c734fcf711580c7872fb65"
+      }
+    ],
+    "conv-47": [
+      {
+        "chain_id": "conv-47:q7->matched-q79:mismatch-q11:unrelated-q128",
+        "source_question_id": "conv-47:q7",
+        "matched_question_id": "conv-47:q79",
+        "mismatched_question_id": "conv-47:q11",
+        "unrelated_question_id": "conv-47:q128",
+        "source_order": 6,
+        "matched_order": 78,
+        "mismatched_order": 10,
+        "unrelated_order": 127,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:4"
+        ],
+        "answer_hashes": {
+          "source": "19862270946d14ae728dbc8fa89111994a27230958259aac645ac60a0c1f0196",
+          "matched": "eaa2f7927d81dc54df48217dbcf5347aec81b1f0053dc412a9c2daa1ceac12b1",
+          "mismatched": "2ec8b0bd9142959f26f2d851114e4b9b0502dd72891cd3e89f77dd3a163679a6",
+          "unrelated": "3c669eaf003e1be0a25777176e7d10baff673b0bff3a4ea505817b7247dbfb1a"
+        },
+        "question_fingerprint": "ef027c8320a18de2b625c23e3b3b21edb3852309e8dd9b8fb417debc158a9795"
+      },
+      {
+        "chain_id": "conv-47:q7->matched-q151:mismatch-q11:unrelated-q166",
+        "source_question_id": "conv-47:q7",
+        "matched_question_id": "conv-47:q151",
+        "mismatched_question_id": "conv-47:q11",
+        "unrelated_question_id": "conv-47:q166",
+        "source_order": 6,
+        "matched_order": 150,
+        "mismatched_order": 10,
+        "unrelated_order": 165,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D18:3"
+        ],
+        "answer_hashes": {
+          "source": "19862270946d14ae728dbc8fa89111994a27230958259aac645ac60a0c1f0196",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "2ec8b0bd9142959f26f2d851114e4b9b0502dd72891cd3e89f77dd3a163679a6",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "6a827c27287754b777ef0ccb3f93c57c16e27e9463774289a650a66150e8c22b"
+      },
+      {
+        "chain_id": "conv-47:q10->matched-q80:mismatch-q69:unrelated-q121",
+        "source_question_id": "conv-47:q10",
+        "matched_question_id": "conv-47:q80",
+        "mismatched_question_id": "conv-47:q69",
+        "unrelated_question_id": "conv-47:q121",
+        "source_order": 9,
+        "matched_order": 79,
+        "mismatched_order": 68,
+        "unrelated_order": 120,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "future_plan",
+          "event_phase": "future"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:14",
+          "D5:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D1:14"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D23:10"
+        ],
+        "answer_hashes": {
+          "source": "14af597f080f150a3de6813bb8a32c36c8372741070126686af1cadba6818ea9",
+          "matched": "c2bc07610fb18d0eb3a72f9806258997e3bc1236b6250d2bed5b8844246659af",
+          "mismatched": "2479682dc310b150ae99627c20f6ce63271644aeab0c58438f4427cbda470b5f",
+          "unrelated": "f30a32ce3bf65d4a26a134be501cf8bb7671f16dc8a96ff6b7d3f5c78a895331"
+        },
+        "question_fingerprint": "2e876531223d06493daa9796ba031ce3a6d5b376e70614dfb3e39625d82e58f9"
+      },
+      {
+        "chain_id": "conv-47:q23->matched-q91:mismatch-q90:unrelated-q81",
+        "source_question_id": "conv-47:q23",
+        "matched_question_id": "conv-47:q91",
+        "mismatched_question_id": "conv-47:q90",
+        "unrelated_question_id": "conv-47:q81",
+        "source_order": 22,
+        "matched_order": 90,
+        "mismatched_order": 89,
+        "unrelated_order": 80,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:10",
+          "D10:12",
+          "D29:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D10:10"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D10:12"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D6:6"
+        ],
+        "answer_hashes": {
+          "source": "76dcdb0bb139cdc1f27fb957741cd5f41706c0269116d160c3675436eecd8637",
+          "matched": "fde75c7fb7d293c36fcfc8a83a99ded31d1aa4b767587fd0d86b6ec0ab52b940",
+          "mismatched": "2bd8759d1e15c10b1ddfab04462f8d6f3e4f37bfa5a13f8ef8386445040c6813",
+          "unrelated": "597d4d3659cb60fa5f34aa439745574cd2942af7abe65b367de14c58f3a4a0a4"
+        },
+        "question_fingerprint": "bad7d0a96cccc1f95522b52145bda6c9663187854ef88a5dd55ceb4a0ea89839"
+      },
+      {
+        "chain_id": "conv-47:q28->matched-q125:mismatch-q51:unrelated-q123",
+        "source_question_id": "conv-47:q28",
+        "matched_question_id": "conv-47:q125",
+        "mismatched_question_id": "conv-47:q51",
+        "unrelated_question_id": "conv-47:q123",
+        "source_order": 27,
+        "matched_order": 124,
+        "mismatched_order": 50,
+        "unrelated_order": 122,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D13:6",
+          "D23:13"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D23:13"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D23:13"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D23:15"
+        ],
+        "answer_hashes": {
+          "source": "2aefe1aed3c10e251d29da6bda0eabac589bd545049d8c80b8abaab222a8a8ba",
+          "matched": "238d828e2dc1f9b2dd6df0f4c0bedbc12e8015a66fa7eb06756252b8ceff7812",
+          "mismatched": "ce60c9a46abd1966f0b580230e44fe9cdc65d48968fefbbcbb3a0262c610fe04",
+          "unrelated": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5"
+        },
+        "question_fingerprint": "fdebad500ea69d0dd78827290fa7b21a8ec39cde9e81e033265353b455df7d09"
+      },
+      {
+        "chain_id": "conv-47:q31->matched-q35:mismatch-q32:unrelated-q39",
+        "source_question_id": "conv-47:q31",
+        "matched_question_id": "conv-47:q35",
+        "mismatched_question_id": "conv-47:q32",
+        "unrelated_question_id": "conv-47:q39",
+        "source_order": 30,
+        "matched_order": 34,
+        "mismatched_order": 31,
+        "unrelated_order": 38,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "count",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D16:11",
+          "D16:9"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D16:9"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D16:9"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D18:1",
+          "D18:7",
+          "D4:36"
+        ],
+        "answer_hashes": {
+          "source": "408c7c5887a0f3905767754f424989b0089c14ac502d7f851d11b31ea2d1baa6",
+          "matched": "fc13beefaf6358a3c49ecf34feb00bce0b86622035ef2c6f92efc93ecd8fc16f",
+          "mismatched": "ed344bf32b8ad463e967da5217f2919d5fd32d67ca3f6e0cfc0508a4aed16b80",
+          "unrelated": "30ab32579f7f8c463d88434b280786352a5385debc61a0d92da56c355e610c84"
+        },
+        "question_fingerprint": "5e9bbe7401845ad5d96e340ed2dd7fed9d6ff1578bea3d98b2550dc064721232"
+      },
+      {
+        "chain_id": "conv-47:q62->matched-q185:mismatch-q63:unrelated-q164",
+        "source_question_id": "conv-47:q62",
+        "matched_question_id": "conv-47:q185",
+        "mismatched_question_id": "conv-47:q63",
+        "unrelated_question_id": "conv-47:q164",
+        "source_order": 61,
+        "matched_order": 184,
+        "mismatched_order": 62,
+        "unrelated_order": 163,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D29:10",
+          "D29:8"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D29:10",
+          "D29:8"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D29:10",
+          "D29:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D16:5"
+        ],
+        "answer_hashes": {
+          "source": "65880edc3199d71bce2b6219e30541a1056739cfdfd16bd37098f032f11a4ea5",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "10df5849fd7c408eec4bf23ea0528b10b830939b8ff7fb7115a8c76e91c6f58a",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "ea50cc0f3167c514cd8648de458e06b06288ca67c82ed7c84053d3c3df5a5ddc"
+      },
+      {
+        "chain_id": "conv-47:q62->matched-q144:mismatch-q63:unrelated-q104",
+        "source_question_id": "conv-47:q62",
+        "matched_question_id": "conv-47:q144",
+        "mismatched_question_id": "conv-47:q63",
+        "unrelated_question_id": "conv-47:q104",
+        "source_order": 61,
+        "matched_order": 143,
+        "mismatched_order": 62,
+        "unrelated_order": 103,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D29:10",
+          "D29:8"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D29:10",
+          "D29:8"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D29:10",
+          "D29:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D16:5"
+        ],
+        "answer_hashes": {
+          "source": "65880edc3199d71bce2b6219e30541a1056739cfdfd16bd37098f032f11a4ea5",
+          "matched": "7d9092a25e3b6aa23878c8cd71fe0ec3c2e5ad4a006924d635a78ab7691dd851",
+          "mismatched": "10df5849fd7c408eec4bf23ea0528b10b830939b8ff7fb7115a8c76e91c6f58a",
+          "unrelated": "25be1cca7099f977e2954cfdbce624d21853372c9522d52d3335a608c0a224eb"
+        },
+        "question_fingerprint": "4793a4ab01d795b1b7451fafc99737ac46bb94db816a67e525788a07882888fc"
+      }
+    ],
+    "conv-48": [
+      {
+        "chain_id": "conv-48:q2->matched-q203:mismatch-q10:unrelated-q192",
+        "source_question_id": "conv-48:q2",
+        "matched_question_id": "conv-48:q203",
+        "mismatched_question_id": "conv-48:q10",
+        "unrelated_question_id": "conv-48:q192",
+        "source_order": 1,
+        "matched_order": 202,
+        "mismatched_order": 9,
+        "unrelated_order": 191,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:5",
+          "D2:1",
+          "D6:4"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D2:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D2:20",
+          "D2:22"
+        ],
+        "answer_hashes": {
+          "source": "54e83df7f2b085d2e3971c06025932d0ffdab6366bab9fd1007a05e18f425768",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "7340157873fbc328380430ce698720720ce2fdadadf7b1dbe95e80f6434ac2f0",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "bf75fb9ff86bf75af233a067d185aee3337b4bd9dc7f5f6a4a1ee0ecec09e714"
+      },
+      {
+        "chain_id": "conv-48:q7->matched-q8:mismatch-q20:unrelated-q79",
+        "source_question_id": "conv-48:q7",
+        "matched_question_id": "conv-48:q8",
+        "mismatched_question_id": "conv-48:q20",
+        "unrelated_question_id": "conv-48:q79",
+        "source_order": 6,
+        "matched_order": 7,
+        "mismatched_order": 19,
+        "unrelated_order": 78,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "count",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:8",
+          "D1:9"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D1:8"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D1:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D2:1"
+        ],
+        "answer_hashes": {
+          "source": "d5b1fb24f41471c75ecb6b5780b8068db378b2d115e47bfb7da98dc16b7d3fed",
+          "matched": "2c598436e5575a5769b69986014588d52c2698414b623e81b2e776766c30eaba",
+          "mismatched": "64e48a7fc99452dc5d707a83a3b74fa6bb2f4a7a44c5b5b2bed333404ed47ac4",
+          "unrelated": "33ce2939cd61ced49fa6fd11b5ff7afbfba84d3df549558d9c649334eb559407"
+        },
+        "question_fingerprint": "f1df95ac85140cdaffc31a7cccad5d14a8aa98a8a4469cf6c71e57edbe98bf03"
+      },
+      {
+        "chain_id": "conv-48:q16->matched-q192:mismatch-q197:unrelated-q203",
+        "source_question_id": "conv-48:q16",
+        "matched_question_id": "conv-48:q192",
+        "mismatched_question_id": "conv-48:q197",
+        "unrelated_question_id": "conv-48:q203",
+        "source_order": 15,
+        "matched_order": 191,
+        "mismatched_order": 196,
+        "unrelated_order": 202,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D2:20",
+          "D2:22",
+          "D2:24"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D2:20",
+          "D2:22"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D2:24"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D6:4"
+        ],
+        "answer_hashes": {
+          "source": "29d8cda42c88fcf7e49d0f66bee969440926f49da5d2c575e64a40e815b86323",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "27cae33f4c556300696f70d7da332d6237dd280626a0a35ab89d8a1114ae4db4"
+      },
+      {
+        "chain_id": "conv-48:q18->matched-q197:mismatch-q56:unrelated-q212",
+        "source_question_id": "conv-48:q18",
+        "matched_question_id": "conv-48:q197",
+        "mismatched_question_id": "conv-48:q56",
+        "unrelated_question_id": "conv-48:q212",
+        "source_order": 17,
+        "matched_order": 196,
+        "mismatched_order": 55,
+        "unrelated_order": 211,
+        "source_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "comparison",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D2:24"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D2:24"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D2:24"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:6"
+        ],
+        "answer_hashes": {
+          "source": "8a7cd6f5391090efb02800d2989e202913ea6cc1e3391fafc4e4febd56c5b3dd",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "613c4d7547a8af3ae8eb2ab75da0a281c1ea440533b4501f6f26f2f377b59fc4",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "138f72b717f7630c2800831b455459a33e26a589e5c32c5e2baf308593a99a4f"
+      },
+      {
+        "chain_id": "conv-48:q26->matched-q193:mismatch-q27:unrelated-q232",
+        "source_question_id": "conv-48:q26",
+        "matched_question_id": "conv-48:q193",
+        "mismatched_question_id": "conv-48:q27",
+        "unrelated_question_id": "conv-48:q232",
+        "source_order": 25,
+        "matched_order": 192,
+        "mismatched_order": 26,
+        "unrelated_order": 231,
+        "source_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D4:21",
+          "D4:23"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D4:21",
+          "D4:23"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D4:23"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:10"
+        ],
+        "answer_hashes": {
+          "source": "0158a59a0cdc1ca027d33455994c9b7c21443ca35549ff39c9b32c3aa567aeb6",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "287cacf56c4c2fe136c09015a64b7107a08d25d480b950a1a6151511bf8a276d",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "d378aef01b127bfab63d5f12a39fc00f7c69ed16fe058af854ddb57e276db06e"
+      },
+      {
+        "chain_id": "conv-48:q26->matched-q107:mismatch-q27:unrelated-q141",
+        "source_question_id": "conv-48:q26",
+        "matched_question_id": "conv-48:q107",
+        "mismatched_question_id": "conv-48:q27",
+        "unrelated_question_id": "conv-48:q141",
+        "source_order": 25,
+        "matched_order": 106,
+        "mismatched_order": 26,
+        "unrelated_order": 140,
+        "source_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D4:21",
+          "D4:23"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D4:21"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D4:23"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D15:10"
+        ],
+        "answer_hashes": {
+          "source": "0158a59a0cdc1ca027d33455994c9b7c21443ca35549ff39c9b32c3aa567aeb6",
+          "matched": "51f048a4ab1a15ffdad4da563d2ef6a1d504a298ee3b4def3aed49cef81d49b7",
+          "mismatched": "287cacf56c4c2fe136c09015a64b7107a08d25d480b950a1a6151511bf8a276d",
+          "unrelated": "f2d4ec944e026fd0b62bf92ebc8184be64cfe6c4a3500ed21b3c4c8c22785425"
+        },
+        "question_fingerprint": "6f603771ba10228df6824a742e1f10604494121af7ac515459ee46eb236e52ae"
+      },
+      {
+        "chain_id": "conv-48:q37->matched-q170:mismatch-q160:unrelated-q157",
+        "source_question_id": "conv-48:q37",
+        "matched_question_id": "conv-48:q170",
+        "mismatched_question_id": "conv-48:q160",
+        "unrelated_question_id": "conv-48:q157",
+        "source_order": 36,
+        "matched_order": 169,
+        "mismatched_order": 159,
+        "unrelated_order": 156,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D13:5",
+          "D21:6",
+          "D21:8",
+          "D22:14",
+          "D22:6",
+          "D24:14",
+          "D24:2",
+          "D25:5",
+          "D26:6",
+          "D8:2"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D24:2"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D21:8"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D20:19"
+        ],
+        "answer_hashes": {
+          "source": "a551e30b22fa980be6b5820d9dee6a3a60c3d8be0f4a26aa709fa91c86b9c64f",
+          "matched": "ef5b9193e604dc1c25273f51dd432d4a21864dc531abc08fa83659f01c0f28fc",
+          "mismatched": "785b7807a09c67c0a63f878c3b87c01d078f31e17ae89d0ee7a5aaac8e62bc8c",
+          "unrelated": "17245f08faffc5077fa967e2b2dfd29dad7372094cbd8a440fd31defc706bd20"
+        },
+        "question_fingerprint": "b2c1d68ef0ef23d391db8cdd010c7d4bab6739dea1e3b92ae912f5ce5a6ecae8"
+      },
+      {
+        "chain_id": "conv-48:q66->matched-q98:mismatch-q67:unrelated-q94",
+        "source_question_id": "conv-48:q66",
+        "matched_question_id": "conv-48:q98",
+        "mismatched_question_id": "conv-48:q67",
+        "unrelated_question_id": "conv-48:q94",
+        "source_order": 65,
+        "matched_order": 97,
+        "mismatched_order": 66,
+        "unrelated_order": 93,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D23:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D22:10",
+          "D22:12"
+        ],
+        "answer_hashes": {
+          "source": "5c8f52ca28966103ff0aad98160bc8e978c9ca0285a2043a521481d11ed17506",
+          "matched": "8a798890fe93817163b10b5f7bd2ca4d25d84c52739a645a889c173eee7d9d3d",
+          "mismatched": "4174323c4720e3fddb6af74e811e230a0098c0d811099e5f31bfbfe6470ae6d5",
+          "unrelated": "ffc044ec280e104567cef43f318d6b63614304190990181ed4e0b36761eaf963"
+        },
+        "question_fingerprint": "7e124eebcfb435bfd4a4c4bd94a45da9d4c38671d4f6a79b76a046922503b584"
+      }
+    ],
+    "conv-49": [
+      {
+        "chain_id": "conv-49:q8->matched-q61:mismatch-q73:unrelated-q46",
+        "source_question_id": "conv-49:q8",
+        "matched_question_id": "conv-49:q61",
+        "mismatched_question_id": "conv-49:q73",
+        "unrelated_question_id": "conv-49:q46",
+        "source_order": 7,
+        "matched_order": 60,
+        "mismatched_order": 72,
+        "unrelated_order": 45,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:8",
+          "D13:6",
+          "D13:8",
+          "D1:11",
+          "D20:6",
+          "D21:19",
+          "D2:10",
+          "D7:2",
+          "D7:4",
+          "D7:6"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D13:8"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D20:6"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D8:27",
+          "D9:10",
+          "D9:8"
+        ],
+        "answer_hashes": {
+          "source": "1f44d7a06fa4cdff906bb693860498378fec23be8958ae345ea2577fac17cf48",
+          "matched": "b60fc8cea67f6b80ecbbd53bf95737fbb5cb1a729e5e37e6cc6b2f171a222692",
+          "mismatched": "fc31ac92775f34f0410ac88080e2ff95b779ddd842e46c34bad18a7e9de9dd76",
+          "unrelated": "307bbd73c65fc74e9ab52c798495c3b37c973c2d824c2f8dc97d161bc8e5b10e"
+        },
+        "question_fingerprint": "7b66ae2a4112f44d63ad2a7ec4e3e385c49eea40a0ccff8463937330f62cfbfe"
+      },
+      {
+        "chain_id": "conv-49:q8->matched-q168:mismatch-q73:unrelated-q196",
+        "source_question_id": "conv-49:q8",
+        "matched_question_id": "conv-49:q168",
+        "mismatched_question_id": "conv-49:q73",
+        "unrelated_question_id": "conv-49:q196",
+        "source_order": 7,
+        "matched_order": 167,
+        "mismatched_order": 72,
+        "unrelated_order": 195,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:8",
+          "D13:6",
+          "D13:8",
+          "D1:11",
+          "D20:6",
+          "D21:19",
+          "D2:10",
+          "D7:2",
+          "D7:4",
+          "D7:6"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D7:2"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D20:6"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D25:8"
+        ],
+        "answer_hashes": {
+          "source": "1f44d7a06fa4cdff906bb693860498378fec23be8958ae345ea2577fac17cf48",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "fc31ac92775f34f0410ac88080e2ff95b779ddd842e46c34bad18a7e9de9dd76",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "3d9b1605ac5575980e9570f57e6ae579ac860755629783fa987acd5108afd60f"
+      },
+      {
+        "chain_id": "conv-49:q12->matched-q21:mismatch-q15:unrelated-q20",
+        "source_question_id": "conv-49:q12",
+        "matched_question_id": "conv-49:q21",
+        "mismatched_question_id": "conv-49:q15",
+        "unrelated_question_id": "conv-49:q20",
+        "source_order": 11,
+        "matched_order": 20,
+        "mismatched_order": 14,
+        "unrelated_order": 19,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:6",
+          "D12:1",
+          "D13:2",
+          "D14:1",
+          "D15:1",
+          "D16:3",
+          "D17:3",
+          "D24:12",
+          "D24:14",
+          "D24:20",
+          "D25:1",
+          "D25:3",
+          "D2:6",
+          "D3:4",
+          "D5:5",
+          "D6:2",
+          "D7:12",
+          "D7:2",
+          "D8:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D7:12",
+          "D7:2",
+          "D8:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D5:5"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D12:11",
+          "D12:7",
+          "D14:12",
+          "D14:7",
+          "D22:1",
+          "D3:10",
+          "D3:15",
+          "D8:17",
+          "D8:22",
+          "D9:11",
+          "D9:8"
+        ],
+        "answer_hashes": {
+          "source": "5dcaeac110b7a3a9180b586d19715ef2296b05698e2cd4bf2128de7577df0ec1",
+          "matched": "6b90b21a9d14244c056b5b333b753f71d93eb05cf67a0a8969afc91053758f51",
+          "mismatched": "b1804ae3c1827d481a0ebcd32c036d102abc92a827ed9f277a00521481495f36",
+          "unrelated": "1509bdce31dcf6ffc1a41f4f2f6aa490de4cf6a3f041dc25adc7b7b2cb2a0f39"
+        },
+        "question_fingerprint": "8e3fc702e85ad4c32591ff13d80be9435856ae20e64ce670c286382a522a7649"
+      },
+      {
+        "chain_id": "conv-49:q12->matched-q123:mismatch-q64:unrelated-q127",
+        "source_question_id": "conv-49:q12",
+        "matched_question_id": "conv-49:q123",
+        "mismatched_question_id": "conv-49:q64",
+        "unrelated_question_id": "conv-49:q127",
+        "source_order": 11,
+        "matched_order": 122,
+        "mismatched_order": 63,
+        "unrelated_order": 126,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:6",
+          "D12:1",
+          "D13:2",
+          "D14:1",
+          "D15:1",
+          "D16:3",
+          "D17:3",
+          "D24:12",
+          "D24:14",
+          "D24:20",
+          "D25:1",
+          "D25:3",
+          "D2:6",
+          "D3:4",
+          "D5:5",
+          "D6:2",
+          "D7:12",
+          "D7:2",
+          "D8:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D14:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D14:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D16:10"
+        ],
+        "answer_hashes": {
+          "source": "5dcaeac110b7a3a9180b586d19715ef2296b05698e2cd4bf2128de7577df0ec1",
+          "matched": "090dbf54a58fef07d2038e1c17c2329691091a4338e8017e3047cff32478bc80",
+          "mismatched": "86760515d7bc920ea5692697673f0ec3765f5d0982baa3b7b83b2a702545b49f",
+          "unrelated": "cd1a8cc74e4abde4abf3a6847ee89c7e73649d023dfc0d2b38385f512b8c0db4"
+        },
+        "question_fingerprint": "a964c73cc6f1497e99a121715f9950b91b1d889669afb19f7055566f2edadf01"
+      },
+      {
+        "chain_id": "conv-49:q25->matched-q30:mismatch-q71:unrelated-q70",
+        "source_question_id": "conv-49:q25",
+        "matched_question_id": "conv-49:q30",
+        "mismatched_question_id": "conv-49:q71",
+        "unrelated_question_id": "conv-49:q70",
+        "source_order": 24,
+        "matched_order": 29,
+        "mismatched_order": 70,
+        "unrelated_order": 69,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D5:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D19:1",
+          "D21:2"
+        ],
+        "answer_hashes": {
+          "source": "3871c18fa9671c28e1db24422c7a1feb6427524d4421da42b331af67437a1089",
+          "matched": "84fa42ca3bf600486cc4fcfebf5b41ef52c99a7deebb9609caf5d29ac56512ea",
+          "mismatched": "f616153aafe53b1902b06016e58fe534aa5193d041c28f66d1e9eaa481fef1cf",
+          "unrelated": "e29bec12e73d4891a8897052eaf32d120dcf3d09896904e0213ca188586a19f1"
+        },
+        "question_fingerprint": "8a7944d3269e95ca66b2ff6ba6527c78344ac2282d40b4c4aa6cd801e1d324a8"
+      },
+      {
+        "chain_id": "conv-49:q52->matched-q180:mismatch-q64:unrelated-q183",
+        "source_question_id": "conv-49:q52",
+        "matched_question_id": "conv-49:q180",
+        "mismatched_question_id": "conv-49:q64",
+        "unrelated_question_id": "conv-49:q183",
+        "source_order": 51,
+        "matched_order": 179,
+        "mismatched_order": 63,
+        "unrelated_order": 182,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D14:1",
+          "D14:2",
+          "D4:2",
+          "D4:6"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D14:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D14:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D17:18"
+        ],
+        "answer_hashes": {
+          "source": "5f15972995830c4c23880052d83a473b8d61d06bbb8f5aefa07f4bba8177473e",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "86760515d7bc920ea5692697673f0ec3765f5d0982baa3b7b83b2a702545b49f",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "6878efdbf23fffdb646791f1f667cdb1d84f7aa2a655b5db5293092cb5ae6a8c"
+      },
+      {
+        "chain_id": "conv-49:q52->matched-q63:mismatch-q64:unrelated-q55",
+        "source_question_id": "conv-49:q52",
+        "matched_question_id": "conv-49:q63",
+        "mismatched_question_id": "conv-49:q64",
+        "unrelated_question_id": "conv-49:q55",
+        "source_order": 51,
+        "matched_order": 62,
+        "mismatched_order": 63,
+        "unrelated_order": 54,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D14:1",
+          "D14:2",
+          "D4:2",
+          "D4:6"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D14:1",
+          "D14:2"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D14:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D11:2",
+          "D3:1",
+          "D9:2"
+        ],
+        "answer_hashes": {
+          "source": "5f15972995830c4c23880052d83a473b8d61d06bbb8f5aefa07f4bba8177473e",
+          "matched": "b6026cb9eff517d7ca1f25c15567fd4a6a23ff7ddec8bda3c57a6c3e8a9afe3b",
+          "mismatched": "86760515d7bc920ea5692697673f0ec3765f5d0982baa3b7b83b2a702545b49f",
+          "unrelated": "30c079b713739f208ab3a58d251753b7fc0b308c44aa5161bc12ff730b85a37c"
+        },
+        "question_fingerprint": "9cb9cc31bd5f18fd3c407913e3487e245e95e1b71f7e83dedc1de843a0e2e313"
+      },
+      {
+        "chain_id": "conv-49:q57->matched-q63:mismatch-q64:unrelated-q79",
+        "source_question_id": "conv-49:q57",
+        "matched_question_id": "conv-49:q63",
+        "mismatched_question_id": "conv-49:q64",
+        "unrelated_question_id": "conv-49:q79",
+        "source_order": 56,
+        "matched_order": 62,
+        "mismatched_order": 63,
+        "unrelated_order": 78,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D11:15",
+          "D14:1"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D14:1"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D14:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D21:2",
+          "D22:4",
+          "D22:5",
+          "D23:1",
+          "D23:5"
+        ],
+        "answer_hashes": {
+          "source": "7907432089168ea39916c3c3500531c600f9053fad7041828d736ca8adc66c46",
+          "matched": "b6026cb9eff517d7ca1f25c15567fd4a6a23ff7ddec8bda3c57a6c3e8a9afe3b",
+          "mismatched": "86760515d7bc920ea5692697673f0ec3765f5d0982baa3b7b83b2a702545b49f",
+          "unrelated": "9abbdcb1e80d60d67ef8071dd9d91e3757284a66a14601d790440d0892c20f69"
+        },
+        "question_fingerprint": "eb84981e6e11133dd3b5599241f6c77a317815983cb1f1fc9986625ef3380fd6"
+      }
+    ],
+    "conv-50": [
+      {
+        "chain_id": "conv-50:q4->matched-q188:mismatch-q159:unrelated-q189",
+        "source_question_id": "conv-50:q4",
+        "matched_question_id": "conv-50:q188",
+        "mismatched_question_id": "conv-50:q159",
+        "unrelated_question_id": "conv-50:q189",
+        "source_order": 3,
+        "matched_order": 187,
+        "mismatched_order": 158,
+        "unrelated_order": 188,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D23:9",
+          "D2:10"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D23:9"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D2:10"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:19"
+        ],
+        "answer_hashes": {
+          "source": "dd637d15ecdf60c6094645d951fa88a83e2c3a29113b9dc1f161fce3c8f85034",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "49da5764191f4d518c5533d1a832bed486ea5a65a050877ed3202de0b76d85a4"
+      },
+      {
+        "chain_id": "conv-50:q7->matched-q24:mismatch-q48:unrelated-q25",
+        "source_question_id": "conv-50:q7",
+        "matched_question_id": "conv-50:q24",
+        "mismatched_question_id": "conv-50:q48",
+        "unrelated_question_id": "conv-50:q25",
+        "source_order": 6,
+        "matched_order": 23,
+        "mismatched_order": 47,
+        "unrelated_order": 24,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "count",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D1:2",
+          "D3:12",
+          "D4:5",
+          "D4:7"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D3:12",
+          "D4:5"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D3:12"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D13:7",
+          "D20:1",
+          "D22:5"
+        ],
+        "answer_hashes": {
+          "source": "b5c68c5354b9f64d1c7c3518ecf64908eacf0a446787a13ecd48f2a5863bd607",
+          "matched": "c996a07800597f310b159450cb8aa17fb93cea3b9ac9b7de89aaf1daef392373",
+          "mismatched": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3",
+          "unrelated": "8a798890fe93817163b10b5f7bd2ca4d25d84c52739a645a889c173eee7d9d3d"
+        },
+        "question_fingerprint": "ea82a3a7a6b806f612cc24c2170ae1a6ba1688cdb14025dd0569572d90d4b1cc"
+      },
+      {
+        "chain_id": "conv-50:q21->matched-q42:mismatch-q50:unrelated-q33",
+        "source_question_id": "conv-50:q21",
+        "matched_question_id": "conv-50:q42",
+        "mismatched_question_id": "conv-50:q50",
+        "unrelated_question_id": "conv-50:q33",
+        "source_order": 20,
+        "matched_order": 41,
+        "mismatched_order": 49,
+        "unrelated_order": 32,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D12:2",
+          "D12:4",
+          "D26:6"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D12:2"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D12:2",
+          "D12:4"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D14:1",
+          "D17:1"
+        ],
+        "answer_hashes": {
+          "source": "006a023a46f3ce74d021b478383d0b9a74ab9d48000f02918d9cf0efd2a245d4",
+          "matched": "6fe8ecbc1deafa51c2ecf088cf364eba1ceba9032ffbe2621e771b90ea93153d",
+          "mismatched": "0caec9129a8eb6d10bc0d2c1f052515928e08c553b4b47940b0165c2164ca9b1",
+          "unrelated": "1a6bd4d9d79dc0a79b53795c70d3349fa9e38968a3fbefbfe8783efb1d2b6aac"
+        },
+        "question_fingerprint": "e46c1776342fd8869e81452f9f40331b9b5aa4967707bb69ceaa6b174b7b1da4"
+      },
+      {
+        "chain_id": "conv-50:q25->matched-q120:mismatch-q62:unrelated-q116",
+        "source_question_id": "conv-50:q25",
+        "matched_question_id": "conv-50:q120",
+        "mismatched_question_id": "conv-50:q62",
+        "unrelated_question_id": "conv-50:q116",
+        "source_order": 24,
+        "matched_order": 119,
+        "mismatched_order": 61,
+        "unrelated_order": 115,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D13:7",
+          "D20:1",
+          "D22:5"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D22:5"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D20:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D21:3"
+        ],
+        "answer_hashes": {
+          "source": "8a798890fe93817163b10b5f7bd2ca4d25d84c52739a645a889c173eee7d9d3d",
+          "matched": "4b533fdf69bda6a51c9ee7fafebc40ffc4a2c920576c720c31e5966aa30fb64c",
+          "mismatched": "6969b791678857133b94cfa8e5c090e91d90c51ad2a056852098c1c69ca1acf8",
+          "unrelated": "b47386b49ad529f4229ed250c30dca9b83b1b48af0a407b5d579e288be9907ee"
+        },
+        "question_fingerprint": "e3a42db3ddb80ccea843f97a3489e19c55c03639b4c8cebb4025733202363264"
+      },
+      {
+        "chain_id": "conv-50:q25->matched-q185:mismatch-q62:unrelated-q183",
+        "source_question_id": "conv-50:q25",
+        "matched_question_id": "conv-50:q185",
+        "mismatched_question_id": "conv-50:q62",
+        "unrelated_question_id": "conv-50:q183",
+        "source_order": 24,
+        "matched_order": 184,
+        "mismatched_order": 61,
+        "unrelated_order": 182,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D13:7",
+          "D20:1",
+          "D22:5"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D22:5"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D20:1"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D21:4"
+        ],
+        "answer_hashes": {
+          "source": "8a798890fe93817163b10b5f7bd2ca4d25d84c52739a645a889c173eee7d9d3d",
+          "matched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "mismatched": "6969b791678857133b94cfa8e5c090e91d90c51ad2a056852098c1c69ca1acf8",
+          "unrelated": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe"
+        },
+        "question_fingerprint": "dffe7da5a21326a635ab4cfd7dfcc8381e88d4a074afbb24572f0dfe7d625cec"
+      },
+      {
+        "chain_id": "conv-50:q31->matched-q147:mismatch-q159:unrelated-q129",
+        "source_question_id": "conv-50:q31",
+        "matched_question_id": "conv-50:q147",
+        "mismatched_question_id": "conv-50:q159",
+        "unrelated_question_id": "conv-50:q129",
+        "source_order": 30,
+        "matched_order": 146,
+        "mismatched_order": 158,
+        "unrelated_order": 128,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "preference",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D10:11",
+          "D28:40",
+          "D2:10"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D28:40"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D2:10"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:20"
+        ],
+        "answer_hashes": {
+          "source": "002a9fef38218bbe1f8246f9498b51f8bdce90c017e933bdfbefe0f02a0bb656",
+          "matched": "5da89acf94568da486ff603899ca5eb0d7762a5f463aeb046765b3a4d795b8fb",
+          "mismatched": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+          "unrelated": "d8472e7f4f470b142075ada25acd85415ae9c7dfab273b21c696461e12b772d8"
+        },
+        "question_fingerprint": "50a1d6252a818390234974a24e32130211c52aeaaee6d57e8bdc9e1808f88f2d"
+      },
+      {
+        "chain_id": "conv-50:q42->matched-q59:mismatch-q50:unrelated-q55",
+        "source_question_id": "conv-50:q42",
+        "matched_question_id": "conv-50:q59",
+        "mismatched_question_id": "conv-50:q50",
+        "unrelated_question_id": "conv-50:q55",
+        "source_order": 41,
+        "matched_order": 58,
+        "mismatched_order": 49,
+        "unrelated_order": 54,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D12:2",
+          "D20:6"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D12:2"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D12:2"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D25:8",
+          "D28:31"
+        ],
+        "answer_hashes": {
+          "source": "6fe8ecbc1deafa51c2ecf088cf364eba1ceba9032ffbe2621e771b90ea93153d",
+          "matched": "abe975d582e9c3e153271529966c6b8ceeab092479e48add8597848336d425a8",
+          "mismatched": "0caec9129a8eb6d10bc0d2c1f052515928e08c553b4b47940b0165c2164ca9b1",
+          "unrelated": "39e6427403d34035f01ae440691e883ff7cea13fef3fb386f19e039782ca78f9"
+        },
+        "question_fingerprint": "0d598205050f0b19c845f5d4496021ea36fc2c740ac1fa4c1c7616799866ed29"
+      },
+      {
+        "chain_id": "conv-50:q59->matched-q133:mismatch-q138:unrelated-q127",
+        "source_question_id": "conv-50:q59",
+        "matched_question_id": "conv-50:q133",
+        "mismatched_question_id": "conv-50:q138",
+        "unrelated_question_id": "conv-50:q127",
+        "source_order": 58,
+        "matched_order": 132,
+        "mismatched_order": 137,
+        "unrelated_order": 126,
+        "source_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "matched_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "mismatched_context": {
+          "task_intent": "temporal",
+          "event_phase": "observed_history"
+        },
+        "unrelated_context": {
+          "task_intent": "factual_recall",
+          "event_phase": "observed_history"
+        },
+        "source_evidence_turn_ids": [
+          "D12:2",
+          "D12:4",
+          "D25:12",
+          "D26:6"
+        ],
+        "matched_shared_evidence_turn_ids": [
+          "D25:12"
+        ],
+        "mismatched_shared_evidence_turn_ids": [
+          "D26:6"
+        ],
+        "unrelated_evidence_turn_ids": [
+          "D24:19"
+        ],
+        "answer_hashes": {
+          "source": "abe975d582e9c3e153271529966c6b8ceeab092479e48add8597848336d425a8",
+          "matched": "e6ed866db7ec9338ed58f5902d8792437fc1f78e443a1e81430902f52180434a",
+          "mismatched": "e11b2b22da981f3bc6cdac35590a40b7dcb0fc1de808c2983c9ef73b2c49a0d1",
+          "unrelated": "8a690efa98c3498bfb17e8a649fa09b9e67af5b5467f934ff84352a808df9aae"
+        },
+        "question_fingerprint": "6e530bc4469f1e322f7f5da8755184758b8b03507537ee7552081a5f86d25799"
+      }
+    ]
+  },
+  "chain_counts": {
+    "conv-26": 8,
+    "conv-30": 8,
+    "conv-41": 8,
+    "conv-42": 8,
+    "conv-43": 8,
+    "conv-44": 8,
+    "conv-47": 8,
+    "conv-48": 8,
+    "conv-49": 8,
+    "conv-50": 8
+  }
+}

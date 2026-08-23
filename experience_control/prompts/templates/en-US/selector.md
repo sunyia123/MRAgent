@@ -18,6 +18,7 @@
 
 ## Fixed budgets
 
+- Selection objective: {selection_objective}
 - Maximum experiences: {max_selected_memories}
 - Maximum context tokens: {max_selected_tokens}
 - Maximum relation claims: {max_relation_claims}

@@ -7,6 +7,7 @@ from experience_control.feedback.reflection_writer import ReflectionUpdate, Refl
 from experience_control.feedback.update_policy import FeedbackUpdatePolicy
 from experience_control.feedback.set_contribution_reviewer import (
     CONTEXTUAL_PROMPT_VERSION,
+    ReviewFeatures,
     SetContributionItem,
     SetContributionRelation,
     SetContributionReview,
@@ -30,6 +31,7 @@ __all__ = [
     "FeedbackUpdatePolicy",
     "ReflectionUpdate",
     "ReflectionWriter",
+    "ReviewFeatures",
     "SetContributionItem",
     "SetContributionRelation",
     "SetContributionReview",

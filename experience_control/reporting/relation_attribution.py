@@ -1,65 +1,254 @@
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean
 from typing import Any, Mapping, Sequence
 
 from experience_control.reporting.contextual_longmemeval import _atomic_markdown
+from experiments.ablation_registry import MECHANISM_ABLATIONS
 from experiments.scientific_common import jsonl_rows
+
+
+LABELS = ("helpful", "no_clear_effect", "misleading")
+CONFIDENCE = {"high": 0.9, "medium": 0.65, "low": 0.4}
 
 
 def _rate(values: Sequence[bool]) -> str:
     return "—" if not values else f"{sum(values) / len(values):.4f}"
 
 
+def _member_truth(row: Mapping[str, Any]) -> dict[str, str]:
+    threshold = float(
+        row.get("config", {}).get("config", {}).get("effect_threshold", 0.01)
+    )
+    truth = {}
+    for evidence in row.get("validation_evidence", ()):
+        participants = tuple(evidence.get("participant_memory_ids", ()))
+        if evidence.get("validation_type") != "deletion" or len(participants) != 1:
+            continue
+        deltas = [
+            float(value)
+            for key, value in evidence.get("metric_changes", {}).items()
+            if key.endswith("_judge_delta")
+        ]
+        if not deltas:
+            continue
+        delta = deltas[0]
+        truth[participants[0]] = (
+            "helpful"
+            if delta < -threshold
+            else "misleading"
+            if delta > threshold
+            else "no_clear_effect"
+        )
+    return truth
+
+
+def _classification(rows: Sequence[Mapping[str, Any]], condition_id: str):
+    pairs = []
+    confidences = []
+    for row in rows:
+        truth = _member_truth(row)
+        review = row["review_ablations"][condition_id]["review"]
+        for item in review["member_attributions"]:
+            memory_id = item["memory_id"]
+            if memory_id not in truth:
+                continue
+            pairs.append((truth[memory_id], item["label"]))
+            confidences.append(
+                (CONFIDENCE[item["confidence"]], truth[memory_id] == item["label"])
+            )
+    f1_values = []
+    recalls = []
+    for label in LABELS:
+        tp = sum(actual == predicted == label for actual, predicted in pairs)
+        fp = sum(actual != label and predicted == label for actual, predicted in pairs)
+        fn = sum(actual == label and predicted != label for actual, predicted in pairs)
+        support = sum(actual == label for actual, _ in pairs)
+        precision = tp / (tp + fp) if tp + fp else 0.0
+        recall = tp / support if support else 0.0
+        f1_values.append(
+            2 * precision * recall / (precision + recall)
+            if precision + recall
+            else 0.0
+        )
+        if support:
+            recalls.append(recall)
+    brier = (
+        mean((confidence - float(correct)) ** 2 for confidence, correct in confidences)
+        if confidences
+        else None
+    )
+    return {
+        "n": len(pairs),
+        "macro_f1": mean(f1_values) if pairs else None,
+        "balanced_accuracy": mean(recalls) if recalls else None,
+        "brier": brier,
+        "pairs": pairs,
+    }
+
+
+def _format(value: float | None) -> str:
+    return "—" if value is None else f"{value:.4f}"
+
+
+def _mechanism_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
+    lines = [
+        "| 机制条件 | N | Judge Accuracy | Answer F1 | 平均经验数 |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    baseline = [row["formal_baselines"]["contextual_verified"] for row in rows]
+    if baseline:
+        lines.append(
+            "| 完整任务—环境条件化选择与验证 | "
+            f"{len(baseline)} | "
+            f"{mean(bool(value['judge']['correct']) for value in baseline):.4f} | "
+            f"{mean(float(value['metrics']['answer_f1']) for value in baseline):.4f} | "
+            f"{mean(len(value['selected_memory_ids']) for value in baseline):.4f} |"
+        )
+    for condition in MECHANISM_ABLATIONS:
+        values = [row["mechanism_ablations"][condition.condition_id] for row in rows]
+        if not values:
+            continue
+        lines.append(
+            f"| {condition.display_name} | {len(values)} | "
+            f"{mean(bool(value['judge']['correct']) for value in values):.4f} | "
+            f"{mean(float(value['metrics']['answer_f1']) for value in values):.4f} | "
+            f"{mean(len(value['selected_memory_ids']) for value in values):.4f} |"
+        )
+    return lines
+
+
+def _cost_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
+    grouped: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    for row in rows:
+        for usage in row.get("api_usage", ()):
+            grouped[str(usage.get("role", "unknown"))].append(usage)
+    lines = [
+        "| 模型角色 | 请求数 | Prompt token | Completion token | 重试 | 延迟秒 |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for role, values in sorted(grouped.items()):
+        prompts = [value.get("prompt_tokens") for value in values]
+        completions = [value.get("completion_tokens") for value in values]
+        lines.append(
+            f"| {role} | {sum(int(value.get('request_count', 0)) for value in values)} | "
+            f"{'—' if any(value is None for value in prompts) else sum(prompts)} | "
+            f"{'—' if any(value is None for value in completions) else sum(completions)} | "
+            f"{sum(int(value.get('retries', 0)) for value in values)} | "
+            f"{sum(float(value.get('latency_seconds', 0)) for value in values):.2f} |"
+        )
+    return lines
+
+
 def write_relation_attribution_report(
     *, output_root: Path, report_path: Path, expected: int = 120
 ) -> Path:
     rows = [
-        row for row in jsonl_rows(output_root / "results.jsonl")
+        row
+        for row in jsonl_rows(output_root / "results.jsonl")
         if row.get("status") == "complete"
         and row.get("protocol") == "longmemeval-contextual-attribution-v1"
     ]
-    labels = Counter(
-        item["label"]
-        for row in rows
-        for item in row["review"]["member_attributions"]
+    if not rows:
+        _atomic_markdown(
+            report_path,
+            "# LongMemEval 成员—关系归因与消融\n\n尚无完整正式实验行。",
+        )
+        return report_path
+    hashes = {row["config_hash"] for row in rows}
+    commits = {row["git_commit"] for row in rows}
+    if len(hashes) != 1 or len(commits) != 1:
+        raise ValueError("attribution report input mixes commits or configurations")
+
+    conditions = (
+        "full_review",
+        "without_reader_trace",
+        "without_context_state",
+        "without_relation_attribution",
+        "full_without_replay",
     )
-    evidence = [
-        item for row in rows for item in row.get("validation_evidence", ())
-    ]
+    display_names = {
+        condition_id: rows[0]["review_ablations"][condition_id]["display_name"]
+        for condition_id in conditions
+    }
+    classifications = {
+        condition_id: _classification(rows, condition_id)
+        for condition_id in conditions
+    }
+    evidence = [item for row in rows for item in row.get("validation_evidence", ())]
     relation_evidence = [
-        item for item in evidence if len(item["participant_memory_ids"]) >= 2
+        item for item in evidence if len(item.get("participant_memory_ids", ())) >= 2
     ]
-    sizes = [
-        len(row["review"]["member_attributions"]) for row in rows
-    ]
+    failures = jsonl_rows(output_root / "failures.jsonl")
     lines = [
         "# LongMemEval 成员—关系归因与消融",
         "",
-        f"完成任务：{len(rows)}/{expected}",
+        "本实验回答环境状态、关系信息和 Reader 轨迹是否改善集合归因，以及模型归因能否得到删除、添加、替代与组合重放支持。",
         "",
-        "## 成员归因",
+        f"完成任务：{len(rows)}/{expected}  ",
+        f"Git commit：`{next(iter(commits))}`  ",
+        f"配置哈希：`{next(iter(hashes))}`  ",
+        f"归因 manifest：`{rows[0]['config']['audit_manifest_hash']}`  ",
+        f"失败记录：{len(failures)}",
         "",
-        "| 指标 | 累计值 |",
-        "|---|---:|",
-        f"| 有帮助 | {labels['helpful']} |",
-        f"| 无明显作用 | {labels['no_clear_effect']} |",
-        f"| 造成误导 | {labels['misleading']} |",
-        f"| 平均归因成员数 | {mean(sizes):.4f} |" if sizes else "| 平均归因成员数 | — |",
+        "## 机制消融",
         "",
-        "## 受控重放",
+        *_mechanism_table(rows),
         "",
-        "| 指标 | 累计值 |",
-        "|---|---:|",
-        f"| 干预证据数 | {len(evidence)} |",
-        f"| 总体支持率 | {_rate([bool(item['supported']) for item in evidence])} |",
-        f"| 多成员关系支持率 | {_rate([bool(item['supported']) for item in relation_evidence])} |",
-        f"| 升级为已验证规则 | {sum(len(row['rule_update']['validation_ids']) > 0 for row in rows)} |",
+        "## 成员三分类",
         "",
-        "旧逐经验复盘和未完成干预行不进入本报告统计。",
+        "| 归因条件 | N | 宏平均 F1 | 平衡准确率 | 置信度 Brier |",
+        "|---|---:|---:|---:|---:|",
     ]
+    for condition_id in conditions:
+        metric = classifications[condition_id]
+        lines.append(
+            f"| {display_names[condition_id]} | {metric['n']} | "
+            f"{_format(metric['macro_f1'])} | {_format(metric['balanced_accuracy'])} | "
+            f"{_format(metric['brier'])} |"
+        )
+    confusion = Counter(classifications["full_review"]["pairs"])
+    lines.extend(
+        [
+            "",
+            "### 完整复盘混淆矩阵",
+            "",
+            "| 实际 \\ 预测 | helpful | no_clear_effect | misleading |",
+            "|---|---:|---:|---:|",
+            *[
+                f"| {actual} | "
+                + " | ".join(
+                    str(confusion[(actual, predicted)]) for predicted in LABELS
+                )
+                + " |"
+                for actual in LABELS
+            ],
+            "",
+            "## 关系与规则验证",
+            "",
+            "| 指标 | 累计值 |",
+            "|---|---:|",
+            f"| 受控重放证据数 | {len(evidence)} |",
+            f"| 总体支持率 | {_rate([bool(item['supported']) for item in evidence])} |",
+            f"| 多成员关系支持率 | {_rate([bool(item['supported']) for item in relation_evidence])} |",
+            f"| 临时规则含验证证据的任务 | {sum(bool(row['rule_update']['validation_ids']) for row in rows)} |",
+            f"| 升级为已验证规则 | {sum(any(rule['status'] == 'validated' for rule in row['rule_update']['written_rules']) for row in rows)} |",
+            "",
+            "## API 调用与成本证据",
+            "",
+            *_cost_table(rows),
+            "",
+            "上述调用全部对应机制消融、归因条件或受控重放；缓存命中的相同 Reader 集合与 Judge 答案不重复调用。",
+            "",
+            (
+                "当前为完整 120 题正式结果。"
+                if len(rows) == expected
+                else "当前为累计中途结果，不作为最终论文结论。"
+            ),
+        ]
+    )
     _atomic_markdown(report_path, "\n".join(lines))
     return report_path
 

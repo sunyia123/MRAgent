@@ -208,3 +208,33 @@ def test_new_formal_runner_does_not_reference_legacy_online_selectors():
         "ReflectionWriter",
     ):
         assert legacy not in source
+
+
+def test_development_completion_writes_live_report_but_not_formal_report(
+    tmp_path, monkeypatch
+):
+    calls = []
+    monkeypatch.setattr(
+        "experiments.run_longmemeval_contextual_set.write_longmemeval_contextual_report",
+        lambda **kwargs: calls.append(kwargs["report_path"]),
+    )
+    runner = ContextualLongMemEvalRunner(
+        manifest={"ids": ["q1"], "split": "development"},
+        commit="a" * 40,
+        output_root=tmp_path / "run",
+        online_tasks=(_task(),),
+        evaluation_loader=lambda task_id: {},
+        embedder=lambda texts: (),
+        tokenizer=object(),
+        model_factory=lambda task_id, role: None,
+        config=ContextualLongMemEvalConfig(candidate_k=3),
+        mragent_baseline_loader=lambda task_id: (),
+        report_path=None,
+    )
+    runner.output_root.mkdir(parents=True, exist_ok=True)
+    (runner.output_root / "results.jsonl").write_text("{}\n", encoding="utf-8")
+
+    runner._write_reports()
+
+    assert len(calls) == 1
+    assert calls[0].name == "LongMemEval_开发集进度.md"

@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import json
+from collections import defaultdict
 from pathlib import Path
 from statistics import mean
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from experience_control.reporting.contextual_longmemeval import _atomic_markdown
+from experience_control.selection.token_counter import fixed_token_count
 from experiments.ablation_registry import LOCOMO_CONDITIONS
 from experiments.scientific_common import jsonl_rows
 
@@ -14,65 +17,182 @@ def _accuracy(values):
     return None if not values else sum(values) / len(values)
 
 
+def _format(value: float | None) -> str:
+    return "—" if value is None else f"{value:.4f}"
+
+
 def _delta(row: Mapping[str, Any], condition_id: str, target: str) -> float:
     baseline = bool(row["conditions"]["no_writeback"][target]["judge"]["correct"])
     value = bool(row["conditions"][condition_id][target]["judge"]["correct"])
     return float(value) - float(baseline)
 
 
+def _member_reselection(rows: Sequence[Mapping[str, Any]], condition_id: str, label: str):
+    values = []
+    for row in rows:
+        ids = {
+            item["memory_id"]
+            for item in row["source_review"]["member_attributions"]
+            if item["label"] == label
+        }
+        if not ids:
+            continue
+        selected = set(row["conditions"][condition_id]["matched"]["selected_memory_ids"])
+        values.extend(memory_id in selected for memory_id in ids)
+    return _accuracy(values)
+
+
+def _cost_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
+    grouped: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    for row in rows:
+        for usage in row.get("api_usage", ()):
+            grouped[str(usage.get("role", "unknown"))].append(usage)
+    lines = [
+        "| 模型角色 | 请求数 | Prompt token | Completion token | 重试 | 延迟秒 |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for role, values in sorted(grouped.items()):
+        prompts = [value.get("prompt_tokens") for value in values]
+        completions = [value.get("completion_tokens") for value in values]
+        lines.append(
+            f"| {role} | {sum(int(value.get('request_count', 0)) for value in values)} | "
+            f"{'—' if any(value is None for value in prompts) else sum(prompts)} | "
+            f"{'—' if any(value is None for value in completions) else sum(completions)} | "
+            f"{sum(int(value.get('retries', 0)) for value in values)} | "
+            f"{sum(float(value.get('latency_seconds', 0)) for value in values):.2f} |"
+        )
+    return lines
+
+
 def write_locomo_conditional_report(
     *, output_root: Path, report_path: Path, expected_conversations: int
 ) -> Path:
     rows = [
-        row for row in jsonl_rows(output_root / "results.jsonl")
+        row
+        for row in jsonl_rows(output_root / "results.jsonl")
         if row.get("status") == "complete"
         and row.get("protocol") == "locomo-conditional-rules-v1"
     ]
     conversations = {row["conversation_id"] for row in rows}
+    if not rows:
+        _atomic_markdown(
+            report_path,
+            "# LoCoMo 条件化使用规则与迁移\n\n尚无完整正式迁移链。",
+        )
+        return report_path
+    hashes = {row["config_hash"] for row in rows}
+    commits = {row["git_commit"] for row in rows}
+    if len(hashes) != 1 or len(commits) != 1:
+        raise ValueError("LoCoMo report input mixes commits or configurations")
+    config = rows[0]["config"]
+    failures = jsonl_rows(output_root / "failures.jsonl")
+    source_rule_counts = [len(row["source_rules"]) for row in rows]
+    rule_tokens = [
+        fixed_token_count(json.dumps(row["source_rules"], ensure_ascii=False))
+        for row in rows
+    ]
+    reviewer_cache = [
+        bool(row["source_review_cache"]["cached"])
+        for row in rows
+        if row.get("source_review_cache")
+    ]
+    reader_cache = [
+        bool(result["reader"].get("cached"))
+        for row in rows
+        for targets in row["conditions"].values()
+        for result in targets.values()
+    ]
+    judge_cache = [
+        bool(result["judge"].get("cached"))
+        for row in rows
+        for targets in row["conditions"].values()
+        for result in targets.values()
+    ]
     lines = [
         "# LoCoMo 条件化使用规则与迁移",
         "",
-        f"完成对话：{len(conversations)}/{expected_conversations}  ",
-        f"完成迁移链：{len(rows)}",
+        "本实验比较共同数值反馈、无条件规则、环境条件化规则、候选扩展、不持久化与打乱写回对条件匹配、条件不匹配和无关后续问题的选择性迁移。",
         "",
-        "| 实验设计 | 条件匹配 Accuracy | 条件不匹配 Accuracy | 无关 Accuracy | 条件化迁移差 | 选择性迁移差 |",
-        "|---|---:|---:|---:|---:|---:|",
+        f"完成对话：{len(conversations)}/{expected_conversations}  ",
+        f"完成迁移链：{len(rows)}  ",
+        f"Git commit：`{next(iter(commits))}`  ",
+        f"配置哈希：`{next(iter(hashes))}`  ",
+        f"迁移 manifest：`{config['manifest_hash']}`  ",
+        f"模型：`{config['config']['model_id']}`，温度：`{config['config']['temperature']}`  ",
+        f"Prompt 版本：`{config['prompt_versions']}`  ",
+        f"失败记录：{len(failures)}",
+        "",
+        "| 实验设计 | 条件匹配 Accuracy | 条件不匹配 Accuracy | 无关 Accuracy | 条件化迁移差 | 选择性迁移差 | helpful 重选率 | misleading 再选率 |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for condition in LOCOMO_CONDITIONS:
-        if not rows:
-            values = ["—"] * 5
-        else:
-            matched = _accuracy(
-                row["conditions"][condition.condition_id]["matched"]["judge"]["correct"]
-                for row in rows
-            )
-            mismatched = _accuracy(
-                row["conditions"][condition.condition_id]["mismatched"]["judge"]["correct"]
-                for row in rows
-            )
-            unrelated = _accuracy(
-                row["conditions"][condition.condition_id]["unrelated"]["judge"]["correct"]
-                for row in rows
-            )
-            conditional = mean(
-                _delta(row, condition.condition_id, "matched")
-                - _delta(row, condition.condition_id, "mismatched")
-                for row in rows
-            )
-            selective = mean(
-                _delta(row, condition.condition_id, "matched")
-                - _delta(row, condition.condition_id, "unrelated")
-                for row in rows
-            )
-            values = [
-                f"{matched:.4f}", f"{mismatched:.4f}", f"{unrelated:.4f}",
-                f"{conditional:.4f}", f"{selective:.4f}",
-            ]
-        lines.append(f"| {condition.display_name} | " + " | ".join(values) + " |")
+        matched = _accuracy(
+            row["conditions"][condition.condition_id]["matched"]["judge"]["correct"]
+            for row in rows
+        )
+        mismatched = _accuracy(
+            row["conditions"][condition.condition_id]["mismatched"]["judge"]["correct"]
+            for row in rows
+        )
+        unrelated = _accuracy(
+            row["conditions"][condition.condition_id]["unrelated"]["judge"]["correct"]
+            for row in rows
+        )
+        conditional = mean(
+            _delta(row, condition.condition_id, "matched")
+            - _delta(row, condition.condition_id, "mismatched")
+            for row in rows
+        )
+        selective = mean(
+            _delta(row, condition.condition_id, "matched")
+            - _delta(row, condition.condition_id, "unrelated")
+            for row in rows
+        )
+        lines.append(
+            f"| {condition.display_name} | {_format(matched)} | {_format(mismatched)} | "
+            f"{_format(unrelated)} | {conditional:.4f} | {selective:.4f} | "
+            f"{_format(_member_reselection(rows, condition.condition_id, 'helpful'))} | "
+            f"{_format(_member_reselection(rows, condition.condition_id, 'misleading'))} |"
+        )
+
+    expansion_hits = [
+        result["metrics"]["rule_expansion_candidate_hit"]
+        for row in rows
+        for result in row["conditions"]["conditional_expansion"].values()
+        if result["metrics"].get("rule_expansion_candidate_hit") is not None
+    ]
+    multi_member_matches = [
+        any(
+            len(match["rule"]["participants"]) >= 3
+            for match in result["artifact_trace"]["matched_rules"]
+        )
+        for row in rows
+        for result in row["conditions"]["conditional_rules"].values()
+    ]
     lines.extend(
         [
             "",
-            "源问题的选择、Reader、Judge、Reviewer 和规则提议在所有条件间共享；各条件只改变规则持久化和本地执行策略。",
+            "## 规则复用、规模与缓存",
+            "",
+            f"- 规则扩展候选命中率：{_format(_accuracy(expansion_hits))}",
+            f"- 多成员规则匹配率：{_format(_accuracy(multi_member_matches))}",
+            f"- 每条迁移链平均临时规则数：{mean(source_rule_counts):.4f}",
+            f"- 每条迁移链平均规则文本 token：{mean(rule_tokens):.4f}",
+            f"- Reader 内容缓存命中率：{_format(_accuracy(reader_cache))}",
+            f"- Judge 内容缓存命中率：{_format(_accuracy(judge_cache))}",
+            f"- Reviewer 内容缓存命中率：{_format(_accuracy(reviewer_cache))}",
+            "",
+            "## API 调用与成本证据",
+            "",
+            *_cost_table(rows),
+            "",
+            "源问题的选择、Reader、Judge、Reviewer 和规则提议在所有分支间共享；分支只改变写回与本地执行策略。",
+            "",
+            (
+                "当前覆盖完整目标对话，可进入预先规定的迁移比较。"
+                if len(conversations) == expected_conversations and not failures
+                else "当前为累计中途结果，不作为最终论文结论。"
+            ),
         ]
     )
     _atomic_markdown(report_path, "\n".join(lines))

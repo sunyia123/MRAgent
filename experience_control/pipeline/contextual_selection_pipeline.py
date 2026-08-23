@@ -151,6 +151,8 @@ class ContextualSelectionPipeline:
             )
         )
         selected = [bundle for _, bundle in enriched[: self.candidate_k]]
+        if features.permute_candidate_order:
+            selected.reverse()
         selected_ids = {bundle.memory_id for bundle in selected}
         expanded = []
         if features.allow_relation_expansion:
@@ -220,6 +222,7 @@ class ContextualSelectionPipeline:
             max_selected_memories=max_selected_memories,
             max_selected_tokens=max_selected_tokens,
             max_relation_claims=(max_relation_claims if features.expose_relation_claims else 0),
+            require_minimal_set=features.enforce_minimal_set,
         )
         if features.use_set_verifier:
             verification = self.verifier.verify(

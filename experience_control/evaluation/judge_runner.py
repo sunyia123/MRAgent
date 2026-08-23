@@ -64,6 +64,31 @@ class JudgeRunner:
         self.model_id = model_id or judge_id
 
     @staticmethod
+    def render_messages(
+        question: str,
+        reference_answer: str,
+        predicted_answer: str,
+        language: str = "zh-CN",
+    ) -> list[dict[str, str]]:
+        return [
+            {
+                "role": "system",
+                "content": (
+                    "你是离线 Judge。只评价已经完成的答案，不参与经验选择，"
+                    "并严格使用要求的 Markdown 字段。"
+                    if language == "zh-CN"
+                    else "You are the offline Judge. Evaluate only completed answers, never participate in experience selection, and use the required Markdown fields."
+                ),
+            },
+            {
+                "role": "user",
+                "content": JudgeRunner._render_prompt(
+                    question, reference_answer, predicted_answer, language
+                ),
+            },
+        ]
+
+    @staticmethod
     def _render_prompt(
         question: str,
         reference_answer: str,
@@ -207,25 +232,9 @@ Rationale: one short natural-language reason
                 cached, task_id=task_id, cached=True, cache_key=cache_key
             )
 
-        messages = [
-            {
-                "role": "system",
-                "content": (
-                    (
-                        "你是离线 Judge。只评价已经完成的答案，不参与经验选择，"
-                        "并严格使用要求的 Markdown 字段。"
-                        if language == "zh-CN"
-                        else "You are the offline Judge. Evaluate only completed answers, never participate in experience selection, and use the required Markdown fields."
-                    )
-                ),
-            },
-            {
-                "role": "user",
-                "content": self._render_prompt(
-                    question, reference_answer, predicted_answer, language
-                ),
-            },
-        ]
+        messages = self.render_messages(
+            question, reference_answer, predicted_answer, language
+        )
         request_count = 0
         token_observations: list[tuple[int | None, int | None]] = []
         started = perf_counter()

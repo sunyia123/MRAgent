@@ -15,6 +15,8 @@ class MethodFeatures:
     allow_relation_expansion: bool = True
     require_validated_rules: bool = False
     persist_rules: bool = True
+    enforce_minimal_set: bool = True
+    permute_candidate_order: bool = False
     locale: Literal["zh-CN", "en-US"] = "en-US"
 
     def to_dict(self) -> dict[str, object]:

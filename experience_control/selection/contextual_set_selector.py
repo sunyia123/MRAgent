@@ -79,6 +79,7 @@ class ContextualSetSelector:
         max_selected_memories: int = 4,
         max_selected_tokens: int = 2048,
         max_relation_claims: int = 4,
+        require_minimal_set: bool = True,
     ) -> ContextualSetSelectionRun:
         candidates = tuple(pool.candidates)
         contract = build_prompt_contract(
@@ -93,6 +94,15 @@ class ContextualSetSelector:
                 ),
                 "matched_rules": render_rule_matches(
                     matched_rules, locale=context.language
+                ),
+                "selection_objective": (
+                    "Choose the smallest sufficient set."
+                    if require_minimal_set and context.language == "en-US"
+                    else "选择最小充分经验集合。"
+                    if require_minimal_set
+                    else "Choose any sufficient set within the fixed budgets; minimality is disabled for this ablation."
+                    if context.language == "en-US"
+                    else "在固定预算内选择任意充分集合；本消融不要求最小化。"
                 ),
                 "max_selected_memories": max_selected_memories,
                 "max_selected_tokens": max_selected_tokens,

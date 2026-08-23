@@ -18,6 +18,7 @@
 
 ## 固定预算
 
+- 选择目标：{selection_objective}
 - 最大经验条数：{max_selected_memories}
 - 最大上下文 token：{max_selected_tokens}
 - 最大关系声明：{max_relation_claims}

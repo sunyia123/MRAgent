@@ -30,6 +30,13 @@ _HEADER = re.compile(r"^##\s*记忆\s+(\S+)\s*$", re.MULTILINE)
 
 
 @dataclass(frozen=True)
+class ReviewFeatures:
+    include_context_state: bool = True
+    include_reader_trace: bool = True
+    include_relation_attribution: bool = True
+
+
+@dataclass(frozen=True)
 class SetContributionItem:
     memory_id: str
     label: str
@@ -235,47 +242,45 @@ class SetContributionReviewer:
         result_correct: bool,
         relation_claims: Sequence[RelationClaim] = (),
         max_proposed_rules: int = 3,
+        features: ReviewFeatures | None = None,
     ) -> ContextualSetContributionReview:
         """Review every selected member and relation in one model call."""
-        if task.task_id != context.task_id:
-            raise ValueError("task and context IDs do not match")
-        locale = context.language
-        relations = "\n".join(
-            f"- {', '.join(claim.participant_memory_ids)}: "
-            f"{claim.relation_type} ({claim.confidence:.2f}) — {claim.rationale}"
-            for claim in relation_claims
-        ) or ("- 无" if locale == "zh-CN" else "- None")
-        output_format = _contextual_review_format(locale, max_proposed_rules)
-        contract = build_prompt_contract(
-            "reviewer",
-            locale=locale,
-            values={
-                "context": render_context(context),
-                "experiences": "\n\n".join(
-                    render_memory_card(bundle, locale=locale) for bundle in bundles
-                ),
-                "relation_claims": relations,
-                "reader_trace": _reader_trace(reader_result, locale),
-                "outcome": (
-                    "正确" if result_correct and locale == "zh-CN" else
-                    "错误" if locale == "zh-CN" else
-                    "correct" if result_correct else "incorrect"
-                ),
-                "review_output_format": output_format,
-            },
+        contract = self.render_contextual_contract(
+            task,
+            context,
+            bundles,
+            reader_result,
+            result_correct=result_correct,
+            relation_claims=relation_claims,
+            max_proposed_rules=max_proposed_rules,
+            features=features,
         )
+        locale = context.language
         expected = tuple(bundle.memory_id for bundle in bundles)
-        parsed = call_markdown_with_parse_retries(
-            self.model,
-            system_prompt=contract.system_prompt,
-            user_prompt=contract.user_prompt,
-            parser=lambda raw: parse_contextual_set_review(
+
+        def parse_review(raw: str) -> ContextualSetContributionReview:
+            value = parse_contextual_set_review(
                 raw,
                 locale=locale,
                 expected_memory_ids=expected,
                 task_id=task.task_id,
                 max_proposed_rules=max_proposed_rules,
-            ),
+            )
+            if (
+                features is not None
+                and not features.include_relation_attribution
+                and value.relation_attributions
+            ):
+                raise MarkdownParseError(
+                    "relation attributions are disabled for this ablation"
+                )
+            return value
+
+        parsed = call_markdown_with_parse_retries(
+            self.model,
+            system_prompt=contract.system_prompt,
+            user_prompt=contract.user_prompt,
+            parser=parse_review,
             temperature=self.temperature,
             max_retries=self.max_parse_retries,
             retry_instruction=lambda error: markdown_repair_instruction(locale, error),
@@ -285,6 +290,73 @@ class SetContributionReviewer:
             raw_markdown=parsed.raw_attempts[-1],
             raw_attempts=parsed.raw_attempts,
             prompt_version=CONTEXTUAL_PROMPT_VERSION,
+        )
+
+    @staticmethod
+    def render_contextual_contract(
+        task: OnlineTask,
+        context: ContextState,
+        bundles: Sequence[MemoryBundle],
+        reader_result: ReaderResult,
+        *,
+        result_correct: bool,
+        relation_claims: Sequence[RelationClaim] = (),
+        max_proposed_rules: int = 3,
+        features: ReviewFeatures | None = None,
+    ) -> PromptContract:
+        if task.task_id != context.task_id:
+            raise ValueError("task and context IDs do not match")
+        locale = context.language
+        flags = features or ReviewFeatures()
+        relations = "\n".join(
+            f"- {', '.join(claim.participant_memory_ids)}: "
+            f"{claim.relation_type} ({claim.confidence:.2f}) — {claim.rationale}"
+            for claim in relation_claims
+        ) or ("- 无" if locale == "zh-CN" else "- None")
+        if not flags.include_relation_attribution:
+            relations = (
+                "- 本消融不提供且不要求关系归因"
+                if locale == "zh-CN"
+                else "- Relation attribution is withheld and not requested in this ablation"
+            )
+        output_format = _contextual_review_format(
+            locale,
+            max_proposed_rules,
+            include_relations=flags.include_relation_attribution,
+        )
+        return build_prompt_contract(
+            "reviewer",
+            locale=locale,
+            values={
+                "context": (
+                    render_context(context)
+                    if flags.include_context_state
+                    else (
+                        "本消融不提供任务—环境状态。"
+                        if locale == "zh-CN"
+                        else "Task-environment context is withheld in this ablation."
+                    )
+                ),
+                "experiences": "\n\n".join(
+                    render_memory_card(bundle, locale=locale) for bundle in bundles
+                ),
+                "relation_claims": relations,
+                "reader_trace": (
+                    _reader_trace(reader_result, locale)
+                    if flags.include_reader_trace
+                    else (
+                        "本消融不提供 Reader 引用和依据。"
+                        if locale == "zh-CN"
+                        else "Reader citations and rationale are withheld in this ablation."
+                    )
+                ),
+                "outcome": (
+                    "正确" if result_correct and locale == "zh-CN" else
+                    "错误" if locale == "zh-CN" else
+                    "correct" if result_correct else "incorrect"
+                ),
+                "review_output_format": output_format,
+            },
         )
 
 
@@ -302,8 +374,20 @@ def _reader_trace(result: ReaderResult, locale: str) -> str:
     )
 
 
-def _contextual_review_format(locale: str, max_rules: int) -> str:
+def _contextual_review_format(
+    locale: str, max_rules: int, *, include_relations: bool = True
+) -> str:
     if locale == "zh-CN":
+        relation_format = """仅对有依据的关系输出：
+
+## 关系 M1, M2
+类型：互补 | 冗余 | 替代 | 冲突
+评估：可能得到支持 | 证据不足 | 可能不受支持
+置信度：高 | 中 | 低
+依据：一句可观察依据
+适用环境：field operator value；无则写无
+请求验证：删除 | 添加 | 替换 | 组合 | 无
+""" if include_relations else "不要输出关系归因节。\n"
         return f"""# 固定输出格式
 
 每条已选经验恰好输出一次：
@@ -317,15 +401,7 @@ def _contextual_review_format(locale: str, max_rules: int) -> str:
 不适用环境：field operator value；无则写无
 使用说明：一句条件化说明
 
-仅对有依据的关系输出：
-
-## 关系 M1, M2
-类型：互补 | 冗余 | 替代 | 冲突
-评估：可能得到支持 | 证据不足 | 可能不受支持
-置信度：高 | 中 | 低
-依据：一句可观察依据
-适用环境：field operator value；无则写无
-请求验证：删除 | 添加 | 替换 | 组合 | 无
+{relation_format}
 
 最多输出 {max_rules} 条临时规则；没有则不输出规则节：
 
@@ -336,6 +412,16 @@ def _contextual_review_format(locale: str, max_rules: int) -> str:
 任务范围：任务意图或领域；无则写无
 置信度：0 到 1
 状态：临时"""
+    relation_format = """Output only supported relation attributions:
+
+## Relation M1, M2
+Type: complementary | redundant | replacement | conflicting
+Assessment: likely supported | insufficient evidence | likely unsupported
+Confidence: high | medium | low
+Rationale: one observable reason
+Applicable context: field operator value; write None when absent
+Requested validation: deletion | addition | replacement | combination | none
+""" if include_relations else "Do not output relation attribution sections.\n"
     return f"""# Fixed output format
 
 Output every selected experience exactly once:
@@ -349,15 +435,7 @@ Applicable context: field operator value; write None when absent
 Inapplicable context: field operator value; write None when absent
 Usage guidance: one conditional instruction
 
-Output only supported relation attributions:
-
-## Relation M1, M2
-Type: complementary | redundant | replacement | conflicting
-Assessment: likely supported | insufficient evidence | likely unsupported
-Confidence: high | medium | low
-Rationale: one observable reason
-Applicable context: field operator value; write None when absent
-Requested validation: deletion | addition | replacement | combination | none
+{relation_format}
 
 Output at most {max_rules} tentative rules; omit rule sections when there are none:
 
@@ -373,6 +451,7 @@ Status: tentative"""
 __all__ = [
     "CONTEXTUAL_PROMPT_VERSION",
     "PROMPT_VERSION",
+    "ReviewFeatures",
     "SetContributionItem",
     "SetContributionRelation",
     "SetContributionReview",

@@ -7,6 +7,7 @@ from experience_control.evaluation import JudgeRunner
 from experience_control.feedback.reviewer_cache import (
     ContentCachedSetContributionReviewer,
 )
+from experience_control.feedback import ReviewFeatures
 from experience_control.reader import ContentCachedReader
 from test_contextual_feedback import EN_REVIEW
 
@@ -83,6 +84,28 @@ def test_reviewer_cache_uses_actual_context_set_trace_and_outcome(tmp_path):
     assert first.cached is False and second.cached is True
     assert first.cache_key == second.cache_key
     assert len(model.calls) == 1
+
+
+def test_reviewer_ablation_features_are_part_of_the_content_cache_key(tmp_path):
+    model = SequenceModel([EN_REVIEW, EN_REVIEW])
+    reviewer = ContentCachedSetContributionReviewer(
+        model, tmp_path / "reviewer.jsonl", model_id="deepseek-v4-flash"
+    )
+    bundles = (_bundle("M1"), replace(_bundle("M2"), summary="background"))
+    result = ReaderResult("May", ("M1",), "M1 states the date", "raw")
+    full = reviewer.review(
+        _task(), _context(), bundles, result, result_correct=True
+    )
+    without_trace = reviewer.review(
+        _task(),
+        _context(),
+        bundles,
+        result,
+        result_correct=True,
+        features=ReviewFeatures(include_reader_trace=False),
+    )
+    assert full.cache_key != without_trace.cache_key
+    assert len(model.calls) == 2
 
 
 def test_english_judge_cache_includes_language_and_model(tmp_path):

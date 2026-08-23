@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean
 from tempfile import NamedTemporaryFile
@@ -33,8 +33,8 @@ def _atomic_markdown(path: Path, text: str) -> None:
 
 def _main_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
     lines = [
-        "| 实验设计 | Judge Accuracy | Answer F1 | Session Recall | Turn Recall | 平均经验数 | 平均经验 token | 平均选择调用 |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| 实验设计 | N | Judge Accuracy | Answer F1 | Session Recall | Turn Recall | 平均经验数 | 平均经验 token | 平均选择调用 |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for condition in LONGMEMEVAL_CONDITIONS:
         available = [
@@ -46,6 +46,7 @@ def _main_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
             continue
         lines.append(
             f"| {condition.display_name} | "
+            f"{len(available)} | "
             f"{_rate(value['judge']['correct'] for value in available)} | "
             f"{_average(value['metrics']['answer_f1'] for value in available)} | "
             f"{_average(value['metrics']['session_evidence_recall'] for value in available)} | "
@@ -53,6 +54,23 @@ def _main_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
             f"{_average(len(value['selected_memory_ids']) for value in available)} | "
             f"{_average(value['selected_token_count'] for value in available)} | "
             f"{_average(value['selection_trace'].get('model_call_count', 0) for value in available)} |"
+        )
+    return lines
+
+
+def _stratified_table(rows: Sequence[Mapping[str, Any]]) -> list[str]:
+    grouped: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    for row in rows:
+        grouped[str(row["candidate_diagnostic"].get("question_type", "unknown"))].append(row)
+    lines = [
+        "| 官方题型（仅离线分层） | N | 条件化集合选择 Accuracy | 关系盲 Accuracy |",
+        "|---|---:|---:|---:|",
+    ]
+    for question_type, values in sorted(grouped.items()):
+        lines.append(
+            f"| {question_type} | {len(values)} | "
+            f"{_rate(row['methods']['contextual_set']['judge']['correct'] for row in values)} | "
+            f"{_rate(row['methods']['relation_blind_batch']['judge']['correct'] for row in values)} |"
         )
     return lines
 
@@ -104,13 +122,56 @@ def write_longmemeval_contextual_report(
         commits = {row["git_commit"] for row in rows}
         if len(hashes) != 1 or len(commits) != 1:
             raise ValueError("report input mixes commits or configurations")
+        completed_ids = {str(row["task_id"]) for row in rows}
+        unresolved_failures = [
+            failure
+            for failure in jsonl_rows(root / "failures.jsonl")
+            if str(failure.get("task_id")) not in completed_ids
+        ]
+        config = rows[0]["config"]
+        relation_types = Counter(
+            claim["relation_type"]
+            for row in rows
+            for claim in row["methods"]["contextual_set"]["selection_trace"].get(
+                "relation_claims", ()
+            )
+        )
+        verifier_values = [
+            bool(row["methods"]["contextual_verified"]["selection_trace"].get("triggered"))
+            for row in rows
+        ]
+        reader_cache = [
+            bool(method["reader"].get("cached"))
+            for row in rows
+            for method in row["methods"].values()
+        ]
+        judge_cache = [
+            bool(method["judge"].get("cached"))
+            for row in rows
+            for method in row["methods"].values()
+        ]
+        recall_failures = [
+            str(row["task_id"])
+            for row in rows
+            if row["candidate_diagnostic"]["candidate_hit_at_12"] is False
+        ]
+        selection_failures = [
+            str(row["task_id"])
+            for row in rows
+            if row["candidate_diagnostic"]["candidate_hit_at_12"] is True
+            and not row["methods"]["contextual_set"]["judge"]["correct"]
+        ]
         sections.extend(
             [
                 f"## {split}",
                 "",
                 f"完成任务：{len(rows)}/{expected}  ",
                 f"Git commit：`{next(iter(commits))}`  ",
-                f"配置哈希：`{next(iter(hashes))}`",
+                f"配置哈希：`{next(iter(hashes))}`  ",
+                f"Manifest 哈希：`{config['manifest_hash']}`  ",
+                f"模型：`{config['config']['model_id']}`，温度：`{config['config']['temperature']}`  ",
+                f"Prompt 版本：`{config['prompt_versions']}`  ",
+                f"概念契约：`{config['concept_contract_version']}`",
                 "",
                 *_main_table(rows),
                 "",
@@ -119,10 +180,33 @@ def write_longmemeval_contextual_report(
                 f"- Candidate Hit@12：{_rate(row['candidate_diagnostic']['candidate_hit_at_12'] for row in rows if row['candidate_diagnostic']['candidate_hit_at_12'] is not None)}",
                 f"- 召回失败任务：{sum(row['candidate_diagnostic']['candidate_hit_at_12'] is False for row in rows)}",
                 f"- Evidence 已入候选但核心集合方法回答错误：{sum(row['candidate_diagnostic']['candidate_hit_at_12'] is True and not row['methods']['contextual_set']['judge']['correct'] for row in rows)}",
+                f"- 未补齐失败任务：{len(unresolved_failures)}",
+                f"- 召回失败案例（前 5 个）：{', '.join(recall_failures[:5]) or '无'}",
+                f"- 选择或回答失败案例（前 5 个）：{', '.join(selection_failures[:5]) or '无'}",
+                "",
+                "### 集合验证、关系与缓存",
+                "",
+                f"- 集合验证触发率：{_rate(verifier_values)}",
+                f"- 关系声明总数：{sum(relation_types.values())}",
+                f"- 关系类型：{dict(sorted(relation_types.items()))}",
+                f"- Reader 内容缓存命中率：{_rate(reader_cache)}",
+                f"- Judge 内容缓存命中率：{_rate(judge_cache)}",
+                "",
+                "### 环境敏感题型分层",
+                "",
+                *_stratified_table(rows),
                 "",
                 "### API 成本与缓存",
                 "",
                 *_cost_table(rows),
+                "",
+                "每个模型角色的调用均对应主结果、关系验证控制、回答、离线评价或成本分析。",
+                "",
+                (
+                    "该 split 已完整，可进入预先规定的比较。"
+                    if len(rows) == expected and not unresolved_failures
+                    else "当前为累计中途结果，不作为最终论文结论。"
+                ),
                 "",
             ]
         )
