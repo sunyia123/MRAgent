@@ -109,7 +109,7 @@ def test_locomo_branches_share_one_rule_proposal_and_only_change_local_use_polic
 def test_combine_rule_cannot_be_validated_by_a_deletion_intervention(tmp_path):
     consolidator = RuleConsolidator(UsageRuleStore(tmp_path / "rules"))
     evidence = ValidationEvidence(
-        "v1", "deletion", "q1", ("M1", "M2"), "context", True,
+        "v1", "deletion", "q1", ("M1", "M2"), "context", "supported",
         {"judge_delta": 1.0}, ("reader",), ("judge",)
     )
     result = consolidator.consolidate((_rule(),), task_id="q1", evidence=(evidence,))

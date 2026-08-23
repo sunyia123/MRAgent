@@ -49,8 +49,8 @@ class RuleConsolidator:
                 for item in evidence
                 if self._evidence_matches_rule(proposal, item)
             )
-            support = sum(item.supported for item in relevant)
-            contradictions = sum(not item.supported for item in relevant)
+            support = sum(item.verdict == "supported" for item in relevant)
+            contradictions = sum(item.verdict == "contradicted" for item in relevant)
             if previous is None and any(
                 self.store.active_count(participant.memory_id)
                 >= self.max_active_rules_per_memory
@@ -73,7 +73,7 @@ class RuleConsolidator:
                 base,
                 rule_id=base.rule_id,
                 confidence=confidence,
-                support_count=base.support_count + max(1, support),
+                support_count=base.support_count + support,
                 contradiction_count=contradiction_count,
                 status=status,
                 provenance_task_ids=tuple(

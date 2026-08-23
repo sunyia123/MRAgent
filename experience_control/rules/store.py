@@ -299,7 +299,7 @@ class UsageRuleStore:
                     rule.version,
                     evidence.task_id,
                     evidence.validation_type,
-                    "supported" if evidence.supported else "contradicted",
+                    evidence.verdict,
                     evidence.context_hash,
                     json.dumps(evidence.canonical_dict(), ensure_ascii=False, sort_keys=True),
                 ),

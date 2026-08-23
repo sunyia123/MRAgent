@@ -2,10 +2,75 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
-from typing import Sequence
+from typing import Literal, Sequence
 
 
 CONTRIBUTION_LABELS = ("有帮助", "无明显作用", "造成误导")
+DEFAULT_F1_TOLERANCE = 0.02
+DeleteContributionLabel = Literal["helpful", "no clear effect", "misleading"]
+ValidationVerdict = Literal["supported", "contradicted", "inconclusive"]
+
+
+@dataclass(frozen=True)
+class DeleteEffectAssessment:
+    verdict: ValidationVerdict
+    label: DeleteContributionLabel | None
+    rationale: str
+    judge_before: bool
+    judge_after: bool
+    f1_before: float
+    f1_after: float
+    f1_delta: float
+
+
+def assess_delete_effect(
+    *,
+    baseline_correct: bool,
+    baseline_f1: float,
+    deletion_correct: bool,
+    deletion_f1: float,
+    tolerance: float = DEFAULT_F1_TOLERANCE,
+) -> DeleteEffectAssessment:
+    if tolerance < 0:
+        raise ValueError("F1 tolerance must be non-negative")
+    delta = deletion_f1 - baseline_f1
+    if baseline_correct and not deletion_correct:
+        verdict, label, rationale = (
+            "supported",
+            "helpful",
+            "Deleting the member changed the task from correct to wrong.",
+        )
+    elif not baseline_correct and deletion_correct:
+        verdict, label, rationale = (
+            "supported",
+            "misleading",
+            "Deleting the member changed the task from wrong to correct.",
+        )
+    elif not baseline_correct and not deletion_correct and abs(delta) <= tolerance:
+        verdict, label, rationale = (
+            "supported",
+            "no clear effect",
+            "Both answers were wrong and the F1 change stayed within the fixed tolerance.",
+        )
+    else:
+        verdict, label, rationale = (
+            "inconclusive",
+            None,
+            (
+                "Judge did not provide a decisive label and the F1 change was material or "
+                "both answers remained correct."
+            ),
+        )
+    return DeleteEffectAssessment(
+        verdict,
+        label,
+        rationale,
+        baseline_correct,
+        deletion_correct,
+        float(baseline_f1),
+        float(deletion_f1),
+        float(delta),
+    )
 
 
 @dataclass(frozen=True)

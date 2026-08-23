@@ -109,7 +109,7 @@ def test_store_versions_rules_and_mirrors_validation(tmp_path):
         task_id="q-1",
         participant_memory_ids=("M1", "M2", "M3"),
         context_hash="context",
-        supported=True,
+        verdict="supported",
         metric_changes={"judge_accuracy": 1.0},
         reader_cache_keys=("reader",),
         judge_cache_keys=("judge",),
@@ -127,6 +127,34 @@ def test_store_versions_rules_and_mirrors_validation(tmp_path):
         "rule_version_appended",
         "validation_evidence_appended",
     ]
+
+
+def test_inconclusive_validation_is_recorded_without_changing_rule_counts(tmp_path):
+    store = UsageRuleStore(tmp_path / "rules")
+    tentative = _rule(status="tentative")
+    store.append_rule(tentative)
+    evidence = ValidationEvidence(
+        validation_id="v-inconclusive",
+        validation_type="combination",
+        task_id="q-2",
+        participant_memory_ids=("M1", "M2", "M3"),
+        context_hash="context",
+        verdict="inconclusive",
+        metric_changes={"f1_delta": 0.2},
+        reader_cache_keys=("reader",),
+        judge_cache_keys=("judge",),
+        rationale="Judge and F1 did not provide a decisive result.",
+    )
+
+    result = RuleConsolidator(store).consolidate(
+        (tentative,), task_id="q-2", evidence=(evidence,)
+    )
+
+    revised = result.written_rules[0]
+    assert revised.status == "tentative"
+    assert revised.support_count == 1
+    assert revised.contradiction_count == 0
+    assert revised.validation_ids == ("v-inconclusive",)
 
 
 def test_store_enforces_active_rule_limit(tmp_path):

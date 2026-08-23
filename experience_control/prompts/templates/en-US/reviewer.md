@@ -18,6 +18,6 @@
 ## Task outcome
 {outcome}
 
-Review the entire set once. A proposed rule must be tentative and must not copy the complete question, reference answer, or Reader answer.
+Review the entire set once. Topical relevance, selection, or citation alone is not evidence of an effect. If the task trajectory and outcome cannot establish an attribution, mark its evidence as insufficient while still assigning the required three-way label. A proposed rule must be tentative and must not copy the complete question, reference answer, or Reader answer.
 
 {review_output_format}

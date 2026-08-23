@@ -1,4 +1,5 @@
 from experience_control.audit.derived_labels import (
+    assess_delete_effect,
     contribution_agreement,
     derive_delete_label,
     pair_is_complementary,
@@ -57,6 +58,38 @@ def test_derived_audit_labels_and_pair_complementarity():
     assert derive_delete_label(1.0, 1.0) == "无明显作用"
     assert pair_is_complementary(0.0, 0.0, 1.0)
     assert not pair_is_complementary(1.0, 0.0, 1.0)
+
+
+def test_revised_delete_effect_uses_judge_flips_and_tri_state_coverage():
+    helpful = assess_delete_effect(
+        baseline_correct=True,
+        baseline_f1=1.0,
+        deletion_correct=False,
+        deletion_f1=0.4,
+    )
+    misleading = assess_delete_effect(
+        baseline_correct=False,
+        baseline_f1=0.1,
+        deletion_correct=True,
+        deletion_f1=0.8,
+    )
+    no_effect = assess_delete_effect(
+        baseline_correct=False,
+        baseline_f1=0.20,
+        deletion_correct=False,
+        deletion_f1=0.21,
+    )
+    uncertain = assess_delete_effect(
+        baseline_correct=False,
+        baseline_f1=0.20,
+        deletion_correct=False,
+        deletion_f1=0.40,
+    )
+
+    assert (helpful.verdict, helpful.label) == ("supported", "helpful")
+    assert (misleading.verdict, misleading.label) == ("supported", "misleading")
+    assert (no_effect.verdict, no_effect.label) == ("supported", "no clear effect")
+    assert (uncertain.verdict, uncertain.label) == ("inconclusive", None)
 
 
 def test_contribution_agreement_compares_with_majority_and_random_baselines():

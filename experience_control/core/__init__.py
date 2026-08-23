@@ -22,6 +22,7 @@ from experience_control.core.usage_rules import (
     SetSelectionResult,
     SetVerificationResult,
     ValidationEvidence,
+    ValidationVerdict,
 )
 from experience_control.core.task_brief import build_task_brief
 from experience_control.core.config import SelectionConfig
@@ -55,6 +56,7 @@ __all__ = [
     "SetSelectionResult",
     "SetVerificationResult",
     "ValidationEvidence",
+    "ValidationVerdict",
     "ExperienceControlPipeline",
     "SelectionConfig",
     "SelectionPipelineResult",

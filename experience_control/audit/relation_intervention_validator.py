@@ -197,7 +197,7 @@ class RelationInterventionValidator:
             task_id=task_id,
             participant_memory_ids=plan.participant_memory_ids,
             context_hash=context.context_hash(),
-            supported=supported,
+            verdict="supported" if supported else "contradicted",
             metric_changes=changes,
             reader_cache_keys=tuple(reader_cache_keys),
             judge_cache_keys=tuple(judge_cache_keys),

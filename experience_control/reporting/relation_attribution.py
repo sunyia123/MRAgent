@@ -18,6 +18,12 @@ def _rate(values: Sequence[bool]) -> str:
     return "—" if not values else f"{sum(values) / len(values):.4f}"
 
 
+def _verdict(value: Mapping[str, Any]) -> str:
+    if value.get("verdict") in {"supported", "contradicted", "inconclusive"}:
+        return str(value["verdict"])
+    return "supported" if value.get("supported") else "contradicted"
+
+
 def _member_truth(row: Mapping[str, Any]) -> dict[str, str]:
     threshold = float(
         row.get("config", {}).get("config", {}).get("effect_threshold", 0.01)
@@ -203,7 +209,9 @@ def write_relation_attribution_report(
                 "replacement",
                 "conflicting",
             }:
-                relation_support[str(relation_type)].append(bool(item["supported"]))
+                verdict = _verdict(item)
+                if verdict != "inconclusive":
+                    relation_support[str(relation_type)].append(verdict == "supported")
     reviewer_cache = [
         bool(cache["cached"])
         for row in rows
@@ -244,12 +252,12 @@ def write_relation_attribution_report(
     supported_cases = [
         str(row["task_id"])
         for row in rows
-        if any(item.get("supported") for item in row.get("validation_evidence", ()))
+        if any(_verdict(item) == "supported" for item in row.get("validation_evidence", ()))
     ]
     unsupported_cases = [
         str(row["task_id"])
         for row in rows
-        if any(not item.get("supported") for item in row.get("validation_evidence", ()))
+        if any(_verdict(item) == "contradicted" for item in row.get("validation_evidence", ()))
     ]
     failure_types = Counter(str(item.get("error_type", "unknown")) for item in failures)
     config = rows[0]["config"]
@@ -310,8 +318,9 @@ def write_relation_attribution_report(
             "| 指标 | 累计值 |",
             "|---|---:|",
             f"| 受控重放证据数 | {len(evidence)} |",
-            f"| 总体支持率 | {_rate([bool(item['supported']) for item in evidence])} |",
-            f"| 多成员关系支持率 | {_rate([bool(item['supported']) for item in relation_evidence])} |",
+            f"| 可判定覆盖率 | {sum(_verdict(item) != 'inconclusive' for item in evidence) / len(evidence):.4f} |" if evidence else "| 可判定覆盖率 | — |",
+            f"| 总体支持率 | {_rate([_verdict(item) == 'supported' for item in evidence if _verdict(item) != 'inconclusive'])} |",
+            f"| 多成员关系支持率 | {_rate([_verdict(item) == 'supported' for item in relation_evidence if _verdict(item) != 'inconclusive'])} |",
             f"| 临时规则含验证证据的任务 | {sum(bool(row['rule_update']['validation_ids']) for row in rows)} |",
             f"| 升级为已验证规则 | {sum(any(rule['status'] == 'validated' for rule in row['rule_update']['written_rules']) for row in rows)} |",
             "",

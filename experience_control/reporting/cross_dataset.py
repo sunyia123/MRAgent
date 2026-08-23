@@ -9,6 +9,12 @@ from experience_control.reporting.contextual_longmemeval import _atomic_markdown
 from experiments.scientific_common import jsonl_rows
 
 
+def _verdict(value: Mapping[str, Any]) -> str:
+    if value.get("verdict") in {"supported", "contradicted", "inconclusive"}:
+        return str(value["verdict"])
+    return "supported" if value.get("supported") else "contradicted"
+
+
 def _accuracy(rows, condition):
     return mean(bool(row["methods"][condition]["judge"]["correct"]) for row in rows)
 
@@ -96,9 +102,10 @@ def write_cross_dataset_report(
             raise ValueError(f"{name} rows mix configurations")
         configs.append((name, next(iter(hashes)), rows[0]["config"]))
     support = [
-        bool(item["supported"])
+        _verdict(item) == "supported"
         for row in attribution
         for item in row.get("validation_evidence", ())
+        if _verdict(item) != "inconclusive"
     ]
     conditional_deltas = []
     selective_deltas = []
@@ -140,7 +147,7 @@ def write_cross_dataset_report(
         str(row["task_id"])
         for row in attribution
         if any(
-            not item.get("supported")
+            _verdict(item) == "contradicted"
             for item in row.get("validation_evidence", ())
         )
     ]

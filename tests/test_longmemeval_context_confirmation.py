@@ -78,14 +78,19 @@ def test_member_reviewer_has_only_member_labels_without_rules_or_relations():
     assert "propose usage rules" in prompt
     response = """## Memory M1
 Label: helpful
+Evidence sufficient: yes
+Confidence: 0.9
 Rationale: supplied the cited fact
 
 ## Memory M2
 Label: no clear effect
+Evidence sufficient: no
+Confidence: 0.4
 Rationale: was not used in the Reader trajectory
 """
     items = parse_member_contribution_review(response, ("M1", "M2"))
     assert [item.label for item in items] == ["helpful", "no clear effect"]
+    assert [item.evidence_sufficient for item in items] == [True, False]
 
 
 def test_deletion_effect_labels_use_judge_then_f1_change():
@@ -180,10 +185,14 @@ def test_member_attribution_runs_one_review_and_each_deletion_offline(
     }
     review_response = """## Memory M1
 Label: no clear effect
+Evidence sufficient: no
+Confidence: 0.5
 Rationale: no demonstrated effect
 
 ## Memory M2
 Label: no clear effect
+Evidence sufficient: no
+Confidence: 0.5
 Rationale: no demonstrated effect
 """
     models = {

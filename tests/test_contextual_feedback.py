@@ -229,7 +229,7 @@ def test_rule_update_requires_local_validation_before_validated_status(tmp_path)
         "q1",
         ("M1", "M2"),
         _context().context_hash(),
-        True,
+        "supported",
         {"judge_delta": 1.0},
         ("reader",),
         ("judge",),
@@ -274,6 +274,7 @@ def test_intervention_validator_builds_sparse_plans_and_scores_effects():
         reader_cache_keys=("r1",),
         judge_cache_keys=("j1",),
     )
+    assert evidence.verdict == "supported"
     assert evidence.supported is True
     assert any(plan.validation_type == "addition" for plan in plans)
     assert len({plan.plan_id for plan in plans}) == len(plans)

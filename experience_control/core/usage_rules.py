@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any, Literal, Mapping, Sequence, cast
 
 from experience_control.core.context import Scalar
@@ -10,6 +10,7 @@ from experience_control.core.context import Scalar
 
 RuleAction = Literal["combine", "prefer", "replace", "avoid", "downweight"]
 RuleStatus = Literal["tentative", "validated", "retired"]
+ValidationVerdict = Literal["supported", "contradicted", "inconclusive"]
 ParticipantRole = Literal[
     "member", "preferred", "replaced", "alternative", "target"
 ]
@@ -342,10 +343,28 @@ class ValidationEvidence:
     task_id: str
     participant_memory_ids: tuple[str, ...]
     context_hash: str
-    supported: bool
+    verdict: ValidationVerdict
     metric_changes: Mapping[str, float]
     reader_cache_keys: tuple[str, ...]
     judge_cache_keys: tuple[str, ...]
+    judge_before: bool | None = None
+    judge_after: bool | None = None
+    f1_before: float | None = None
+    f1_after: float | None = None
+    evidence_hit_before: float | None = None
+    evidence_hit_after: float | None = None
+    rationale: str = ""
+    context_state: Mapping[str, object] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.verdict not in {"supported", "contradicted", "inconclusive"}:
+            raise ValueError(f"unsupported validation verdict: {self.verdict}")
+
+    @property
+    def supported(self) -> bool | None:
+        if self.verdict == "inconclusive":
+            return None
+        return self.verdict == "supported"
 
     def canonical_dict(self) -> dict[str, object]:
         return {
@@ -388,6 +407,7 @@ __all__ = [
     "RuleParticipant",
     "RuleText",
     "RuleUpdateResult",
+    "ValidationVerdict",
     "SetContributionReview",
     "SetSelectionResult",
     "SetVerificationResult",

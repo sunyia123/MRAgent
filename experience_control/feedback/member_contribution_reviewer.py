@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 from typing import Sequence
 
+from experience_control.core.context import ContextState
 from experience_control.core.models import MemoryBundle, ReaderResult, TaskBrief
 from experience_control.rendering.memory_card import render_memory_card
 from experience_control.selection.common import (
@@ -12,7 +13,7 @@ from experience_control.selection.common import (
 )
 
 
-PROMPT_VERSION = "longmemeval-member-contribution-reviewer-v1"
+PROMPT_VERSION = "longmemeval-member-contribution-reviewer-v2"
 LABELS = {"helpful", "no clear effect", "misleading"}
 _HEADER = re.compile(r"^##\s+Memory\s+(\S+)\s*$", re.MULTILINE)
 
@@ -22,6 +23,8 @@ class MemberContributionItem:
     memory_id: str
     label: str
     rationale: str
+    evidence_sufficient: bool = True
+    confidence: float = 0.5
 
 
 @dataclass(frozen=True)
@@ -42,6 +45,8 @@ class MemberContributionReview:
                     "memory_id": item.memory_id,
                     "label": item.label,
                     "rationale": item.rationale,
+                    "evidence_sufficient": item.evidence_sufficient,
+                    "confidence": item.confidence,
                 }
                 for item in self.items
             ],
@@ -64,11 +69,36 @@ def parse_member_contribution_review(
         rationale_match = re.search(
             r"^Rationale:\s*(.+?)\s*$", block, re.MULTILINE | re.DOTALL
         )
+        sufficient_match = re.search(
+            r"^Evidence sufficient:\s*(yes|no)\s*$",
+            block,
+            re.MULTILINE | re.IGNORECASE,
+        )
+        confidence_match = re.search(
+            r"^Confidence:\s*(0(?:\.\d+)?|1(?:\.0+)?)\s*$",
+            block,
+            re.MULTILINE,
+        )
         label = label_match.group(1).strip().casefold() if label_match else ""
         rationale = rationale_match.group(1).strip() if rationale_match else ""
-        if label not in LABELS or not rationale:
+        sufficient = (
+            sufficient_match.group(1).casefold() == "yes"
+            if sufficient_match
+            else None
+        )
+        confidence = float(confidence_match.group(1)) if confidence_match else None
+        if (
+            label not in LABELS
+            or not rationale
+            or sufficient is None
+            or confidence is None
+        ):
             raise MarkdownParseError(f"invalid contribution review for {header.group(1)}")
-        items.append(MemberContributionItem(header.group(1), label, rationale))
+        items.append(
+            MemberContributionItem(
+                header.group(1), label, rationale, sufficient, confidence
+            )
+        )
     expected = tuple(expected_memory_ids)
     actual = tuple(item.memory_id for item in items)
     if len(set(actual)) != len(actual) or set(actual) != set(expected):
@@ -91,6 +121,7 @@ class MemberContributionReviewer:
         reader_result: ReaderResult,
         *,
         result_correct: bool,
+        context_state: ContextState | None = None,
     ) -> list[dict[str, str]]:
         if not bundles:
             raise ValueError("member contribution review requires a non-empty final set")
@@ -102,9 +133,29 @@ class MemberContributionReviewer:
             )
             for bundle in bundles
         )
+        context = (
+            "Not provided."
+            if context_state is None
+            else "\n".join(
+                (
+                    f"Task intent: {context_state.task_intent}",
+                    f"Target entities: {', '.join(context_state.target_entities) or 'None'}",
+                    f"Temporal anchor: {context_state.temporal_anchor or 'None'}",
+                    "Constraints: "
+                    + "; ".join(
+                        f"{key}={value}"
+                        for key, value in context_state.constraints.items()
+                    ),
+                )
+            )
+        )
         prompt = f"""# Current task
 
 {task.raw_question}
+
+# Task-environment context
+
+{context}
 
 # Final experience set
 
@@ -125,12 +176,19 @@ Assess each selected experience exactly once using only its role in the complete
 - no clear effect: the trajectory does not show a material positive or negative effect.
 - misleading: the experience supplied information that pushed the answer in a wrong direction.
 
+Topical relevance, selection, or citation alone is not evidence of an effect. When the
+trajectory and outcome cannot establish a member's effect, mark Evidence sufficient: no,
+but still provide the best of the three required labels. A wrong task result alone does not
+show which member caused the error.
+
 Do not answer the task, infer relationships between experiences, propose usage rules, or predict deletion results.
 
 # Fixed output format
 
 ## Memory M-ID
 Label: helpful | no clear effect | misleading
+Evidence sufficient: yes | no
+Confidence: decimal from 0 to 1
 Rationale: one concise trajectory-grounded explanation
 """
         system = (
@@ -149,12 +207,14 @@ Rationale: one concise trajectory-grounded explanation
         reader_result: ReaderResult,
         *,
         result_correct: bool,
+        context_state: ContextState | None = None,
     ) -> MemberContributionReview:
         messages = self.render_messages(
             task,
             bundles,
             reader_result,
             result_correct=result_correct,
+            context_state=context_state,
         )
         expected = tuple(bundle.memory_id for bundle in bundles)
         parsed = call_markdown_with_parse_retries(
@@ -168,7 +228,8 @@ Rationale: one concise trajectory-grounded explanation
                 f"The previous response could not be parsed: {error}\n"
                 "Return one fixed section for each of these selected memory IDs, "
                 f"including unreferenced memories: {', '.join(expected)}. "
-                "Do not omit any listed ID and do not add other sections."
+                "Each section must include Label, Evidence sufficient, Confidence, "
+                "and Rationale. Do not omit any listed ID and do not add other sections."
             ),
         )
         return MemberContributionReview(
