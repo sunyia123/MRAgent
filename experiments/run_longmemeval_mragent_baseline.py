@@ -135,6 +135,11 @@ def _support_bundles(
 def _configure_runtime(turn_policy: str) -> None:
     _configure_siliconflow()
     key = os.environ["OPENAI_COMPATIBLE_API_KEY"]
+    from llm import embeddings
+
+    os.environ["OPENAI_API_KEY"] = key
+    embeddings.EMBED_API_KEY = key
+    embeddings.EMBED_BASE_URL = "https://api.siliconflow.cn/v1"
     config.OPENROUTER_URL = "https://api.siliconflow.cn/v1"
     config.API_KEY = key
     config.dataset = config.DATASET = "LM"

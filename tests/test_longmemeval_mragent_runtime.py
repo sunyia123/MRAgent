@@ -23,6 +23,21 @@ def test_formal_mragent_runtime_applies_non_thinking_mode(monkeypatch):
     assert config.LM_TURN_POLICY == "full"
 
 
+def test_formal_mragent_runtime_rebinds_imported_embedding_provider(monkeypatch):
+    from llm import embeddings
+
+    monkeypatch.setattr(baseline_module, "_configure_siliconflow", lambda: None)
+    monkeypatch.setenv("OPENAI_COMPATIBLE_API_KEY", "test-key")
+    monkeypatch.setattr(embeddings, "EMBED_API_KEY", None)
+    monkeypatch.setattr(embeddings, "EMBED_BASE_URL", "https://old.invalid/v1")
+
+    _configure_runtime("upstream_user_only")
+
+    assert embeddings.EMBED_API_KEY == "test-key"
+    assert embeddings.EMBED_BASE_URL == "https://api.siliconflow.cn/v1"
+    assert baseline_module.os.environ["OPENAI_API_KEY"] == "test-key"
+
+
 def test_consecutive_api_failure_counter_resets_after_success(tmp_path):
     usage = tmp_path / "usage.jsonl"
     usage.write_text(
