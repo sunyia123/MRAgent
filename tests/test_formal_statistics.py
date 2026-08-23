@@ -4,6 +4,10 @@ from experience_control.reporting.formal_statistics import (
     paired_bootstrap_interval,
     pareto_frontier,
 )
+from experience_control.reporting.contextual_longmemeval import (
+    _evidence_count_table,
+    _paired_interval_table,
+)
 
 
 def test_paired_bootstrap_is_deterministic_and_uses_left_minus_right():
@@ -45,3 +49,28 @@ def test_pareto_frontier_excludes_more_expensive_lower_quality_points():
             ("accurate", 300.0, 0.9),
         )
     ) == ("cheap", "balanced", "accurate")
+
+
+def test_formal_longmemeval_tables_use_evidence_count_and_paired_rows():
+    methods = {
+        method: {
+            "judge": {"correct": method != "hybrid_top4"},
+            "metrics": {"answer_f1": 1.0 if method != "hybrid_top4" else 0.0},
+        }
+        for method in (
+            "contextual_set", "hybrid_top4", "relation_blind_batch",
+            "contextual_verified", "equal_call_relation_blind",
+        )
+    }
+    rows = [
+        {
+            "candidate_diagnostic": {
+                "reference_turn_ids": ["D1:1", "D2:1", "D3:1"]
+            },
+            "methods": methods,
+        }
+    ]
+
+    assert any("3+" in line for line in _evidence_count_table(rows))
+    intervals = _paired_interval_table(rows)
+    assert any("Context − Top-4" in line and "1.0000" in line for line in intervals)
