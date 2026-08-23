@@ -22,6 +22,7 @@ from experience_control.reader import ContentCachedReader, FixedReader
 from experience_control.reporting.contextual_longmemeval import (
     write_longmemeval_contextual_report,
 )
+from experience_control.reporting.change_log import record_change
 from experience_control.reporting.task_artifacts import (
     atomic_json,
     write_task_artifacts,
@@ -38,7 +39,7 @@ from experience_control.retrieval.token_chunker import (
     PREPROCESSING_VERSION,
     TokenChunker,
 )
-from experience_control.rules import MATCHER_VERSION, UsageRuleStore
+from experience_control.rules import MATCHER_VERSION, RuleMatcher, UsageRuleStore
 from experience_control.selection.contextual_set_selector import (
     PROMPT_VERSION as SELECTOR_PROMPT_VERSION,
     ContextualSetSelector,
@@ -355,6 +356,7 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
         pipeline = ContextualSelectionPipeline(
             selector,
             verifier,
+            matcher=RuleMatcher(max_matches=self.config.max_matched_rules),
             candidate_k=self.config.candidate_k,
             max_relation_expansion_candidates=self.config.max_relation_expansion_candidates,
         )
@@ -733,6 +735,13 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
                 )
                 failures.append((task.task_id, *signature))
                 if repeated_count >= 2:
+                    record_change(
+                        ROOT / "reports" / "live" / "change_log.md",
+                        event_type="systemic_failure",
+                        commit=self.commit,
+                        config_hash=self.config_hash,
+                        detail=f"LongMemEval stopped after repeated {signature[0]} at {task.task_id}",
+                    )
                     break
         complete_count = len(complete) + completed_now
         final_status = (
@@ -866,6 +875,13 @@ def freeze_completed_development(commit: str, config: ContextualLongMemEvalConfi
     if path.exists() and json.loads(path.read_text(encoding="utf-8")) != value:
         raise FileExistsError("refusing to overwrite a different frozen configuration")
     atomic_json(path, value)
+    record_change(
+        ROOT / "reports" / "live" / "change_log.md",
+        event_type="configuration_frozen",
+        commit=commit,
+        config_hash=str(value["config_hash"]),
+        detail="LongMemEval development configuration frozen after 60 complete tasks",
+    )
     return path
 
 
@@ -916,6 +932,13 @@ def run_cli(
         config=config,
         mragent_baseline_loader=baseline,
         report_path=None,
+    )
+    record_change(
+        ROOT / "reports" / "live" / "change_log.md",
+        event_type="formal_run_commit",
+        commit=commit,
+        config_hash=runner.config_hash,
+        detail=f"LongMemEval {split} formal entry selected",
     )
     return runner.run(limit=limit)
 

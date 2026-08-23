@@ -36,6 +36,7 @@ from experience_control.reader import ContentCachedReader, FixedReader
 from experience_control.reporting.relation_attribution import (
     write_relation_attribution_report,
 )
+from experience_control.reporting.change_log import record_change
 from experience_control.reporting.task_artifacts import (
     atomic_json,
     safe_task_name,
@@ -102,6 +103,49 @@ def _messages_markdown(messages: Sequence[Mapping[str, str]]) -> str:
         f"## {message['role'].title()}\n\n{message['content']}"
         for message in messages
     )
+
+
+_FORMAL_REQUIRED_ARTIFACTS = {
+    "matched_rules.json": "matched_rules.json",
+    "methods/contextual_verified/selector_prompt.md": "selector_prompt.md",
+    "methods/contextual_verified/selector_response.md": "selector_response.md",
+    "methods/contextual_verified/selection_result.json": "selection_result.json",
+    "methods/contextual_verified/final_set.json": "final_set.json",
+    "methods/contextual_verified/reader_prompt.md": "reader_prompt.md",
+    "methods/contextual_verified/reader_response.md": "reader_response.md",
+    "methods/contextual_verified/reader_result.json": "reader_result.json",
+    "methods/contextual_verified/judge_prompt.md": "judge_prompt.md",
+    "methods/contextual_verified/judge_response.md": "judge_response.md",
+    "methods/contextual_verified/judge_result.json": "judge_result.json",
+}
+_FORMAL_OPTIONAL_ARTIFACTS = {
+    "methods/contextual_verified/verifier_prompt.md": "verifier_prompt.md",
+    "methods/contextual_verified/verifier_response.md": "verifier_response.md",
+}
+
+
+def load_formal_task_artifacts(task_root: Path) -> dict[str, object]:
+    artifacts: dict[str, object] = {}
+    for source, target in _FORMAL_REQUIRED_ARTIFACTS.items():
+        path = task_root / source
+        if not path.is_file():
+            raise FileNotFoundError(f"missing formal source artifact: {path}")
+        artifacts[target] = (
+            path.read_text(encoding="utf-8")
+            if path.suffix == ".md"
+            else json.loads(path.read_text(encoding="utf-8"))
+        )
+    optional = {
+        target: task_root / source
+        for source, target in _FORMAL_OPTIONAL_ARTIFACTS.items()
+    }
+    present = {target for target, path in optional.items() if path.is_file()}
+    if present and present != set(optional):
+        raise FileNotFoundError("formal verifier prompt and response must exist together")
+    for target, path in optional.items():
+        if path.is_file():
+            artifacts[target] = path.read_text(encoding="utf-8")
+    return artifacts
 
 
 @dataclass(frozen=True)
@@ -471,6 +515,12 @@ class RelationAttributionRunner:
     def _run_task(self, task_id: str) -> dict[str, Any]:
         started = perf_counter()
         usage_before = len(self.usage.records())
+        source_task_root = (
+            scientific_output_root(self.commit, "test440")
+            / "tasks"
+            / safe_task_name(task_id)
+        )
+        load_formal_task_artifacts(source_task_root)
         formal = self.formal_rows[task_id]
         task = self.online_tasks[task_id]
         context = ContextBuilder(LongMemEvalContextAdapter()).build(task)
@@ -675,6 +725,11 @@ class RelationAttributionRunner:
         }
 
     def _task_artifacts(self, row: Mapping[str, Any]) -> Mapping[str, object]:
+        source_task_root = (
+            scientific_output_root(self.commit, "test440")
+            / "tasks"
+            / safe_task_name(str(row["task_id"]))
+        )
         artifacts: dict[str, object] = {
             "context.json": row["context"],
             "context_rendered.md": row["context_rendered"],
@@ -699,6 +754,7 @@ class RelationAttributionRunner:
                 "task_id": row["task_id"],
             },
         }
+        artifacts.update(load_formal_task_artifacts(source_task_root))
         if row.get("reviewer_prompt"):
             artifacts["reviewer_prompt.md"] = row["reviewer_prompt"]
             artifacts["reviewer_response.md"] = row["review"]["raw_markdown"]
@@ -790,6 +846,13 @@ class RelationAttributionRunner:
                 append_jsonl(self.output_root / "failures.jsonl", failure)
                 failures.append(failure)
                 if repeated_count >= 2:
+                    record_change(
+                        ROOT / "reports" / "live" / "change_log.md",
+                        event_type="systemic_failure",
+                        commit=self.commit,
+                        config_hash=self.config_hash,
+                        detail=f"Attribution stopped after repeated {signature[0]} at {task_id}",
+                    )
                     break
         if failures:
             raise RuntimeError("relation attribution has isolated failures")
@@ -838,6 +901,13 @@ def run_cli(*, limit: int | None = None, allow_attribution: bool = False) -> int
         evaluation_loader=evaluation_loader,
         output_root=relation_attribution_output_root(commit),
         model_factory=_real_model_factory(),
+    )
+    record_change(
+        ROOT / "reports" / "live" / "change_log.md",
+        event_type="formal_run_commit",
+        commit=commit,
+        config_hash=runner.config_hash,
+        detail="LongMemEval attribution formal entry selected",
     )
     return runner.run(limit=limit)
 

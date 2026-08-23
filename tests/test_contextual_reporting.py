@@ -1,5 +1,6 @@
 import json
 
+from experience_control.reporting.change_log import record_change
 from experience_control.reporting.cross_dataset import write_cross_dataset_report
 
 
@@ -13,6 +14,31 @@ def _write_rows(path, rows):
 
 def _method(correct=True):
     return {"judge": {"correct": correct}}
+
+
+def test_change_log_is_atomic_and_deduplicates_identical_events(tmp_path):
+    report = tmp_path / "live" / "change_log.md"
+    kwargs = {
+        "event_type": "formal_run_commit",
+        "commit": "a" * 40,
+        "config_hash": "config",
+        "detail": "LongMemEval development formal entry selected",
+    }
+
+    record_change(report, **kwargs)
+    record_change(report, **kwargs)
+    record_change(
+        report,
+        event_type="configuration_frozen",
+        commit="a" * 40,
+        config_hash="config",
+        detail="LongMemEval development configuration frozen",
+    )
+
+    text = report.read_text(encoding="utf-8")
+    assert text.startswith("# 科研运行变更记录")
+    assert text.count("<!-- change:") == 2
+    assert text.count("formal_run_commit") == 1
 
 
 def test_cross_dataset_report_contains_required_research_metadata(tmp_path):

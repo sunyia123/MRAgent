@@ -27,6 +27,7 @@ from experiments.run_locomo_conditional_rules import (
 from experiments.run_relation_attribution import (
     AttributionConfig,
     RelationAttributionRunner,
+    load_formal_task_artifacts,
     run_cli as run_attribution,
 )
 from experiments.scientific_common import ROOT, relation_attribution_output_root
@@ -249,7 +250,36 @@ def test_attribution_loads_reference_answer_only_after_online_readers(
     assert results["without_context"]["judge"]["correct"] is True
 
 
-def test_relation_attribution_stops_after_two_identical_system_failures(tmp_path):
+def test_attribution_requires_and_copies_the_formal_task_artifact_contract(
+    tmp_path,
+):
+    task_root = tmp_path / "formal-task"
+    for source in attribution_module._FORMAL_REQUIRED_ARTIFACTS:
+        path = task_root / source
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            "prompt" if path.suffix == ".md" else "{}",
+            encoding="utf-8",
+        )
+
+    artifacts = load_formal_task_artifacts(task_root)
+
+    assert set(artifacts) == set(
+        attribution_module._FORMAL_REQUIRED_ARTIFACTS.values()
+    )
+    assert artifacts["selector_prompt.md"] == "prompt"
+    assert artifacts["selection_result.json"] == {}
+
+    verifier = task_root / "methods/contextual_verified/verifier_prompt.md"
+    verifier.write_text("prompt", encoding="utf-8")
+    with pytest.raises(FileNotFoundError, match="must exist together"):
+        load_formal_task_artifacts(task_root)
+
+
+def test_relation_attribution_stops_after_two_identical_system_failures(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(attribution_module, "record_change", lambda *args, **kwargs: None)
     runner = object.__new__(RelationAttributionRunner)
     runner.output_root = tmp_path / "attribution"
     runner.config_hash = "config"
@@ -268,7 +298,11 @@ def test_relation_attribution_stops_after_two_identical_system_failures(tmp_path
     assert calls == ["q1", "q2"]
 
 
-def test_locomo_stops_after_two_identical_system_failures(tmp_path):
+def test_locomo_stops_after_two_identical_system_failures(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "experiments.run_locomo_conditional_rules.record_change",
+        lambda *args, **kwargs: None,
+    )
     runner = object.__new__(LoCoMoConditionalRuleRunner)
     runner.output_root = tmp_path / "locomo"
     runner.config_hash = "config"

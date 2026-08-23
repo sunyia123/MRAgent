@@ -2,8 +2,10 @@ from pathlib import Path
 
 import pytest
 
+import experiments.run_longmemeval_contextual_set as contextual_module
 from experience_control.core.context import ContextState
 from experience_control.core.models import CandidatePool, MemoryBundle, OnlineTask
+from experience_control.rules import RuleMatcher
 from experiments.ablation_registry import LONGMEMEVAL_CONDITIONS
 from experiments.run_longmemeval_contextual_set import (
     ContextualLongMemEvalConfig,
@@ -115,7 +117,14 @@ Rationale: irrelevant
 READER = "Answer: May\nUsed experience IDs: M1\nRationale: the set supports May."
 
 
-def test_formal_method_paths_reuse_one_contextual_selection(tmp_path):
+def test_formal_method_paths_reuse_one_contextual_selection(tmp_path, monkeypatch):
+    matcher_limits = []
+
+    def build_matcher(*, max_matches):
+        matcher_limits.append(max_matches)
+        return RuleMatcher(max_matches=max_matches)
+
+    monkeypatch.setattr(contextual_module, "RuleMatcher", build_matcher)
     models = {
         "contextual_selector": SequenceModel([SELECTION]),
         "contextual_verifier": SequenceModel([VERIFICATION]),
@@ -128,7 +137,7 @@ def test_formal_method_paths_reuse_one_contextual_selection(tmp_path):
         return models[role]
 
     task = _task()
-    config = ContextualLongMemEvalConfig(candidate_k=3)
+    config = ContextualLongMemEvalConfig(candidate_k=3, max_matched_rules=3)
     runner = ContextualLongMemEvalRunner(
         manifest={"ids": ["q1"], "split": "development"},
         commit="a" * 40,
@@ -161,6 +170,7 @@ def test_formal_method_paths_reuse_one_contextual_selection(tmp_path):
         "equal_call_relation_blind",
     }
     assert len(models["contextual_selector"].calls) == 1
+    assert matcher_limits == [3]
     assert len(models["contextual_verifier"].calls) == 1
     assert len(models["relation_blind_verifier"].calls) == 1
     assert trace["l5"].trigger_reasons == trace["l6"].trigger_reasons
