@@ -60,6 +60,13 @@ class RawTurnMemoryBackend:
                             "sidecar_version": snapshot.version if snapshot else 0,
                             "priority_delta": snapshot.priority_delta if snapshot else 0,
                         },
+                        experience_context={
+                            "temporal_anchor": None
+                            if timestamp is None
+                            else str(timestamp),
+                            "role": role,
+                            "conversation_id": task.conversation_id,
+                        },
                     )
                 )
         return tuple(bundles)

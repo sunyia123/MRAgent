@@ -50,6 +50,9 @@ class MemoryBundle:
     usage_notes: tuple[str, ...] = ()
     relations: tuple[MemoryRelation, ...] = ()
     metadata: Mapping[str, Any] = field(default_factory=dict)
+    experience_context: Mapping[str, str | int | float | bool | None] = field(
+        default_factory=dict
+    )
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -73,6 +76,7 @@ class MemoryBundle:
                 MemoryRelation(**relation) for relation in value.get("relations", ())
             ),
             metadata=dict(value.get("metadata", {})),
+            experience_context=dict(value.get("experience_context", {})),
         )
 
 
