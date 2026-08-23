@@ -38,6 +38,22 @@ PROTOCOL = "longmemeval-independent-mragent-v1"
 TURN_POLICIES = ("upstream_user_only", "full")
 
 
+class _SiliconFlowLLM(LLM):
+    """Bind upstream calls whose default model was captured at import time."""
+
+    def chat_text(self, **kwargs):
+        kwargs.setdefault("model", MODEL_ID)
+        return super().chat_text(**kwargs)
+
+    def chat_markdown(self, messages, **kwargs):
+        kwargs.setdefault("model", MODEL_ID)
+        return super().chat_markdown(messages, **kwargs)
+
+    def chat_with_tools_once(self, **kwargs):
+        kwargs.setdefault("model", MODEL_ID)
+        return super().chat_with_tools_once(**kwargs)
+
+
 def _ensure_inputs(split: str, manifest: Mapping[str, Any]) -> Path:
     root = scientific_input_root(manifest, split)
     required = (root / "online.json", root / "evaluation.json", root / "metadata.json")
@@ -143,7 +159,7 @@ def _task_result(
     embedding_path = task_root / "embedding.pkl"
     task_root.mkdir(parents=True, exist_ok=True)
     expected = len(sample)
-    llm = LLM(
+    llm = _SiliconFlowLLM(
         usage_log_path=str(usage_path),
         usage_role="mragent_rewrite",
         usage_task_id=str(task["task_id"]),

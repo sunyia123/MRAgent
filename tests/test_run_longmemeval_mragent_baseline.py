@@ -2,11 +2,14 @@ import pytest
 
 from experience_control.core.models import MemoryBundle
 from experiments.run_longmemeval_mragent_baseline import (
+    MODEL_ID,
+    _SiliconFlowLLM,
     _configure_runtime,
     _support_bundles,
     _visible_task,
     run,
 )
+from llm.controller import LLM
 
 
 def _task():
@@ -87,3 +90,22 @@ def test_runtime_rebinds_the_already_imported_config_endpoint(monkeypatch):
 
     assert config.OPENROUTER_URL == "https://api.siliconflow.cn/v1"
     assert config.API_KEY == "test-key"
+
+
+def test_upstream_llm_calls_are_bound_to_the_formal_model(monkeypatch):
+    llm = object.__new__(_SiliconFlowLLM)
+    monkeypatch.setattr(
+        LLM, "chat_text", lambda self, **kwargs: kwargs["model"]
+    )
+    monkeypatch.setattr(
+        LLM,
+        "chat_markdown",
+        lambda self, messages, **kwargs: kwargs["model"],
+    )
+    monkeypatch.setattr(
+        LLM, "chat_with_tools_once", lambda self, **kwargs: kwargs["model"]
+    )
+
+    assert llm.chat_text(messages=[]) == MODEL_ID
+    assert llm.chat_markdown([]) == MODEL_ID
+    assert llm.chat_with_tools_once() == MODEL_ID
