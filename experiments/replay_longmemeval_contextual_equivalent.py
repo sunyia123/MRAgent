@@ -226,7 +226,7 @@ def _copy_task_artifacts(
             shutil.copy2(source, target)
 
 
-def replay(source_commit: str) -> dict[str, int]:
+def replay(source_commit: str, *, split: str = "development") -> dict[str, int]:
     target_commit = git_commit(require_clean=True)
     if source_commit == target_commit:
         raise ValueError("source and target commits must differ")
@@ -235,7 +235,7 @@ def replay(source_commit: str) -> dict[str, int]:
     if unexpected:
         raise ValueError(f"repair commit changes experiment behavior: {sorted(unexpected)}")
 
-    manifest, _, output_name = load_manifest("development")
+    manifest, _, output_name = load_manifest(split)
     source_root = longmemeval_formal_output_root(source_commit, output_name)
     target_root = longmemeval_formal_output_root(target_commit, output_name)
     source_rows = jsonl_rows(source_root / "results.jsonl")
@@ -258,7 +258,7 @@ def replay(source_commit: str) -> dict[str, int]:
     target_config["git_commit"] = target_commit
     target_config_hash = canonical_hash(target_config)
 
-    input_root = scientific_input_root(manifest, "development")
+    input_root = scientific_input_root(manifest, split)
     online_values = json.loads((input_root / "online.json").read_text(encoding="utf-8"))
     tasks = {value["task_id"]: to_online_task(value) for value in online_values}
     context_builder = ContextBuilder(LongMemEvalContextAdapter())
@@ -395,8 +395,17 @@ def replay(source_commit: str) -> dict[str, int]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source-commit", required=True)
+    parser.add_argument(
+        "--split", choices=("development", "main_test"), default="development"
+    )
     args = parser.parse_args()
-    print(json.dumps(replay(args.source_commit), ensure_ascii=False, sort_keys=True))
+    print(
+        json.dumps(
+            replay(args.source_commit, split=args.split),
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+    )
 
 
 if __name__ == "__main__":
