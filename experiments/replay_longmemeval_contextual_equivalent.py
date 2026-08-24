@@ -30,6 +30,7 @@ from experiments.scientific_common import (
 
 ALLOWED_REPAIR_DIFFS = {
     "experience_control/feedback/review_parser.py",
+    "experience_control/feedback/set_rule_proposer.py",
     "experience_control/prompts/locale.py",
     "experience_control/retrieval/raw_turn_chunker.py",
     "experience_control/selection/contextual_set_verifier.py",

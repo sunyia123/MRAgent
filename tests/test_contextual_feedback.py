@@ -191,6 +191,20 @@ def test_rule_proposer_normalizes_ids_and_rejects_full_qa_leakage():
     )
     assert result.rules[0].rule_id.startswith("rule-q1-")
     assert result.rules[0].status == "tentative"
+    result_with_answer_in_nonpersisted_rationale = proposer.propose(
+        replace(
+            review,
+            member_attributions=(
+                replace(review.member_attributions[0], rationale="finished in May"),
+                review.member_attributions[1],
+            ),
+        ),
+        task_id="q1",
+        selected_memory_ids=("M1", "M2"),
+        locale="en-US",
+        forbidden_texts=("finished in May",),
+    )
+    assert result_with_answer_in_nonpersisted_rationale.rules
     leaked = replace(
         review,
         member_attributions=(

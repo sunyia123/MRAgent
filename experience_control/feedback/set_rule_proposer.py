@@ -39,10 +39,9 @@ class SetRuleProposer:
         if len(review.proposed_rules) > self.max_rules:
             raise ValueError("review proposed more rules than the fixed limit")
         narrative = [
-            value
+            item.usage_guidance
             for item in review.member_attributions
-            for value in (item.rationale, item.usage_guidance)
-        ] + [item.rationale for item in review.relation_attributions]
+        ]
         narrative.extend(
             value
             for rule in review.proposed_rules
