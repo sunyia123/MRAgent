@@ -859,7 +859,7 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
                 failures.append((task.task_id, *signature))
                 if repeated_count >= 2:
                     record_change(
-                        ROOT / "reports" / "live" / "change_log.md",
+                        self.output_root / "change_log.md",
                         event_type="systemic_failure",
                         commit=self.commit,
                         config_hash=self.config_hash,
@@ -1032,7 +1032,7 @@ def freeze_completed_development(commit: str, config: ContextualLongMemEvalConfi
         raise FileExistsError("refusing to overwrite a different frozen configuration")
     atomic_json(path, value)
     record_change(
-        ROOT / "reports" / "live" / "change_log.md",
+        root / "change_log.md",
         event_type="configuration_frozen",
         commit=commit,
         config_hash=str(value["config_hash"]),
@@ -1111,7 +1111,7 @@ def run_cli(
         report_path=None,
     )
     record_change(
-        ROOT / "reports" / "live" / "change_log.md",
+        runner.output_root / "change_log.md",
         event_type="formal_run_commit",
         commit=commit,
         config_hash=runner.config_hash,

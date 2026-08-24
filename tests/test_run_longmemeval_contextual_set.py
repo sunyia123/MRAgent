@@ -328,6 +328,7 @@ def test_new_formal_runner_does_not_reference_legacy_online_selectors():
         "ReflectionWriter",
     ):
         assert legacy not in source
+    assert 'ROOT / "reports" / "live" / "change_log.md"' not in source
 
 
 def test_development_completion_writes_live_and_formal_development_reports(
