@@ -155,6 +155,28 @@ def test_attribution_usage_roles_map_to_distinct_paper_evidence():
     assert AttributionConfig().token_counter_version
 
 
+def test_attribution_models_share_balance_aware_key_router(monkeypatch):
+    class Router:
+        current_key = "key-1"
+
+    class LLM:
+        def __init__(self, *, api_key):
+            self.api_key = api_key
+
+    router = Router()
+    monkeypatch.setattr(attribution_module, "_configure_siliconflow", lambda: router)
+    monkeypatch.setattr("llm.controller.LLM", LLM)
+
+    factory = attribution_module._real_model_factory()
+    first = factory("task-1", "set_reviewer")
+    second = factory("task-1", "intervention_reader")
+
+    assert first.router is router
+    assert second.router is router
+    assert first.model.llm.api_key == "key-1"
+    assert second.model.llm.api_key == "key-1"
+
+
 def test_new_locomo_formal_path_has_no_legacy_online_selector_classes():
     source = Path(__file__).parents[1].joinpath(
         "experiments", "run_locomo_conditional_rules.py"

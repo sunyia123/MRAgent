@@ -68,7 +68,10 @@ from experiments.run_longmemeval_contextual_set import (
 )
 from experiments.report_contextual_results import write_live_api_cost_report
 from experiments.ablation_registry import BY_ID, MECHANISM_ABLATIONS
-from experiments.run_longmemeval_nested import ExplicitModel, _configure_siliconflow
+from experiments.run_longmemeval_nested import (
+    RoutedExplicitModel,
+    _configure_siliconflow,
+)
 from experiments.scientific_common import (
     MODEL_ID,
     ROOT,
@@ -967,11 +970,15 @@ class RelationAttributionRunner:
 
 
 def _real_model_factory():
-    _configure_siliconflow()
+    router = _configure_siliconflow()
     from llm.controller import LLM
 
     def factory(task_id: str, role: str):
-        return ExplicitModel(LLM(), MODEL_ID)
+        return RoutedExplicitModel(
+            router,
+            lambda key: LLM(api_key=key),
+            MODEL_ID,
+        )
 
     return factory
 
