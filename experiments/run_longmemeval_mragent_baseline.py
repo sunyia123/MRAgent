@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 from time import perf_counter
@@ -164,6 +166,174 @@ def _consecutive_api_failures(path: Path) -> int:
     return count
 
 
+def _baseline_config(
+    *,
+    manifest: Mapping[str, Any],
+    commit: str,
+    split: str,
+    turn_policy: str,
+) -> dict[str, Any]:
+    value = {
+        "protocol": PROTOCOL,
+        "git_commit": commit,
+        "manifest_hash": canonical_hash(manifest),
+        "split": split,
+        "turn_policy": turn_policy,
+        "model_id": MODEL_ID,
+        "temperature": TEMPERATURE,
+        "disable_thinking": True,
+        "lm_rewrite_batch": 1,
+        "question_type_visible_online": False,
+    }
+    value["config_hash"] = canonical_hash(value)
+    return value
+
+
+def _completed_cache_is_equivalent(task_root: Path) -> bool:
+    rewrite_path = task_root / "rewrite.jsonl"
+    if not rewrite_path.is_file():
+        return False
+    for row in jsonl_rows(rewrite_path):
+        events = next(iter(row.values())) if row else None
+        if not isinstance(events, dict):
+            return False
+        topics = events.get("topics") or {}
+        if not isinstance(topics, dict) or any(
+            not isinstance(text, str) for text in topics.values()
+        ):
+            return False
+        for sentence in events.get("sentence") or ():
+            if not isinstance(sentence, dict):
+                return False
+            if not re.fullmatch(r"D\d+:\d+", str(sentence.get("origin", ""))):
+                return False
+            if not re.fullmatch(r"D\d+:\d+-\d+", str(sentence.get("id", ""))):
+                return False
+    return True
+
+
+def _copy_task_cache(source: Path, target: Path) -> None:
+    if not source.is_dir():
+        return
+    for source_path in source.rglob("*"):
+        if not source_path.is_file():
+            continue
+        relative = source_path.relative_to(source)
+        target_path = target / relative
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        if target_path.exists():
+            if target_path.read_bytes() != source_path.read_bytes():
+                raise ValueError(f"target task cache differs: {target_path}")
+            continue
+        shutil.copy2(source_path, target_path)
+
+
+def replay_completed(
+    split: str,
+    turn_policy: str,
+    *,
+    source_commit: str,
+) -> int:
+    if turn_policy not in TURN_POLICIES:
+        raise ValueError(f"unsupported MRAgent turn policy: {turn_policy}")
+    manifest, _, output_name = load_manifest(split)
+    commit = git_commit(require_clean=True)
+    if source_commit == commit:
+        raise ValueError("source and target commits must differ")
+    source_root = (
+        ROOT
+        / "runs"
+        / "scientific"
+        / "mragent_baseline"
+        / source_commit
+        / output_name
+        / turn_policy
+    )
+    target_root = (
+        ROOT
+        / "runs"
+        / "scientific"
+        / "mragent_baseline"
+        / commit
+        / output_name
+        / turn_policy
+    )
+    source_config = json.loads(
+        (source_root / "config.json").read_text(encoding="utf-8")
+    )
+    expected_source = _baseline_config(
+        manifest=manifest,
+        commit=source_commit,
+        split=split,
+        turn_policy=turn_policy,
+    )
+    if source_config != expected_source:
+        raise ValueError("source baseline configuration is not equivalent")
+    target_config = _baseline_config(
+        manifest=manifest,
+        commit=commit,
+        split=split,
+        turn_policy=turn_policy,
+    )
+    atomic_json(target_root / "config.json", target_config)
+    target_results = target_root / "results.jsonl"
+    existing = {row["task_id"]: row for row in jsonl_rows(target_results)}
+    replayed = 0
+    source_rows = jsonl_rows(source_root / "results.jsonl")
+    for source_row in source_rows:
+        task_id = str(source_row["task_id"])
+        if task_id in existing:
+            registration = existing[task_id].get("registration", {})
+            if registration.get("equivalence_verified") is not True:
+                raise ValueError(f"target contains an unverified result: {task_id}")
+            continue
+        if not _completed_cache_is_equivalent(source_root / "tasks" / task_id):
+            raise ValueError(f"completed task requires rerun after normalization fix: {task_id}")
+        value = copy.deepcopy(source_row)
+        value.update(
+            {
+                "git_commit": commit,
+                "config_hash": target_config["config_hash"],
+                "api_usage": [],
+                "source_api_usage": list(source_row.get("api_usage", ())),
+                "registration": {
+                    "mode": "cache_replay",
+                    "equivalence_verified": True,
+                    "source_git_commit": source_commit,
+                    "source_config_hash": source_row["config_hash"],
+                    "checks": {
+                        "configuration": True,
+                        "rewrite_ids": True,
+                        "topic_text_shapes": True,
+                    },
+                },
+            }
+        )
+        append_jsonl(target_results, value)
+        existing[task_id] = value
+        replayed += 1
+
+    completed_ids = set(existing)
+    manifest_ids = set(manifest["ids"])
+    for task_id in sorted(manifest_ids.difference(completed_ids)):
+        _copy_task_cache(
+            source_root / "tasks" / task_id,
+            target_root / "tasks" / task_id,
+        )
+    atomic_json(
+        target_root / "equivalence_summary.json",
+        {
+            "source_git_commit": source_commit,
+            "target_git_commit": commit,
+            "turn_policy": turn_policy,
+            "registered": len(existing),
+            "newly_registered": replayed,
+            "requires_rerun": len(manifest_ids.difference(completed_ids)),
+        },
+    )
+    return replayed
+
+
 def _task_result(
     task: Mapping[str, Any],
     *,
@@ -275,20 +445,13 @@ def run(
         / output_name
         / turn_policy
     )
-    config_value = {
-        "protocol": PROTOCOL,
-        "git_commit": commit,
-        "manifest_hash": canonical_hash(manifest),
-        "split": split,
-        "turn_policy": turn_policy,
-        "model_id": MODEL_ID,
-        "temperature": TEMPERATURE,
-        "disable_thinking": True,
-        "lm_rewrite_batch": 1,
-        "question_type_visible_online": False,
-    }
-    config_hash = canonical_hash(config_value)
-    config_value["config_hash"] = config_hash
+    config_value = _baseline_config(
+        manifest=manifest,
+        commit=commit,
+        split=split,
+        turn_policy=turn_policy,
+    )
+    config_hash = config_value["config_hash"]
     atomic_json(output_root / "config.json", config_value)
     results_path = output_root / "results.jsonl"
     complete = {row["task_id"]: row for row in jsonl_rows(results_path)}
@@ -402,7 +565,15 @@ def main() -> None:
     parser.add_argument("--turn-policy", choices=TURN_POLICIES, required=True)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--allow-main-test", action="store_true")
+    parser.add_argument("--replay-source-commit")
     args = parser.parse_args()
+    if args.replay_source_commit:
+        replay_completed(
+            args.split,
+            args.turn_policy,
+            source_commit=args.replay_source_commit,
+        )
+        return
     run(
         args.split,
         args.turn_policy,

@@ -1,9 +1,12 @@
+import json
+
 import pytest
 
 from experience_control.core.models import MemoryBundle
 from experiments.run_longmemeval_mragent_baseline import (
     MODEL_ID,
     _SiliconFlowLLM,
+    _completed_cache_is_equivalent,
     _configure_runtime,
     _support_bundles,
     _visible_task,
@@ -109,3 +112,23 @@ def test_upstream_llm_calls_are_bound_to_the_formal_model(monkeypatch):
     assert llm.chat_text(messages=[]) == MODEL_ID
     assert llm.chat_markdown([]) == MODEL_ID
     assert llm.chat_with_tools_once() == MODEL_ID
+
+
+def test_equivalence_replay_rejects_cache_affected_by_normalization_fix(tmp_path):
+    task_root = tmp_path / "q1"
+    task_root.mkdir()
+    rewrite_path = task_root / "rewrite.jsonl"
+    value = {
+        "session_1": {
+            "topics": {"t1": "health"},
+            "sentence": [{"id": "D1:1-1", "origin": "D1:1"}],
+        }
+    }
+    rewrite_path.write_text(json.dumps(value) + "\n", encoding="utf-8")
+
+    assert _completed_cache_is_equivalent(task_root) is True
+
+    value["session_1"]["topics"]["t1"] = {"text": "health"}
+    rewrite_path.write_text(json.dumps(value) + "\n", encoding="utf-8")
+
+    assert _completed_cache_is_equivalent(task_root) is False
