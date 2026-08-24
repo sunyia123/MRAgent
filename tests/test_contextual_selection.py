@@ -326,6 +326,50 @@ def test_contextual_selector_and_verifier_each_use_at_most_one_call():
     assert "fact 2" in verifier.contract.user_prompt
 
 
+def test_verifier_retains_the_initial_set_when_every_retry_exceeds_item_budget():
+    selection_response = EN_SELECTION.replace(
+        "- M2\n\n## Sufficiency",
+        "- M2\n- M3\n- M4\n\n## Sufficiency",
+    ).replace(
+        "- M2: supplies the completion outcome",
+        "- M2: supplies the completion outcome\n"
+        "- M3: supplies the first constraint\n"
+        "- M4: supplies the second constraint",
+    )
+    over_budget = EN_VERIFICATION.replace(
+        "- M1\n\n## Removed experiences",
+        "- M1\n- M2\n- M3\n- M4\n- M5\n\n## Removed experiences",
+    ).replace("- M2\n\n## Added experiences", "- None\n\n## Added experiences")
+    context = ContextBuilder(LongMemEvalContextAdapter()).build(_task())
+    pool = _pool(count=5)
+    base = ContextualSetSelector(SequenceModel([selection_response])).select(
+        _task(),
+        context,
+        pool,
+        (),
+        max_selected_memories=4,
+        max_selected_tokens=10000,
+    )
+    model = SequenceModel([over_budget, over_budget, over_budget])
+
+    verified = ContextualSetVerifier(model).verify(
+        _task(),
+        context,
+        pool,
+        (),
+        base,
+        max_selected_memories=4,
+        max_selected_tokens=10000,
+    )
+
+    assert verified.triggered is True
+    assert verified.fallback_reason == "over_budget_retained_initial_set"
+    assert verified.result.conclusion == "keep"
+    assert verified.result.selected_memory_ids == ("M1", "M2", "M3", "M4")
+    assert verified.model_call_count == 3
+    assert len(model.calls) == 3
+
+
 def test_explicit_model_recommendation_triggers_the_optional_verifier():
     response = """## Final experience set
 - M1

@@ -12,6 +12,7 @@ from experience_control.prompts.locale import markdown_repair_instruction
 from experience_control.rendering.memory_card import render_memory_card
 from experience_control.rules.renderer import render_rule_matches
 from experience_control.selection.common import call_markdown_with_parse_retries
+from experience_control.selection.common import MarkdownParseFailure
 from experience_control.selection.contextual_set_selector import ContextualSetSelectionRun
 from experience_control.selection.set_parser import parse_set_verification
 
@@ -27,6 +28,7 @@ class ContextualSetVerificationRun:
     selected_bundles: tuple[MemoryBundle, ...]
     raw_attempts: tuple[str, ...]
     contract: PromptContract | None
+    fallback_reason: str | None = None
     prompt_version: str = PROMPT_VERSION
 
     @property
@@ -45,6 +47,7 @@ class ContextualSetVerificationRun:
             "model_call_count": self.model_call_count,
             "prompt_version": self.prompt_version,
             "prompt_contract_version": None if self.contract is None else self.contract.version,
+            "fallback_reason": self.fallback_reason,
         }
 
 
@@ -118,25 +121,53 @@ class ContextualSetVerifier:
                 ),
             },
         )
-        parsed = call_markdown_with_parse_retries(
-            self.model,
-            system_prompt=contract.system_prompt,
-            user_prompt=contract.user_prompt,
-            parser=lambda markdown: parse_set_verification(
-                markdown,
-                locale=context.language,
-                candidates=pool.candidates,
-                initial_memory_ids=base.result.selected_memory_ids,
-                max_selected_memories=max_selected_memories,
-                max_selected_tokens=max_selected_tokens,
-                max_relation_claims=max_relation_claims,
-            ),
-            temperature=self.temperature,
-            max_retries=self.max_parse_retries,
-            retry_instruction=lambda error: markdown_repair_instruction(
-                context.language, error
-            ),
-        )
+        try:
+            parsed = call_markdown_with_parse_retries(
+                self.model,
+                system_prompt=contract.system_prompt,
+                user_prompt=contract.user_prompt,
+                parser=lambda markdown: parse_set_verification(
+                    markdown,
+                    locale=context.language,
+                    candidates=pool.candidates,
+                    initial_memory_ids=base.result.selected_memory_ids,
+                    max_selected_memories=max_selected_memories,
+                    max_selected_tokens=max_selected_tokens,
+                    max_relation_claims=max_relation_claims,
+                ),
+                temperature=self.temperature,
+                max_retries=self.max_parse_retries,
+                retry_instruction=lambda error: markdown_repair_instruction(
+                    context.language, error
+                ),
+            )
+        except MarkdownParseFailure as error:
+            if not error.parse_errors or not all(
+                "selected set exceeds the memory-count budget" in message
+                for message in error.parse_errors
+            ):
+                raise
+            result = SetVerificationResult(
+                conclusion="keep",
+                selected_memory_ids=base.result.selected_memory_ids,
+                removed_memory_ids=(),
+                added_memory_ids=(),
+                replacement_pairs=(),
+                relation_claims=base.result.relation_claims,
+                sufficiency=base.result.sufficiency,
+                confidence=base.result.confidence,
+                missing_information=base.result.missing_information,
+                raw_markdown=error.raw_attempts[-1],
+            )
+            return ContextualSetVerificationRun(
+                True,
+                base.verification_reasons,
+                result,
+                base.selected_bundles,
+                error.raw_attempts,
+                contract,
+                "over_budget_retained_initial_set",
+            )
         by_id = {bundle.memory_id: bundle for bundle in pool.candidates}
         selected = tuple(by_id[memory_id] for memory_id in parsed.value.selected_memory_ids)
         return ContextualSetVerificationRun(

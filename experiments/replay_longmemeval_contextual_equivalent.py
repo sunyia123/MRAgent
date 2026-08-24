@@ -31,6 +31,7 @@ from experiments.scientific_common import (
 ALLOWED_REPAIR_DIFFS = {
     "experience_control/prompts/locale.py",
     "experience_control/retrieval/raw_turn_chunker.py",
+    "experience_control/selection/contextual_set_verifier.py",
     "experience_control/selection/set_parser.py",
     "experiments/replay_longmemeval_contextual_equivalent.py",
     "experiments/scientific_common.py",
@@ -396,9 +397,6 @@ def replay(source_commit: str, *, split: str = "development") -> dict[str, int]:
         tasks[task_id].question: {"contextual-set-verifier-v2"}
         for task_id, failure in failed_rows.items()
         if "removed/added sections do not match" in str(failure.get("error", ""))
-        or "selected set exceeds the memory-count budget" in str(
-            failure.get("error", "")
-        )
     }
     copied_markdown = _copy_failed_task_markdown_cache(
         source_root,
