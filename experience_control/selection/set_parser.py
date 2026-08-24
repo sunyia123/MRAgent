@@ -335,13 +335,19 @@ def parse_set_verification(
         max_selected_tokens=max_selected_tokens,
     )
     allowed = {candidate.memory_id for candidate in candidates}
-    removed = _bullet_values(_required(sections, headings["removed"]))
-    added = _bullet_values(_required(sections, headings["added"]))
-    if any(item not in allowed for item in (*removed, *added)):
+    declared_removed = _bullet_values(_required(sections, headings["removed"]))
+    declared_added = _bullet_values(_required(sections, headings["added"]))
+    if any(item not in allowed for item in (*declared_removed, *declared_added)):
         raise MarkdownParseError("verification revisions contain unknown IDs")
     before = set(initial_memory_ids)
     after = set(selected)
-    if set(removed) != before - after or set(added) != after - before:
+    removed = tuple(memory_id for memory_id in initial_memory_ids if memory_id not in after)
+    added = tuple(memory_id for memory_id in selected if memory_id not in before)
+    if (
+        declared_removed and set(declared_removed) != set(removed)
+    ) or (
+        declared_added and set(declared_added) != set(added)
+    ):
         raise MarkdownParseError("removed/added sections do not match the final set")
     replacements = []
     for value in _bullet_values(_required(sections, headings["replacements"])):

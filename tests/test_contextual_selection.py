@@ -20,7 +20,10 @@ from experience_control.selection.relation_blind_set_control import (
 )
 from experience_control.selection.token_counter import fixed_token_count
 from experience_control.rendering.memory_card import render_memory_card
-from experience_control.selection.set_parser_en import parse_selection_en
+from experience_control.selection.set_parser_en import (
+    parse_selection_en,
+    parse_verification_en,
+)
 from experience_control.selection.set_parser_zh import parse_selection_zh
 
 
@@ -155,6 +158,34 @@ sufficient
 - None
 """
 
+EN_VERIFICATION_WITH_DERIVED_REMOVAL = """## Verification conclusion
+revise
+
+## Final experience set
+- M1
+
+## Removed experiences
+- None
+
+## Added experiences
+- None
+
+## Replacements
+- None
+
+## Relation claims
+- None
+
+## Sufficiency
+sufficient
+
+## Confidence
+0.90
+
+## Missing information
+- None
+"""
+
 EN_BLIND = """## Experience M1
 Score: 3
 Rationale: independently sufficient
@@ -184,6 +215,21 @@ def test_bilingual_parsers_return_the_same_internal_contract():
     assert english.unique_contributions[0][0] == "M1"
     assert english.relation_claims[0].relation_type == chinese.relation_claims[0].relation_type == "complementary"
     assert english.relation_claims[0].context_conditions == chinese.relation_claims[0].context_conditions
+
+
+def test_verifier_derives_an_omitted_removal_from_the_final_set():
+    result = parse_verification_en(
+        EN_VERIFICATION_WITH_DERIVED_REMOVAL,
+        candidates=_pool().candidates,
+        initial_memory_ids=("M1", "M2"),
+        max_selected_memories=4,
+        max_selected_tokens=10000,
+        max_relation_claims=4,
+    )
+
+    assert result.selected_memory_ids == ("M1",)
+    assert result.removed_memory_ids == ("M2",)
+    assert result.added_memory_ids == ()
 
 
 def test_contextual_selector_and_verifier_each_use_at_most_one_call():
