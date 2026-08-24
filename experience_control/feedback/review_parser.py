@@ -115,7 +115,7 @@ def _conditions(value: str):
             continue
         try:
             conditions.extend(parse_conditions(stripped))
-        except MarkdownParseError:
+        except (MarkdownParseError, ValueError):
             conditions.append(
                 RuleCondition("task_context", "semantic_match", stripped)
             )
@@ -150,6 +150,14 @@ def _participants(
         parts = item.strip().split(":", 1)
         memory_id = _resolve_memory_id(parts[0], expected_memory_ids)
         role = parts[1].strip() if len(parts) == 2 else "member"
+        if role.casefold() in {
+            "helpful",
+            "no clear effect",
+            "no_clear_effect",
+            "misleading",
+            "redundant",
+        }:
+            role = "member"
         if memory_id not in allowed:
             raise MarkdownParseError("proposed rule contains an unselected memory")
         try:
@@ -250,7 +258,11 @@ def parse_contextual_set_review(
                 for item in identifier.split(",")
                 if item.strip()
             )
-            if len(set(participant_ids)) < 2 or any(item not in allowed for item in participant_ids):
+            if len(set(participant_ids)) < 2:
+                if participant_ids and set(participant_ids).issubset(allowed):
+                    continue
+                raise MarkdownParseError("relation attribution contains invalid participants")
+            if any(item not in allowed for item in participant_ids):
                 raise MarkdownParseError("relation attribution contains invalid participants")
             relation_type = _RELATION_LABELS[normalized].get(
                 _required(fields, labels["type"]).casefold()

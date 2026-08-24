@@ -204,6 +204,35 @@ def test_reviewer_preserves_natural_language_conditions_as_semantic_matches():
     assert condition.operator == "semantic_match"
     assert condition.value == "task_intent equals recall of a specific play title"
 
+    between = parse_review_en(
+        EN_REVIEW.replace(
+            "Applicable context: task_intent eq temporal",
+            "Applicable context: event_time between 2023-01-15 and 2023-01-21",
+        ),
+        expected_memory_ids=("M1", "M2"),
+        task_id="q1",
+    )
+    assert between.member_attributions[0].applicable_context[0].operator == (
+        "semantic_match"
+    )
+
+
+def test_reviewer_ignores_self_relations_and_normalizes_attribution_roles():
+    review = parse_review_en(
+        EN_REVIEW.replace("## Relation M1, M2", "## Relation M1, M1").replace(
+            "Participants: M1:member, M2:member",
+            "Participants: M1:helpful, M2:redundant",
+        ),
+        expected_memory_ids=("M1", "M2"),
+        task_id="q1",
+    )
+
+    assert review.relation_attributions == ()
+    assert tuple(item.role for item in review.proposed_rules[0].participants) == (
+        "member",
+        "member",
+    )
+
 
 def test_contextual_reviewer_uses_one_call_for_all_members_and_relations():
     model = SequenceModel([EN_REVIEW])
@@ -256,14 +285,14 @@ def test_rule_proposer_normalizes_ids_and_rejects_full_qa_leakage():
             review.member_attributions[1],
         ),
     )
-    with pytest.raises(ValueError, match="forbidden"):
-        proposer.propose(
-            leaked,
-            task_id="q1",
-            selected_memory_ids=("M1", "M2"),
-            locale="en-US",
-            forbidden_texts=("finished in May",),
-        )
+    quarantined_guidance = proposer.propose(
+        leaked,
+        task_id="q1",
+        selected_memory_ids=("M1", "M2"),
+        locale="en-US",
+        forbidden_texts=("finished in May",),
+    )
+    assert quarantined_guidance.rules == ()
     leaked_rule = replace(
         review,
         proposed_rules=(
@@ -273,14 +302,14 @@ def test_rule_proposer_normalizes_ids_and_rejects_full_qa_leakage():
             ),
         ),
     )
-    with pytest.raises(ValueError, match="forbidden"):
-        proposer.propose(
-            leaked_rule,
-            task_id="q1",
-            selected_memory_ids=("M1", "M2"),
-            locale="en-US",
-            forbidden_texts=("finished in May",),
-        )
+    quarantined_scope = proposer.propose(
+        leaked_rule,
+        task_id="q1",
+        selected_memory_ids=("M1", "M2"),
+        locale="en-US",
+        forbidden_texts=("finished in May",),
+    )
+    assert quarantined_scope.rules == ()
 
 
 def test_rule_update_requires_local_validation_before_validated_status(tmp_path):

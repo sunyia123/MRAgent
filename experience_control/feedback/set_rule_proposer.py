@@ -38,20 +38,7 @@ class SetRuleProposer:
         allowed = set(selected_memory_ids)
         if len(review.proposed_rules) > self.max_rules:
             raise ValueError("review proposed more rules than the fixed limit")
-        narrative = [
-            item.usage_guidance
-            for item in review.member_attributions
-        ]
-        narrative.extend(
-            value
-            for rule in review.proposed_rules
-            for value in (
-                *rule.task_scope,
-                *(condition.field for condition in rule.conditions),
-                *(str(condition.value) for condition in rule.conditions),
-            )
-        )
-        self.sanitizer.validate(narrative, forbidden_texts=forbidden_texts)
+        forbidden = tuple(forbidden_texts)
         guidance = {
             item.memory_id: item.usage_guidance
             for item in review.member_attributions
@@ -86,17 +73,31 @@ class SetRuleProposer:
             signature = normalized.signature()
             if signature in signatures:
                 continue
+            note = " ".join(
+                guidance[memory_id]
+                for memory_id in sorted(participant_ids)
+                if guidance.get(memory_id)
+            )
+            persistent_text = [
+                *normalized.task_scope,
+                *(condition.field for condition in normalized.conditions),
+                *(str(condition.value) for condition in normalized.conditions),
+            ]
+            if note:
+                persistent_text.append(note)
+            try:
+                self.sanitizer.validate(
+                    persistent_text,
+                    forbidden_texts=forbidden,
+                )
+            except ValueError:
+                continue
             signatures.add(signature)
             normalized = replace(
                 normalized,
                 rule_id=f"rule-{task_id}-{signature[:12]}",
             )
             rules.append(normalized)
-            note = " ".join(
-                guidance[memory_id]
-                for memory_id in sorted(participant_ids)
-                if guidance.get(memory_id)
-            )
             texts[normalized.rule_id] = (
                 RuleText(normalized.rule_id, locale, note),
             ) if note else ()
