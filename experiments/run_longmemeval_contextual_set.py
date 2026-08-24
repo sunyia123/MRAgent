@@ -64,6 +64,7 @@ from experience_control.storage import CachedMarkdownModel, CandidatePoolStore
 from experiments.ablation_registry import BY_ID, LONGMEMEVAL_CONDITIONS
 from experiments.run_longmemeval_nested import (
     ExplicitModel,
+    RoutedExplicitModel,
     NestedLongMemEvalRunner,
     _configure_siliconflow,
     _load_evaluation,
@@ -967,16 +968,28 @@ def load_mragent_baseline(
 
 
 def _real_dependencies():
-    _configure_siliconflow()
+    router = _configure_siliconflow()
     from llm.controller import LLM
     from llm.embeddings import get_openai_embedding
+    from llm.siliconflow_key_router import is_balance_exhaustion_error
     from transformers import AutoTokenizer
 
     def model_factory(task_id: str, role: str):
-        return ExplicitModel(LLM(), MODEL_ID)
+        return RoutedExplicitModel(router, lambda key: LLM(api_key=key), MODEL_ID)
 
     def embedder(texts: Sequence[str]):
-        return get_openai_embedding(list(texts), model=EMBEDDING_MODEL_ID, batch_size=96)
+        while True:
+            try:
+                return get_openai_embedding(
+                    list(texts),
+                    model=EMBEDDING_MODEL_ID,
+                    api_key=router.current_key,
+                    batch_size=96,
+                )
+            except Exception as error:
+                if not is_balance_exhaustion_error(error):
+                    raise
+                router.rotate_key()
 
     tokenizer = AutoTokenizer.from_pretrained(EMBEDDING_MODEL_ID, use_fast=True)
     if not getattr(tokenizer, "is_fast", False):

@@ -614,38 +614,107 @@ class ExplicitModel:
         return self.llm.consume_markdown_usage()
 
 
-def _configure_siliconflow() -> None:
+class RoutedExplicitModel:
+    def __init__(self, router, llm_factory, model_id: str):
+        self.router = router
+        self.llm_factory = llm_factory
+        self.model_id = model_id
+        self.model = ExplicitModel(llm_factory(router.current_key), model_id)
+        self._last_usage = None
+
+    def chat_markdown(self, messages, *, temperature):
+        from llm.siliconflow_key_router import is_balance_exhaustion_error
+
+        routed_retries = 0
+        while True:
+            try:
+                response = self.model.chat_markdown(
+                    messages, temperature=temperature
+                )
+            except Exception as error:
+                usage = self.model.consume_markdown_usage() or {}
+                routed_retries += int(usage.get("retries", 0)) + 1
+                if not is_balance_exhaustion_error(error):
+                    self._last_usage = {
+                        **usage,
+                        "retries": max(0, routed_retries - 1),
+                    }
+                    raise
+                next_key = self.router.rotate_key()
+                self.model = ExplicitModel(
+                    self.llm_factory(next_key), self.model_id
+                )
+                continue
+            usage = self.model.consume_markdown_usage() or {}
+            self._last_usage = {
+                **usage,
+                "retries": int(usage.get("retries", 0)) + routed_retries,
+            }
+            return response
+
+    def consume_markdown_usage(self):
+        usage = self._last_usage
+        self._last_usage = None
+        return usage
+
+
+def _configure_siliconflow():
     from dotenv import load_dotenv
+    from llm.siliconflow_key_router import (
+        DEFAULT_POOL_ENV,
+        DEFAULT_POOL_FILE,
+        SiliconFlowKeyRouter,
+    )
 
     load_dotenv(ROOT / ".env")
-    key = (
-        os.getenv("SILICONFLOW_API_KEY")
-        or os.getenv("OPENAI_COMPATIBLE_API_KEY")
-        or os.getenv("EMBEDDING_API_KEY")
-    )
-    if not key:
-        raise RuntimeError("SILICONFLOW_API_KEY is required for scientific runs")
+    if os.getenv(DEFAULT_POOL_ENV, "").strip():
+        router = SiliconFlowKeyRouter.from_env()
+    elif DEFAULT_POOL_FILE.is_file():
+        router = SiliconFlowKeyRouter.from_file()
+    else:
+        key = (
+            os.getenv("SILICONFLOW_API_KEY")
+            or os.getenv("OPENAI_COMPATIBLE_API_KEY")
+            or os.getenv("EMBEDDING_API_KEY")
+        )
+        if not key:
+            raise RuntimeError(
+                "SiliconFlow key pool or SILICONFLOW_API_KEY is required"
+            )
+        router = SiliconFlowKeyRouter((key,))
+    key = router.select_key()
     os.environ["OPENAI_COMPATIBLE_API_KEY"] = key
     os.environ["OPENAI_COMPATIBLE_BASE_URL"] = "https://api.siliconflow.cn/v1"
     os.environ["EMBEDDING_API_KEY"] = key
     os.environ["EMBEDDING_BASE_URL"] = "https://api.siliconflow.cn/v1"
     os.environ["MODEL_TEMPERATURE"] = str(TEMPERATURE)
     os.environ["LLM_DISABLE_THINKING"] = "true"
+    return router
 
 
 def _real_dependencies():
-    _configure_siliconflow()
+    router = _configure_siliconflow()
     from llm.controller import LLM
     from llm.embeddings import get_openai_embedding
+    from llm.siliconflow_key_router import is_balance_exhaustion_error
     from transformers import AutoTokenizer
 
     def model_factory(task_id: str, role: str):
-        return ExplicitModel(LLM(), MODEL_ID)
+        return RoutedExplicitModel(router, lambda key: LLM(api_key=key), MODEL_ID)
 
     def embedder(texts: Sequence[str]):
-        return get_openai_embedding(
-            list(texts), model=EMBEDDING_MODEL_ID, batch_size=96
-        )
+        while True:
+            try:
+                return get_openai_embedding(
+                    list(texts),
+                    model=EMBEDDING_MODEL_ID,
+                    api_key=router.current_key,
+                    batch_size=96,
+                )
+            except Exception as error:
+                if not is_balance_exhaustion_error(error):
+                    raise
+                router.rotate_key()
 
     tokenizer = AutoTokenizer.from_pretrained(EMBEDDING_MODEL_ID, use_fast=True)
     if not getattr(tokenizer, "is_fast", False):

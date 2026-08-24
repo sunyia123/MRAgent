@@ -34,10 +34,17 @@ ALLOWED_REPAIR_DIFFS = {
     "experience_control/selection/set_parser.py",
     "experiments/replay_longmemeval_contextual_equivalent.py",
     "experiments/scientific_common.py",
+    "experiments/run_longmemeval_contextual_set.py",
+    "experiments/run_longmemeval_nested.py",
+    "llm/controller.py",
+    "llm/embeddings.py",
+    "llm/siliconflow_key_router.py",
     "tests/test_contextual_selection.py",
     "tests/test_replay_longmemeval_contextual_equivalent.py",
     "tests/test_scientific_common.py",
+    "tests/test_run_longmemeval_nested.py",
     "tests/test_simplified_retrieval.py",
+    "tests/test_siliconflow_key_router.py",
 }
 EXPECTED_METHODS = {
     "contextual_set",

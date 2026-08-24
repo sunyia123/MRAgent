@@ -43,6 +43,7 @@ def get_openai_embedding(
     texts: Sequence[str],
     model: Optional[str] = None,
     *,
+    api_key: Optional[str] = None,
     batch_size: int = 96,
     max_retries: int = 5,
     initial_backoff: float = 1.0,
@@ -80,7 +81,11 @@ def get_openai_embedding(
     # preprocess: replace newlines with spaces to avoid length/format issues
     clean_texts = [("" if t is None else str(t)).replace("\n", " ").strip() for t in texts]
 
-    client = OpenAI(timeout=timeout, api_key=EMBED_API_KEY, base_url=EMBED_BASE_URL)
+    client = OpenAI(
+        timeout=timeout,
+        api_key=api_key or EMBED_API_KEY,
+        base_url=EMBED_BASE_URL,
+    )
 
     embeddings: List[List[float]] = []
     n = len(clean_texts)

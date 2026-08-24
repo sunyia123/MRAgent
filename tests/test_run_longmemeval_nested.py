@@ -6,7 +6,9 @@ from experience_control.core.models import OnlineTask
 from experiments.run_longmemeval_nested import (
     NestedExperimentConfig,
     NestedLongMemEvalRunner,
+    RoutedExplicitModel,
 )
+from llm.siliconflow_key_router import SiliconFlowKeyRouter
 
 
 class SequenceModel:
@@ -32,6 +34,65 @@ class CharacterTokenizer:
             "input_ids": list(range(len(text))),
             "offset_mapping": [(index, index + 1) for index in range(len(text))],
         }
+
+
+class RoutedStubLLM:
+    def __init__(self, outcome):
+        self.outcome = outcome
+        self.usage = None
+
+    def chat_markdown(self, messages, *, temperature, model):
+        if isinstance(self.outcome, BaseException):
+            self.usage = {"retries": 0}
+            raise self.outcome
+        self.usage = {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "retries": 0,
+        }
+        return self.outcome
+
+    def consume_markdown_usage(self):
+        usage = self.usage
+        self.usage = None
+        return usage
+
+
+def test_routed_model_rotates_only_after_balance_exhaustion():
+    balance_error = RuntimeError("balance exhausted")
+    balance_error.status_code = 402
+    outcomes = {"key-1": balance_error, "key-2": "Answer: OK"}
+    created = []
+    router = SiliconFlowKeyRouter(["key-1", "key-2"], probe=lambda key: True)
+    router.select_key()
+
+    def build(key):
+        created.append(key)
+        return RoutedStubLLM(outcomes[key])
+
+    model = RoutedExplicitModel(router, build, "test-model")
+
+    assert model.chat_markdown([], temperature=0.1) == "Answer: OK"
+    assert created == ["key-1", "key-2"]
+    assert model.consume_markdown_usage()["retries"] == 1
+
+
+def test_routed_model_does_not_rotate_on_rate_limit():
+    rate_limit = RuntimeError("rate limited")
+    rate_limit.status_code = 429
+    created = []
+    router = SiliconFlowKeyRouter(["key-1", "key-2"], probe=lambda key: True)
+    router.select_key()
+
+    def build(key):
+        created.append(key)
+        return RoutedStubLLM(rate_limit)
+
+    model = RoutedExplicitModel(router, build, "test-model")
+
+    with pytest.raises(RuntimeError, match="rate limited"):
+        model.chat_markdown([], temperature=0.1)
+    assert created == ["key-1"]
 
 
 def _l4_pending():

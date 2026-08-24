@@ -15,11 +15,12 @@ class LLM:
     def __init__(
             self,
             *,
+            api_key: str | None = None,
             usage_log_path: str | None = None,
             usage_role: str = "unscoped",
             usage_task_id: str = "unscoped",
     ):
-        self.client = OpenAI(api_key=config.API_KEY,
+        self.client = OpenAI(api_key=api_key or config.API_KEY,
                              base_url=config.OPENROUTER_URL,
                              timeout=config.LLM_TIMEOUT_SECONDS,
                              max_retries=config.LLM_SDK_MAX_RETRIES)
