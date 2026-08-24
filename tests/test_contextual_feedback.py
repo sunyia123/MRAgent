@@ -145,6 +145,26 @@ def test_bilingual_set_review_parsers_share_the_internal_contract():
     assert english.proposed_rules[0].signature_payload() == chinese.proposed_rules[0].signature_payload()
 
 
+def test_reviewer_resolves_positional_memory_aliases_to_frozen_ids():
+    review = parse_review_en(
+        EN_REVIEW.replace("M1", "M-1").replace("M2", "M-2"),
+        expected_memory_ids=("RT-D30-3", "RT-D30-5"),
+        task_id="q1",
+    )
+
+    assert tuple(item.memory_id for item in review.member_attributions) == (
+        "RT-D30-3",
+        "RT-D30-5",
+    )
+    assert review.relation_attributions[0].participant_memory_ids == (
+        "RT-D30-3",
+        "RT-D30-5",
+    )
+    assert tuple(
+        item.memory_id for item in review.proposed_rules[0].participants
+    ) == ("RT-D30-3", "RT-D30-5")
+
+
 def test_reviewer_preserves_natural_language_conditions_as_semantic_matches():
     review = parse_review_en(
         EN_REVIEW.replace(

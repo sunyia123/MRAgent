@@ -122,11 +122,30 @@ def _conditions(value: str):
     return tuple(conditions)
 
 
-def _participants(value: str, allowed: set[str]) -> tuple[RuleParticipant, ...]:
+def _resolve_memory_id(
+    value: str,
+    expected_memory_ids: Sequence[str],
+) -> str:
+    memory_id = value.strip()
+    if memory_id in expected_memory_ids:
+        return memory_id
+    alias = re.fullmatch(r"M-?(\d+)", memory_id, re.IGNORECASE)
+    if alias is not None:
+        index = int(alias.group(1)) - 1
+        if 0 <= index < len(expected_memory_ids):
+            return expected_memory_ids[index]
+    return memory_id
+
+
+def _participants(
+    value: str,
+    expected_memory_ids: Sequence[str],
+) -> tuple[RuleParticipant, ...]:
+    allowed = set(expected_memory_ids)
     participants = []
     for item in value.split(","):
         parts = item.strip().split(":", 1)
-        memory_id = parts[0].strip()
+        memory_id = _resolve_memory_id(parts[0], expected_memory_ids)
         role = parts[1].strip() if len(parts) == 2 else "member"
         if memory_id not in allowed:
             raise MarkdownParseError("proposed rule contains an unselected memory")
@@ -190,13 +209,15 @@ def parse_contextual_set_review(
             "status": "状态",
         },
     }[normalized]
-    allowed = set(expected_memory_ids)
+    expected = tuple(expected_memory_ids)
+    allowed = set(expected)
     members = []
     relations = []
     rules = []
     for kind, identifier, block in _blocks(markdown):
         fields = _fields(block)
         if kind == labels["member"]:
+            identifier = _resolve_memory_id(identifier, expected)
             if identifier not in allowed:
                 raise MarkdownParseError("member attribution contains an unknown memory")
             raw_label = _required(fields, labels["label"]).casefold()
@@ -222,7 +243,9 @@ def parse_contextual_set_review(
             )
         elif kind == labels["relation"]:
             participant_ids = tuple(
-                item.strip() for item in identifier.split(",") if item.strip()
+                _resolve_memory_id(item, expected)
+                for item in identifier.split(",")
+                if item.strip()
             )
             if len(set(participant_ids)) < 2 or any(item not in allowed for item in participant_ids):
                 raise MarkdownParseError("relation attribution contains invalid participants")
@@ -274,7 +297,7 @@ def parse_contextual_set_review(
                 ConditionalUsageRule(
                     rule_id=identifier,
                     participants=_participants(
-                        _required(fields, labels["participants"]), allowed
+                        _required(fields, labels["participants"]), expected
                     ),
                     action=action,
                     conditions=_conditions(_required(fields, labels["conditions"])),
