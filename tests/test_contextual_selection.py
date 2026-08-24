@@ -232,6 +232,31 @@ def test_verifier_derives_an_omitted_removal_from_the_final_set():
     assert result.added_memory_ids == ()
 
 
+def test_verifier_derives_conclusion_from_the_final_set():
+    revised = parse_verification_en(
+        EN_VERIFICATION.replace("revise", "keep", 1),
+        candidates=_pool().candidates,
+        initial_memory_ids=("M1", "M2"),
+        max_selected_memories=4,
+        max_selected_tokens=10000,
+        max_relation_claims=4,
+    )
+    unchanged = parse_verification_en(
+        EN_VERIFICATION_WITH_DERIVED_REMOVAL.replace(
+            "## Final experience set\n- M1",
+            "## Final experience set\n- None",
+        ),
+        candidates=_pool().candidates,
+        initial_memory_ids=(),
+        max_selected_memories=4,
+        max_selected_tokens=10000,
+        max_relation_claims=4,
+    )
+
+    assert revised.conclusion == "revise"
+    assert unchanged.conclusion == "keep"
+
+
 def test_contextual_selector_and_verifier_each_use_at_most_one_call():
     context = ContextBuilder(LongMemEvalContextAdapter()).build(_task())
     selector_model = SequenceModel([EN_SELECTION])

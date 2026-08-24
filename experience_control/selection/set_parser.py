@@ -357,9 +357,9 @@ def parse_set_verification(
         replacements.append((match.group(1), match.group(2)))
     conclusion_value = _required(sections, headings["conclusion"]).casefold()
     conclusion_labels = {"keep": "keep", "revise": "revise", "保留": "keep", "修订": "revise"}
-    conclusion = conclusion_labels.get(conclusion_value)
-    if conclusion is None or (conclusion == "keep") != (set(initial_memory_ids) == after):
-        raise MarkdownParseError("verification conclusion conflicts with the final set")
+    if conclusion_labels.get(conclusion_value) is None:
+        raise MarkdownParseError("invalid verification conclusion")
+    conclusion = "keep" if set(initial_memory_ids) == after else "revise"
     return SetVerificationResult(
         conclusion=conclusion,
         selected_memory_ids=selected,
