@@ -145,6 +145,22 @@ def test_bilingual_set_review_parsers_share_the_internal_contract():
     assert english.proposed_rules[0].signature_payload() == chinese.proposed_rules[0].signature_payload()
 
 
+def test_reviewer_preserves_natural_language_conditions_as_semantic_matches():
+    review = parse_review_en(
+        EN_REVIEW.replace(
+            "Conditions: task_intent eq temporal",
+            "Conditions: task_intent equals recall of a specific play title; None",
+        ),
+        expected_memory_ids=("M1", "M2"),
+        task_id="q1",
+    )
+
+    condition = review.proposed_rules[0].conditions[0]
+    assert condition.field == "task_context"
+    assert condition.operator == "semantic_match"
+    assert condition.value == "task_intent equals recall of a specific play title"
+
+
 def test_contextual_reviewer_uses_one_call_for_all_members_and_relations():
     model = SequenceModel([EN_REVIEW])
     review = SetContributionReviewer(model).review_contextual(

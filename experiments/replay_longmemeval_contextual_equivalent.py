@@ -29,6 +29,7 @@ from experiments.scientific_common import (
 
 
 ALLOWED_REPAIR_DIFFS = {
+    "experience_control/feedback/review_parser.py",
     "experience_control/prompts/locale.py",
     "experience_control/retrieval/raw_turn_chunker.py",
     "experience_control/selection/contextual_set_verifier.py",
@@ -41,6 +42,7 @@ ALLOWED_REPAIR_DIFFS = {
     "llm/embeddings.py",
     "llm/siliconflow_key_router.py",
     "tests/test_contextual_selection.py",
+    "tests/test_contextual_feedback.py",
     "tests/test_replay_longmemeval_contextual_equivalent.py",
     "tests/test_scientific_common.py",
     "tests/test_run_longmemeval_nested.py",

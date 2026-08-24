@@ -7,6 +7,7 @@ from experience_control.core.usage_rules import (
     ConditionalUsageRule,
     MemberAttribution,
     RelationAttribution,
+    RuleCondition,
     RuleParticipant,
     SetContributionReview,
 )
@@ -107,7 +108,18 @@ def _required(fields: Mapping[str, str], name: str) -> str:
 
 
 def _conditions(value: str):
-    return parse_conditions(value)
+    conditions = []
+    for item in value.split(";"):
+        stripped = item.strip()
+        if not stripped or stripped in {"None", "none", "无"}:
+            continue
+        try:
+            conditions.extend(parse_conditions(stripped))
+        except MarkdownParseError:
+            conditions.append(
+                RuleCondition("task_context", "semantic_match", stripped)
+            )
+    return tuple(conditions)
 
 
 def _participants(value: str, allowed: set[str]) -> tuple[RuleParticipant, ...]:
