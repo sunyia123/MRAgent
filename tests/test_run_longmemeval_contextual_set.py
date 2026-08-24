@@ -123,7 +123,10 @@ Rationale: irrelevant
 READER = "Answer: May\nUsed experience IDs: M1\nRationale: the set supports May."
 
 
-def test_formal_method_paths_reuse_one_contextual_selection(tmp_path, monkeypatch):
+@pytest.mark.parametrize("include_mragent", (True, False))
+def test_formal_method_paths_reuse_one_contextual_selection(
+    tmp_path, monkeypatch, include_mragent
+):
     matcher_limits = []
 
     def build_matcher(*, max_matches):
@@ -162,14 +165,26 @@ def test_formal_method_paths_reuse_one_contextual_selection(tmp_path, monkeypatc
         tokenizer=object(),
         model_factory=model_factory,
         config=config,
-        mragent_user_only_loader=lambda task_id: {
-            "bundles": (_bundle(3),),
-            "reader": {"answer": "May", "raw_response": "May", "cached": False},
-        },
-        mragent_full_turn_loader=lambda task_id: {
-            "bundles": (_bundle(2),),
-            "reader": {"answer": "May", "raw_response": "May", "cached": False},
-        },
+        mragent_user_only_loader=(
+            (
+                lambda task_id: {
+                    "bundles": (_bundle(3),),
+                    "reader": {"answer": "May", "raw_response": "May", "cached": False},
+                }
+            )
+            if include_mragent
+            else None
+        ),
+        mragent_full_turn_loader=(
+            (
+                lambda task_id: {
+                    "bundles": (_bundle(2),),
+                    "reader": {"answer": "May", "raw_response": "May", "cached": False},
+                }
+            )
+            if include_mragent
+            else None
+        ),
         report_path=None,
     )
     pool = CandidatePool(
@@ -181,7 +196,7 @@ def test_formal_method_paths_reuse_one_contextual_selection(tmp_path, monkeypatc
         task, pool, build_contextual_task(task, config)
     )
 
-    assert set(methods) == {
+    expected_methods = {
         "no_history",
         "hybrid_top2",
         "hybrid_top4",
@@ -191,8 +206,15 @@ def test_formal_method_paths_reuse_one_contextual_selection(tmp_path, monkeypatc
         "contextual_set",
         "contextual_verified",
         "equal_call_relation_blind",
-        "mragent_user_only",
-        "mragent_full_turn",
+    }
+    if include_mragent:
+        expected_methods.update(("mragent_user_only", "mragent_full_turn"))
+    assert set(methods) == expected_methods
+    expected_mragent_state = (
+        "independent_frozen_baseline" if include_mragent else "parallel_run_not_loaded"
+    )
+    assert set(runner.config_payload["mragent_execution"].values()) == {
+        expected_mragent_state
     }
     assert len(models["contextual_selector"].calls) == 1
     assert matcher_limits == [3]

@@ -210,8 +210,8 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
     def __init__(
         self,
         *args,
-        mragent_user_only_loader: MrAgentBaselineLoader,
-        mragent_full_turn_loader: MrAgentBaselineLoader,
+        mragent_user_only_loader: MrAgentBaselineLoader | None = None,
+        mragent_full_turn_loader: MrAgentBaselineLoader | None = None,
         config: ContextualLongMemEvalConfig | None = None,
         **kwargs,
     ):
@@ -249,8 +249,16 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             "call_evidence": CALL_EVIDENCE,
             "legacy_sequential_selector": "deprecated_not_mixed",
             "mragent_execution": {
-                "upstream_user_only": "independent_frozen_baseline",
-                "full": "independent_frozen_baseline",
+                "upstream_user_only": (
+                    "independent_frozen_baseline"
+                    if self.mragent_user_only_loader is not None
+                    else "parallel_run_not_loaded"
+                ),
+                "full": (
+                    "independent_frozen_baseline"
+                    if self.mragent_full_turn_loader is not None
+                    else "parallel_run_not_loaded"
+                ),
             },
         }
         self.config_hash = canonical_hash(self.config_payload)
@@ -491,10 +499,15 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
             _bundle_tokens(l4.selected_bundles, context.language),
             context.language,
         )
-        mragent_results = {
-            "mragent_user_only": self.mragent_user_only_loader(task.task_id),
-            "mragent_full_turn": self.mragent_full_turn_loader(task.task_id),
-        }
+        mragent_results = {}
+        if self.mragent_user_only_loader is not None:
+            mragent_results["mragent_user_only"] = self.mragent_user_only_loader(
+                task.task_id
+            )
+        if self.mragent_full_turn_loader is not None:
+            mragent_results["mragent_full_turn"] = self.mragent_full_turn_loader(
+                task.task_id
+            )
         mragent_bundles = {
             condition_id: tuple(value["bundles"])
             for condition_id, value in mragent_results.items()
@@ -548,21 +561,13 @@ class ContextualLongMemEvalRunner(SetSelectionLongMemEvalRunner):
                     "prompt_contract": _contract_trace(l4),
                 },
             },
-            "mragent_user_only": {
-                "model_call_count": 0,
-                "selection_policy": "independent_frozen_mragent_user_only",
-                "source_artifact": mragent_results["mragent_user_only"].get(
-                    "source_artifact"
-                ),
-            },
-            "mragent_full_turn": {
-                "model_call_count": 0,
-                "selection_policy": "independent_frozen_mragent_full_turn",
-                "source_artifact": mragent_results["mragent_full_turn"].get(
-                    "source_artifact"
-                ),
-            },
         }
+        for condition_id, value in mragent_results.items():
+            traces[condition_id] = {
+                "model_call_count": 0,
+                "selection_policy": f"independent_frozen_{condition_id}",
+                "source_artifact": value.get("source_artifact"),
+            }
         reader = self._reader(task.task_id)
         methods = {}
         for condition_id, bundles in selected.items():
@@ -1052,8 +1057,8 @@ def _require_main_configuration(commit: str, config: ContextualLongMemEvalConfig
 def run_cli(
     split: str,
     *,
-    mragent_user_only_path: Path,
-    mragent_full_turn_path: Path,
+    mragent_user_only_path: Path | None = None,
+    mragent_full_turn_path: Path | None = None,
     limit: int | None = None,
     allow_main_test: bool = False,
 ) -> int:
@@ -1070,15 +1075,25 @@ def run_cli(
     assert_online_only(online_values)
     by_id = {value["task_id"]: value for value in online_values}
     ordered = [to_online_task(by_id[task_id]) for task_id in manifest["ids"]]
-    user_only_baseline = load_mragent_baseline(
-        mragent_user_only_path,
-        manifest["ids"],
-        expected_turn_policy="upstream_user_only",
+    if (mragent_user_only_path is None) != (mragent_full_turn_path is None):
+        raise ValueError("both MRAgent baseline paths must be provided together")
+    user_only_baseline = (
+        load_mragent_baseline(
+            mragent_user_only_path,
+            manifest["ids"],
+            expected_turn_policy="upstream_user_only",
+        )
+        if mragent_user_only_path is not None
+        else None
     )
-    full_turn_baseline = load_mragent_baseline(
-        mragent_full_turn_path,
-        manifest["ids"],
-        expected_turn_policy="full",
+    full_turn_baseline = (
+        load_mragent_baseline(
+            mragent_full_turn_path,
+            manifest["ids"],
+            expected_turn_policy="full",
+        )
+        if mragent_full_turn_path is not None
+        else None
     )
     model_factory, embedder, tokenizer = _real_dependencies()
     runner = ContextualLongMemEvalRunner(
@@ -1110,6 +1125,7 @@ def main() -> None:
     parser.add_argument("--split", choices=("development", "main_test"))
     parser.add_argument("--mragent-user-only", type=Path)
     parser.add_argument("--mragent-full-turn", type=Path)
+    parser.add_argument("--without-mragent-baselines", action="store_true")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--allow-main-test", action="store_true")
     parser.add_argument("--freeze-completed-development", action="store_true")
@@ -1118,13 +1134,17 @@ def main() -> None:
     if args.freeze_completed_development:
         freeze_completed_development(commit, ContextualLongMemEvalConfig())
         return
-    if (
-        not args.split
-        or args.mragent_user_only is None
-        or args.mragent_full_turn is None
+    if not args.split:
+        parser.error("--split is required")
+    if args.without_mragent_baselines and (
+        args.mragent_user_only is not None or args.mragent_full_turn is not None
+    ):
+        parser.error("baseline paths cannot be combined with --without-mragent-baselines")
+    if not args.without_mragent_baselines and (
+        args.mragent_user_only is None or args.mragent_full_turn is None
     ):
         parser.error(
-            "--split, --mragent-user-only, and --mragent-full-turn are required"
+            "provide both MRAgent baseline paths or use --without-mragent-baselines"
         )
     run_cli(
         args.split,
