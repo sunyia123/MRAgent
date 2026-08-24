@@ -129,6 +129,9 @@ def _resolve_memory_id(
     memory_id = value.strip()
     if memory_id in expected_memory_ids:
         return memory_id
+    for expected in expected_memory_ids:
+        if expected.startswith("RT-") and memory_id == f"M-{expected[3:]}":
+            return expected
     alias = re.fullmatch(r"M-?(\d+)", memory_id, re.IGNORECASE)
     if alias is not None:
         index = int(alias.group(1)) - 1

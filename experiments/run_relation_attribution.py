@@ -229,6 +229,18 @@ def _relation_claims(trace: Mapping[str, Any]) -> tuple[RelationClaim, ...]:
     )
 
 
+def _selected_relation_claims(
+    claims: Sequence[RelationClaim],
+    selected_memory_ids: Sequence[str],
+) -> tuple[RelationClaim, ...]:
+    selected = set(selected_memory_ids)
+    return tuple(
+        claim
+        for claim in claims
+        if set(claim.participant_memory_ids).issubset(selected)
+    )
+
+
 class RelationAttributionRunner:
     def __init__(
         self,
@@ -560,10 +572,13 @@ class RelationAttributionRunner:
         selected_ids = tuple(method["selected_memory_ids"])
         by_id = {bundle.memory_id: bundle for bundle in pool.candidates}
         selected = tuple(by_id[memory_id] for memory_id in selected_ids)
-        claims = _relation_claims(
-            method["selection_trace"].get(
-                "base_contextual_selection", method["selection_trace"]
-            )
+        claims = _selected_relation_claims(
+            _relation_claims(
+                method["selection_trace"].get(
+                    "base_contextual_selection", method["selection_trace"]
+                )
+            ),
+            selected_ids,
         )
         reader_result = _reader_result(method["reader"])
         review, review_cache = self._review(

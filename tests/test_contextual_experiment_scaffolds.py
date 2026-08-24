@@ -155,6 +155,18 @@ def test_attribution_usage_roles_map_to_distinct_paper_evidence():
     assert AttributionConfig().token_counter_version
 
 
+def test_attribution_reviews_only_relations_inside_the_final_set():
+    valid = RelationClaim(("M1", "M2"), "complementary", (), 0.8, "both needed")
+    removed_member = RelationClaim(
+        ("M1", "M3"), "redundant", (), 0.7, "M3 was removed"
+    )
+
+    assert attribution_module._selected_relation_claims(
+        (valid, removed_member),
+        ("M1", "M2"),
+    ) == (valid,)
+
+
 def test_attribution_models_share_balance_aware_key_router(monkeypatch):
     class Router:
         current_key = "key-1"

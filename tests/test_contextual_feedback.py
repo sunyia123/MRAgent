@@ -13,6 +13,7 @@ from experience_control.core.models import (
 from experience_control.core.usage_rules import ValidationEvidence
 from experience_control.feedback.review_parser_en import parse_review_en
 from experience_control.feedback.review_parser_zh import parse_review_zh
+from experience_control.feedback.leakage_sanitizer import LeakageSanitizer
 from experience_control.feedback.rule_update_policy import RuleUpdatePolicy
 from experience_control.feedback.set_contribution_reviewer import (
     SetContributionReviewer,
@@ -163,6 +164,29 @@ def test_reviewer_resolves_positional_memory_aliases_to_frozen_ids():
     assert tuple(
         item.memory_id for item in review.proposed_rules[0].participants
     ) == ("RT-D30-3", "RT-D30-5")
+
+    prefixed = parse_review_en(
+        EN_REVIEW.replace("M1", "M-D30-3").replace("M2", "M-D30-5"),
+        expected_memory_ids=("RT-D30-3", "RT-D30-5"),
+        task_id="q1",
+    )
+    assert tuple(item.memory_id for item in prefixed.member_attributions) == (
+        "RT-D30-3",
+        "RT-D30-5",
+    )
+
+
+def test_leakage_sanitizer_treats_short_numeric_answers_as_whole_tokens():
+    sanitizer = LeakageSanitizer()
+    sanitizer.validate(
+        ("Use for events completed by 2023/05/24.",),
+        forbidden_texts=("4",),
+    )
+    with pytest.raises(ValueError, match="forbidden"):
+        sanitizer.validate(
+            ("The count is 4.",),
+            forbidden_texts=("4",),
+        )
 
 
 def test_reviewer_preserves_natural_language_conditions_as_semantic_matches():
