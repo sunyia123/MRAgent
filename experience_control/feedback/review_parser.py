@@ -230,7 +230,7 @@ def parse_contextual_set_review(
         if kind == labels["member"]:
             identifier = _resolve_memory_id(identifier, expected)
             if identifier not in allowed:
-                raise MarkdownParseError("member attribution contains an unknown memory")
+                continue
             raw_label = _required(fields, labels["label"]).casefold()
             label = MEMBER_LABELS[normalized].get(raw_label)
             confidence = _CONFIDENCE_LABELS[normalized].get(
@@ -263,7 +263,7 @@ def parse_contextual_set_review(
                     continue
                 raise MarkdownParseError("relation attribution contains invalid participants")
             if any(item not in allowed for item in participant_ids):
-                raise MarkdownParseError("relation attribution contains invalid participants")
+                continue
             relation_type = _RELATION_LABELS[normalized].get(
                 _required(fields, labels["type"]).casefold()
             )
@@ -308,12 +308,18 @@ def parse_contextual_set_review(
             task_scope = tuple(
                 item.strip() for item in scope_value.split(",") if item.strip() and item.strip() not in {"None", "none", "无"}
             )
+            try:
+                participants = _participants(
+                    _required(fields, labels["participants"]), expected
+                )
+            except MarkdownParseError as error:
+                if str(error) == "proposed rule contains an unselected memory":
+                    continue
+                raise
             rules.append(
                 ConditionalUsageRule(
                     rule_id=identifier,
-                    participants=_participants(
-                        _required(fields, labels["participants"]), expected
-                    ),
+                    participants=participants,
                     action=action,
                     conditions=_conditions(_required(fields, labels["conditions"])),
                     task_scope=task_scope,

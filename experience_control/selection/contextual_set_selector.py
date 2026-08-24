@@ -73,22 +73,22 @@ class ContextualSetSelector:
         self.max_parse_retries = max_parse_retries
         self.confidence_threshold = confidence_threshold
 
-    def select(
-        self,
+    @staticmethod
+    def render_contract(
         task: OnlineTask,
         context: ContextState,
         pool: CandidatePool,
         matched_rules: Sequence[RuleMatch],
         *,
-        max_selected_memories: int = 4,
-        max_selected_tokens: int = 2048,
-        max_relation_claims: int = 4,
-        require_minimal_set: bool = True,
+        max_selected_memories: int,
+        max_selected_tokens: int,
+        max_relation_claims: int,
+        require_minimal_set: bool,
         show_context: bool = True,
         show_matched_rules: bool = True,
-    ) -> ContextualSetSelectionRun:
+    ) -> PromptContract:
         candidates = tuple(pool.candidates)
-        contract = build_prompt_contract(
+        return build_prompt_contract(
             "selector",
             locale=context.language,
             values={
@@ -128,6 +128,34 @@ class ContextualSetSelector:
                 "max_selected_tokens": max_selected_tokens,
                 "max_relation_claims": max_relation_claims,
             },
+        )
+
+    def select(
+        self,
+        task: OnlineTask,
+        context: ContextState,
+        pool: CandidatePool,
+        matched_rules: Sequence[RuleMatch],
+        *,
+        max_selected_memories: int = 4,
+        max_selected_tokens: int = 2048,
+        max_relation_claims: int = 4,
+        require_minimal_set: bool = True,
+        show_context: bool = True,
+        show_matched_rules: bool = True,
+    ) -> ContextualSetSelectionRun:
+        candidates = tuple(pool.candidates)
+        contract = self.render_contract(
+            task,
+            context,
+            pool,
+            matched_rules,
+            max_selected_memories=max_selected_memories,
+            max_selected_tokens=max_selected_tokens,
+            max_relation_claims=max_relation_claims,
+            require_minimal_set=require_minimal_set,
+            show_context=show_context,
+            show_matched_rules=show_matched_rules,
         )
         allowed_rule_ids = tuple(match.rule.rule_id for match in matched_rules)
         parsed = call_markdown_with_parse_retries(

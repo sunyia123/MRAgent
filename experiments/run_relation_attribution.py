@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from time import perf_counter
 from typing import Any, Callable, Mapping, Sequence
@@ -51,6 +51,7 @@ from experience_control.rules import RuleConsolidator, UsageRuleStore
 from experience_control.rules.matcher import MATCHER_VERSION
 from experience_control.selection.contextual_set_selector import (
     PROMPT_VERSION as SELECTOR_PROMPT_VERSION,
+    ContextualSetSelectionRun,
     ContextualSetSelector,
 )
 from experience_control.selection.contextual_set_verifier import (
@@ -58,6 +59,8 @@ from experience_control.selection.contextual_set_verifier import (
     ContextualSetVerifier,
 )
 from experience_control.selection.token_counter import TOKEN_COUNTER_VERSION
+from experience_control.selection.common import MarkdownParseFailure
+from experience_control.selection.set_parser import parse_set_selection
 from experience_control.storage import CachedMarkdownModel
 from experiments.run_longmemeval_contextual_set import (
     ContextualLongMemEvalConfig,
@@ -122,6 +125,117 @@ ATTRIBUTION_REVIEW_CONDITIONS = {
         ReviewFeatures(include_relation_attribution=False),
     ),
 }
+
+_TOKEN_BUDGET_ERROR = "selected set exceeds the context-token budget"
+
+
+def _fit_selected_ids_to_budget(
+    selected_memory_ids: Sequence[str],
+    candidates: Sequence[MemoryBundle],
+    *,
+    locale: str,
+    max_selected_tokens: int,
+) -> tuple[str, ...]:
+    by_id = {bundle.memory_id: bundle for bundle in candidates}
+    kept: list[str] = []
+    used_tokens = 0
+    for memory_id in selected_memory_ids:
+        bundle_tokens = _bundle_tokens((by_id[memory_id],), locale)
+        if used_tokens + bundle_tokens <= max_selected_tokens:
+            kept.append(memory_id)
+            used_tokens += bundle_tokens
+    return tuple(kept)
+
+
+def _select_mechanism_with_token_budget_projection(
+    selector: ContextualSetSelector,
+    task: OnlineTask,
+    context,
+    pool: CandidatePool,
+    matched_rules,
+    *,
+    max_selected_memories: int,
+    max_selected_tokens: int,
+    max_relation_claims: int,
+    require_minimal_set: bool,
+) -> ContextualSetSelectionRun:
+    try:
+        return selector.select(
+            task,
+            context,
+            pool,
+            matched_rules,
+            max_selected_memories=max_selected_memories,
+            max_selected_tokens=max_selected_tokens,
+            max_relation_claims=max_relation_claims,
+            require_minimal_set=require_minimal_set,
+        )
+    except MarkdownParseFailure as error:
+        if not error.parse_errors or any(
+            parse_error != _TOKEN_BUDGET_ERROR
+            for parse_error in error.parse_errors
+        ):
+            raise
+
+        candidates = tuple(pool.candidates)
+        parsed = parse_set_selection(
+            error.raw_attempts[-1],
+            locale=context.language,
+            candidates=candidates,
+            matched_rule_ids=tuple(
+                match.rule.rule_id for match in matched_rules
+            ),
+            max_selected_memories=max_selected_memories,
+            max_selected_tokens=10**9,
+            max_relation_claims=max_relation_claims,
+        )
+        kept_ids = _fit_selected_ids_to_budget(
+            parsed.selected_memory_ids,
+            candidates,
+            locale=context.language,
+            max_selected_tokens=max_selected_tokens,
+        )
+        kept = set(kept_ids)
+        projected = replace(
+            parsed,
+            selected_memory_ids=kept_ids,
+            sufficiency="uncertain",
+            relation_claims=tuple(
+                claim
+                for claim in parsed.relation_claims
+                if set(claim.participant_memory_ids).issubset(kept)
+            ),
+            missing_information=tuple(parsed.missing_information)
+            + (
+                "One or more model-selected experiences were omitted to satisfy the fixed context-token budget.",
+            ),
+            recommend_verification=True,
+            verification_reason=(
+                parsed.verification_reason.rstrip(". ")
+                + "; the selected set was deterministically projected into the fixed context-token budget."
+            ),
+            unique_contributions=tuple(
+                item for item in parsed.unique_contributions if item[0] in kept
+            ),
+        )
+        by_id = {bundle.memory_id: bundle for bundle in candidates}
+        contract = selector.render_contract(
+            task,
+            context,
+            pool,
+            matched_rules,
+            max_selected_memories=max_selected_memories,
+            max_selected_tokens=max_selected_tokens,
+            max_relation_claims=max_relation_claims,
+            require_minimal_set=require_minimal_set,
+        )
+        return ContextualSetSelectionRun(
+            result=projected,
+            selected_bundles=tuple(by_id[memory_id] for memory_id in kept_ids),
+            verification_reasons=("token_budget_projection",),
+            raw_attempts=error.raw_attempts,
+            contract=contract,
+        )
 
 
 def _messages_markdown(messages: Sequence[Mapping[str, str]]) -> str:
@@ -498,7 +612,8 @@ class RelationAttributionRunner:
                 ranked_candidates=pool.candidates,
                 retrieval_trace={"source": "frozen_main_candidate_pool"},
             )
-            selection = selector.select(
+            selection = _select_mechanism_with_token_budget_projection(
+                selector,
                 task,
                 preparation.context,
                 preparation.candidate_pool,

@@ -326,6 +326,25 @@ def test_contextual_selector_and_verifier_each_use_at_most_one_call():
     assert "fact 2" in verifier.contract.user_prompt
 
 
+def test_contextual_selector_uses_the_public_contract_renderer():
+    context = ContextBuilder(LongMemEvalContextAdapter()).build(_task())
+    expected = ContextualSetSelector.render_contract(
+        _task(),
+        context,
+        _pool(),
+        (),
+        max_selected_memories=4,
+        max_selected_tokens=10000,
+        max_relation_claims=4,
+        require_minimal_set=True,
+    )
+    actual = ContextualSetSelector(SequenceModel([EN_SELECTION])).select(
+        _task(), context, _pool(), (), max_selected_tokens=10000
+    )
+
+    assert actual.contract == expected
+
+
 def test_verifier_retains_the_initial_set_when_every_retry_exceeds_item_budget():
     selection_response = EN_SELECTION.replace(
         "- M2\n\n## Sufficiency",

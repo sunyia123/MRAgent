@@ -31,9 +31,12 @@ from experiments.run_locomo_conditional_rules import (
 from experiments.run_relation_attribution import (
     AttributionConfig,
     RelationAttributionRunner,
+    _select_mechanism_with_token_budget_projection,
     load_formal_task_artifacts,
     run_cli as run_attribution,
 )
+from experiments.run_longmemeval_contextual_set import _bundle_tokens
+from experience_control.selection.contextual_set_selector import ContextualSetSelector
 from experiments.scientific_common import ROOT, relation_attribution_output_root
 
 
@@ -165,6 +168,84 @@ def test_attribution_reviews_only_relations_inside_the_final_set():
         (valid, removed_member),
         ("M1", "M2"),
     ) == (valid,)
+
+
+def test_mechanism_selector_projects_only_all_token_budget_failures():
+    first = MemoryBundle(
+        "M1", "first", "fact one", "2026-01-01", ("D1",), ("D1:1",),
+        ("fact one",), retrieval_scores={"rrf": 1.0}
+    )
+    second = MemoryBundle(
+        "M2", "second", "fact two", "2026-01-02", ("D2",), ("D2:1",),
+        ("fact two",), retrieval_scores={"rrf": 0.9}
+    )
+    pool = CandidatePool("q1", (first, second), 2, "rrf", "commit")
+    task = OnlineTask("q1", "c1", "What happened?", "2026-08-23", ())
+    context = ContextState(
+        "q1", "longmemeval", "en-US", "2026-08-23", "factual_recall",
+        (), {}, {}, {}, "test-v1"
+    )
+    response = """## Final experience set
+- M1
+- M2
+
+## Sufficiency
+sufficient
+
+## Confidence
+0.9
+
+## Unique contribution of each selected experience
+- M1: supplies the first fact
+- M2: supplies the second fact
+
+## Relation claims
+- None
+
+## Matched rule IDs used
+- None
+
+## Missing information
+- None
+
+## Recommend verification
+no
+
+## Verification reason
+None
+"""
+
+    class RepeatingModel:
+        def __init__(self):
+            self.calls = 0
+
+        def chat_markdown(self, messages, *, temperature):
+            self.calls += 1
+            return response
+
+    model = RepeatingModel()
+    selector = ContextualSetSelector(model)
+    budget = _bundle_tokens((first,), "en-US")
+    selection = _select_mechanism_with_token_budget_projection(
+        selector,
+        task,
+        context,
+        pool,
+        (),
+        max_selected_memories=4,
+        max_selected_tokens=budget,
+        max_relation_claims=4,
+        require_minimal_set=True,
+    )
+
+    assert selection.result.selected_memory_ids == ("M1",)
+    assert selection.result.sufficiency == "uncertain"
+    assert selection.result.unique_contributions == (
+        ("M1", "supplies the first fact"),
+    )
+    assert selection.verification_reasons == ("token_budget_projection",)
+    assert selection.model_call_count == model.calls == 3
+    assert str(budget) in selection.contract.user_prompt
 
 
 def test_attribution_models_share_balance_aware_key_router(monkeypatch):

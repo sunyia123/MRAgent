@@ -234,6 +234,18 @@ def test_reviewer_ignores_self_relations_and_normalizes_attribution_roles():
     )
 
 
+def test_reviewer_ignores_hallucinated_unselected_members_and_dependents():
+    review = parse_review_en(
+        EN_REVIEW,
+        expected_memory_ids=("M1",),
+        task_id="q1",
+    )
+
+    assert tuple(item.memory_id for item in review.member_attributions) == ("M1",)
+    assert review.relation_attributions == ()
+    assert review.proposed_rules == ()
+
+
 def test_contextual_reviewer_uses_one_call_for_all_members_and_relations():
     model = SequenceModel([EN_REVIEW])
     review = SetContributionReviewer(model).review_contextual(
@@ -310,6 +322,32 @@ def test_rule_proposer_normalizes_ids_and_rejects_full_qa_leakage():
         forbidden_texts=("finished in May",),
     )
     assert quarantined_scope.rules == ()
+
+
+def test_rule_proposer_quarantines_single_member_combine_rules():
+    review = parse_review_en(
+        EN_REVIEW, expected_memory_ids=("M1", "M2"), task_id="q1"
+    )
+    single_member_combine = replace(
+        review,
+        proposed_rules=(
+            replace(
+                review.proposed_rules[0],
+                participants=(review.proposed_rules[0].participants[0],),
+                action="combine",
+            ),
+        ),
+    )
+
+    proposed = SetRuleProposer().propose(
+        single_member_combine,
+        task_id="q1",
+        selected_memory_ids=("M1", "M2"),
+        locale="en-US",
+        forbidden_texts=(),
+    )
+
+    assert proposed.rules == ()
 
 
 def test_rule_update_requires_local_validation_before_validated_status(tmp_path):

@@ -35,6 +35,7 @@ ALLOWED_REPAIR_DIFFS = {
     "experience_control/prompts/locale.py",
     "experience_control/retrieval/raw_turn_chunker.py",
     "experience_control/selection/contextual_set_verifier.py",
+    "experience_control/selection/contextual_set_selector.py",
     "experience_control/selection/set_parser.py",
     "experiments/replay_longmemeval_contextual_equivalent.py",
     "experiments/scientific_common.py",

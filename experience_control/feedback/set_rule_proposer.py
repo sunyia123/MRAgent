@@ -55,9 +55,9 @@ class SetRuleProposer:
             if proposal.status != "tentative":
                 raise ValueError("reviewer proposals must be tentative")
             if not proposal.conditions and not proposal.task_scope:
-                raise ValueError("usage rules must be task- or environment-conditional")
+                continue
             if proposal.action == "combine" and len(participant_ids) < 2:
-                raise ValueError("combine rules require at least two members")
+                continue
             normalized = replace(
                 proposal,
                 rule_id="pending",
