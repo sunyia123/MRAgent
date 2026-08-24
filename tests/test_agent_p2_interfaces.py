@@ -137,3 +137,22 @@ def test_graph_store_skips_non_object_personal_items_without_dropping_events(
 
     assert agent.memory.episode_events["D1:1-1"].text == "Alice visited a doctor."
     assert agent.memory.persona_list == {}
+
+
+def test_topic_store_accepts_upstream_object_text_shapes():
+    memory = MemorySystem()
+    memory.topic_id_list = ["D1:t1", "D1:t2"]
+
+    memory.add_topics(
+        {
+            "t1": {"text": "Political discourse", "tag": "politics"},
+            "t2": {"id": "t2", "name": "Popular albums"},
+        },
+        {},
+        session_id=1,
+    )
+
+    assert memory.topic_sentence_list == [
+        "D1:t1:Political discourse",
+        "D1:t2:Popular albums",
+    ]

@@ -265,6 +265,10 @@ class MemorySystem:
         for ts in topic_sentences:
             tid = f"D{session_id}:"+ts
             ttext = topic_sentences[ts]
+            if isinstance(ttext, dict):
+                ttext = ttext.get("text") or ttext.get("name")
+            if not isinstance(ttext, str):
+                raise TypeError(f"topic {tid} has no textual value")
             topic = Topic(tid, ttext)
             self.topic_dict[tid] = topic
             self.topic_sentence_list.append(tid + ":" + ttext)

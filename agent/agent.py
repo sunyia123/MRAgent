@@ -750,7 +750,7 @@ class Agent:
         return question_out
 
     @staticmethod
-    def _normalize_sentence_ids(rewrite_out):
+    def _normalize_sentence_ids(rewrite_out, source_text=None):
         # normalize each sentence id to "{origin}-{seq}" (per-origin sequence from 1 in appearance order).
         # fixes the LLM omitting "-seq" under large batches (e.g. origin=D51:3 emits id=D51:3, should be D51:3-1), which makes
         # the id invalid (schema requires ^D\d+:\d+-\d+$). Idempotent on already-valid batch=1 output.
@@ -760,11 +760,25 @@ class Agent:
         if not isinstance(sents, list):
             return
         from collections import defaultdict
+        allowed_origins = re.findall(r"dia_id:(D\d+:\d+)", source_text or "")
+        origins_by_session = defaultdict(list)
+        for origin in allowed_origins:
+            origins_by_session[origin.split(":", 1)[0][1:]].append(origin)
         cnt = defaultdict(int)
         for s in sents:
             if isinstance(s, dict) and s.get("origin"):
-                cnt[s["origin"]] += 1
-                s["id"] = f"{s['origin']}-{cnt[s['origin']]}"
+                origin = s["origin"]
+                match = re.fullmatch(r"session_(\d+)(?::(\d+))?", str(origin))
+                if match:
+                    session_id, turn_id = match.groups()
+                    candidate = f"D{session_id}:{turn_id}" if turn_id else None
+                    if candidate in allowed_origins:
+                        origin = candidate
+                    elif len(origins_by_session[session_id]) == 1:
+                        origin = origins_by_session[session_id][0]
+                    s["origin"] = origin
+                cnt[origin] += 1
+                s["id"] = f"{origin}-{cnt[origin]}"
 
     def rewrite(self, text:str):
         rewrite_prompt = Prompts.extract_rewrite_prompt(json.dumps(text, ensure_ascii=False))
@@ -774,7 +788,7 @@ class Agent:
         )
         # [fix] chat_text already returns a parsed dict; drop the redundant json.loads here (json.loads on a dict raises TypeError);
         # JSON parsing is done inside llm.chat_text.
-        self._normalize_sentence_ids(rewrite_out)  # [batch>1] fix the "-seq" of ids
+        self._normalize_sentence_ids(rewrite_out, text)  # [batch>1] fix the "-seq" of ids
         flag,err = json_scheme.check_rewrite_json(rewrite_out, text)
         max_tries = 3
         last_err = err
@@ -788,7 +802,7 @@ class Agent:
                     ],
                     temperature=config.REWRITE_RETRY_TEMPERATURE,
                 )
-                self._normalize_sentence_ids(rewrite_out)  # [batch>1] fix the "-seq" of ids
+                self._normalize_sentence_ids(rewrite_out, text)  # [batch>1] fix the "-seq" of ids
                 flag, err = json_scheme.check_rewrite_json(rewrite_out, text)
                 if flag:
                     break
