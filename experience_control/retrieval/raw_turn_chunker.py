@@ -60,6 +60,7 @@ class RawTurnChunk:
 class ChunkedRawTurns:
     bundles: tuple[MemoryBundle, ...]
     chunks: tuple[RawTurnChunk, ...]
+    skipped_bundles: tuple[MemoryBundle, ...] = ()
     preprocessing_version: str = PREPROCESSING_VERSION
     max_chunk_tokens: int = MAX_CHUNK_TOKENS
     overlap_tokens: int = CHUNK_OVERLAP_TOKENS
@@ -96,6 +97,20 @@ class ChunkedRawTurns:
             "overlap_tokens": self.overlap_tokens,
             "prefer_sentence_boundary": self.prefer_sentence_boundary,
             "parents": parents,
+            "skipped_parents": [
+                {
+                    "memory_id": bundle.memory_id,
+                    "source_session_ids": list(bundle.source_session_ids),
+                    "source_turn_ids": list(bundle.source_turn_ids),
+                    "original_full_text": bundle.summary,
+                    "original_text_hash": hashlib.sha256(
+                        bundle.summary.encode("utf-8")
+                    ).hexdigest(),
+                    "status": "skipped_empty_turn",
+                    "reason": "empty_or_whitespace_content",
+                }
+                for bundle in self.skipped_bundles
+            ],
         }
 
     def prompt_bundle(
@@ -283,12 +298,20 @@ class RawTurnChunker:
         return values
 
     def chunk(self, bundles: Sequence[MemoryBundle]) -> ChunkedRawTurns:
+        retained = []
+        skipped = []
         values = []
-        for parent_index, bundle in enumerate(bundles):
+        for bundle in bundles:
+            if not bundle.summary.strip():
+                skipped.append(bundle)
+                continue
+            parent_index = len(retained)
+            retained.append(bundle)
             values.extend(self._chunks(bundle, parent_index))
         return ChunkedRawTurns(
-            tuple(bundles),
+            tuple(retained),
             tuple(values),
+            tuple(skipped),
             preprocessing_version=self.preprocessing_version,
             max_chunk_tokens=self.max_tokens,
             overlap_tokens=self.overlap_tokens,

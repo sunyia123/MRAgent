@@ -29,9 +29,15 @@ from experiments.scientific_common import (
 
 
 ALLOWED_REPAIR_DIFFS = {
+    "experience_control/prompts/locale.py",
+    "experience_control/retrieval/raw_turn_chunker.py",
     "experience_control/selection/set_parser.py",
     "experiments/replay_longmemeval_contextual_equivalent.py",
+    "experiments/scientific_common.py",
     "tests/test_contextual_selection.py",
+    "tests/test_replay_longmemeval_contextual_equivalent.py",
+    "tests/test_scientific_common.py",
+    "tests/test_simplified_retrieval.py",
 }
 EXPECTED_METHODS = {
     "contextual_set",
@@ -104,13 +110,21 @@ def _copy_failed_task_markdown_cache(
     questions: Sequence[str],
     *,
     source_commit: str,
+    retry_prompt_versions_by_question: Mapping[str, set[str]] | None = None,
 ) -> int:
     target_path = target_root / "raw_trace.jsonl"
     existing = {str(row["cache_key"]) for row in jsonl_rows(target_path)}
     copied = 0
+    retry_prompt_versions_by_question = retry_prompt_versions_by_question or {}
     for row in jsonl_rows(source_root / "raw_trace.jsonl"):
         messages = json.dumps(row.get("messages", ()), ensure_ascii=False)
         if not any(question in messages for question in questions):
+            continue
+        if any(
+            question in messages
+            and str(row.get("prompt_version")) in prompt_versions
+            for question, prompt_versions in retry_prompt_versions_by_question.items()
+        ):
             continue
         key = str(row["cache_key"])
         if key in existing:
@@ -366,11 +380,25 @@ def replay(source_commit: str, *, split: str = "development") -> dict[str, int]:
         for row in jsonl_rows(source_root / "failures.jsonl")
         if str(row.get("task_id")) not in completed_ids
     }
+    failed_rows = {
+        str(row["task_id"]): row
+        for row in jsonl_rows(source_root / "failures.jsonl")
+        if str(row.get("task_id")) in failed_ids
+    }
+    retry_prompt_versions_by_question = {
+        tasks[task_id].question: {"contextual-set-verifier-v2"}
+        for task_id, failure in failed_rows.items()
+        if "removed/added sections do not match" in str(failure.get("error", ""))
+        or "selected set exceeds the memory-count budget" in str(
+            failure.get("error", "")
+        )
+    }
     copied_markdown = _copy_failed_task_markdown_cache(
         source_root,
         target_root,
         [tasks[task_id].question for task_id in sorted(failed_ids)],
         source_commit=source_commit,
+        retry_prompt_versions_by_question=retry_prompt_versions_by_question,
     )
     atomic_json(
         target_root / "equivalence_summary.json",

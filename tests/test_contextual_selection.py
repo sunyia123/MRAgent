@@ -250,6 +250,19 @@ def test_relation_claims_preserve_free_text_conditions_without_rejecting_the_set
     )
 
 
+def test_english_relation_claim_normalizes_conflict_noun():
+    result = parse_selection_en(
+        EN_SELECTION.replace("relation: complementary", "relation: conflict"),
+        candidates=_pool().candidates,
+        matched_rule_ids=(),
+        max_selected_memories=4,
+        max_selected_tokens=10000,
+        max_relation_claims=4,
+    )
+
+    assert result.relation_claims[0].relation_type == "conflicting"
+
+
 def test_verifier_derives_an_omitted_removal_from_the_final_set():
     result = parse_verification_en(
         EN_VERIFICATION_WITH_DERIVED_REMOVAL,

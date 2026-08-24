@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+import time
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -58,9 +59,17 @@ def assert_online_only(value: object, path: str = "online") -> None:
 
 def append_jsonl(path: Path, value: Mapping[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8", newline="\n") as output:
-        output.write(json.dumps(dict(value), ensure_ascii=False, sort_keys=True) + "\n")
-        output.flush()
+    line = json.dumps(dict(value), ensure_ascii=False, sort_keys=True) + "\n"
+    for attempt in range(3):
+        try:
+            with path.open("a", encoding="utf-8", newline="\n") as output:
+                output.write(line)
+                output.flush()
+            return
+        except PermissionError:
+            if attempt == 2:
+                raise
+            time.sleep(0.1 * (attempt + 1))
 
 
 def jsonl_rows(path: Path) -> tuple[dict[str, Any], ...]:

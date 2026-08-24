@@ -1,3 +1,4 @@
+import hashlib
 from dataclasses import replace
 
 import numpy as np
@@ -156,6 +157,32 @@ def test_raw_turn_chunk_v2_keeps_short_text_byte_for_byte():
 
     assert chunk.text == bundle.summary
     assert (chunk.char_start, chunk.char_end) == (0, len(bundle.summary))
+
+
+def test_raw_turn_chunker_skips_empty_turns_and_records_provenance():
+    bundles = RawTurnMemoryBackend().build(task())[:2]
+    empty = replace(bundles[0], summary="  \n", source_texts=("  \n",))
+
+    chunked = RawTurnChunker(CharacterTokenizer()).chunk((empty, bundles[1]))
+
+    assert chunked.bundles == (bundles[1],)
+    assert {chunk.parent_memory_id for chunk in chunked.chunks} == {
+        bundles[1].memory_id
+    }
+    skipped = chunked.provenance()["skipped_parents"]
+    assert skipped == [
+        {
+            "memory_id": empty.memory_id,
+            "source_session_ids": list(empty.source_session_ids),
+            "source_turn_ids": list(empty.source_turn_ids),
+            "original_full_text": empty.summary,
+            "original_text_hash": hashlib.sha256(
+                empty.summary.encode("utf-8")
+            ).hexdigest(),
+            "status": "skipped_empty_turn",
+            "reason": "empty_or_whitespace_content",
+        }
+    ]
 
 
 def test_parent_vector_score_is_max_chunk_and_evidence_stays_on_parent_turn():

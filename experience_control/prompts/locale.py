@@ -17,6 +17,7 @@ RELATION_LABELS = {
         "complementary": "complementary",
         "redundant": "redundant",
         "replacement": "replacement",
+        "conflict": "conflicting",
         "conflicting": "conflicting",
         "independent": "independent",
     },
