@@ -132,3 +132,24 @@ def test_equivalence_replay_rejects_cache_affected_by_normalization_fix(tmp_path
     rewrite_path.write_text(json.dumps(value) + "\n", encoding="utf-8")
 
     assert _completed_cache_is_equivalent(task_root) is False
+
+
+def test_equivalence_replay_rejects_hallucinated_empty_session(tmp_path):
+    task_root = tmp_path / "q1"
+    task_root.mkdir()
+    value = {
+        "session_1": {
+            "topics": {},
+            "personal_sentences": [],
+            "sentence": [{"id": "D1:1-1", "origin": "D1:1"}],
+        }
+    }
+    (task_root / "rewrite.jsonl").write_text(
+        json.dumps(value) + "\n",
+        encoding="utf-8",
+    )
+
+    assert _completed_cache_is_equivalent(
+        task_root,
+        {"session_1": "time:2024/01/01"},
+    ) is False

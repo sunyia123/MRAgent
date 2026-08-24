@@ -781,6 +781,19 @@ class Agent:
                 s["id"] = f"{origin}-{cnt[origin]}"
 
     def rewrite(self, text:str):
+        if (
+            config.DATASET == "LM"
+            and re.match(r"\s*Session session_\d+:\s*\n", text)
+            and not re.search(r"dia_id\s*:", text, re.IGNORECASE)
+        ):
+            date_match = re.search(r"(\d{4})[/-](\d{2})[/-](\d{2})", text)
+            conversation_time = "-".join(date_match.groups()) if date_match else ""
+            return {
+                "conversation_time": conversation_time,
+                "sentence": [],
+                "topics": {},
+                "personal_sentences": [],
+            }
         rewrite_prompt = Prompts.extract_rewrite_prompt(json.dumps(text, ensure_ascii=False))
         rewrite_out = self.llm.chat_text(
             messages=[{"role": "system", "content": Prompts.REWRITE_SYSTEM_PROMPT},
@@ -929,6 +942,10 @@ class Agent:
                     # write a null placeholder to keep line-index alignment with store_keyword (store_event_new handles keys=None)
                     logger.warning(f"record_rewrite[{i}] value is None; writing null placeholder")
                     f.write("null\n")
+                    f.flush()
+                    continue
+                if not (session_data.get("sentence") or []):
+                    f.write(json.dumps({"sentence": []}, ensure_ascii=False) + "\n")
                     f.flush()
                     continue
                 # feed only {id, text} to extract_keys, dropping the rewrite-stage tag/origin/topic/time,

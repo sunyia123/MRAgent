@@ -189,11 +189,18 @@ def _baseline_config(
     return value
 
 
-def _completed_cache_is_equivalent(task_root: Path) -> bool:
+def _completed_cache_is_equivalent(
+    task_root: Path,
+    sample: Mapping[str, str] | None = None,
+) -> bool:
     rewrite_path = task_root / "rewrite.jsonl"
     if not rewrite_path.is_file():
         return False
-    for row in jsonl_rows(rewrite_path):
+    rows = jsonl_rows(rewrite_path)
+    source_texts = tuple(sample.values()) if sample is not None else (None,) * len(rows)
+    if len(rows) != len(source_texts):
+        return False
+    for row, source_text in zip(rows, source_texts, strict=True):
         events = next(iter(row.values())) if row else None
         if not isinstance(events, dict):
             return False
@@ -202,6 +209,15 @@ def _completed_cache_is_equivalent(task_root: Path) -> bool:
             not isinstance(text, str) for text in topics.values()
         ):
             return False
+        if source_text is not None and not re.search(
+            r"dia_id\s*:", source_text, re.IGNORECASE
+        ):
+            if any(
+                events.get(field)
+                for field in ("sentence", "topics", "personal_sentences")
+            ):
+                return False
+            continue
         for sentence in events.get("sentence") or ():
             if not isinstance(sentence, dict):
                 return False
@@ -278,7 +294,11 @@ def replay_completed(
     atomic_json(target_root / "config.json", target_config)
     target_results = target_root / "results.jsonl"
     existing = {row["task_id"]: row for row in jsonl_rows(target_results)}
+    input_root = scientific_input_root(manifest, split)
+    online_values = json.loads((input_root / "online.json").read_text(encoding="utf-8"))
+    online_by_id = {str(task["task_id"]): task for task in online_values}
     replayed = 0
+    requires_rerun = set()
     source_rows = jsonl_rows(source_root / "results.jsonl")
     for source_row in source_rows:
         task_id = str(source_row["task_id"])
@@ -287,8 +307,13 @@ def replay_completed(
             if registration.get("equivalence_verified") is not True:
                 raise ValueError(f"target contains an unverified result: {task_id}")
             continue
-        if not _completed_cache_is_equivalent(source_root / "tasks" / task_id):
-            raise ValueError(f"completed task requires rerun after normalization fix: {task_id}")
+        sample = _session_sample(_visible_task(online_by_id[task_id], turn_policy))
+        if not _completed_cache_is_equivalent(
+            source_root / "tasks" / task_id,
+            sample,
+        ):
+            requires_rerun.add(task_id)
+            continue
         value = copy.deepcopy(source_row)
         value.update(
             {
@@ -316,6 +341,8 @@ def replay_completed(
     completed_ids = set(existing)
     manifest_ids = set(manifest["ids"])
     for task_id in sorted(manifest_ids.difference(completed_ids)):
+        if task_id in requires_rerun:
+            continue
         _copy_task_cache(
             source_root / "tasks" / task_id,
             target_root / "tasks" / task_id,
@@ -329,6 +356,7 @@ def replay_completed(
             "registered": len(existing),
             "newly_registered": replayed,
             "requires_rerun": len(manifest_ids.difference(completed_ids)),
+            "non_equivalent_completed_tasks": sorted(requires_rerun),
         },
     )
     return replayed
