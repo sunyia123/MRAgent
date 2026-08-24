@@ -112,6 +112,21 @@ def parse_conditions(value: str) -> tuple[RuleCondition, ...]:
     return tuple(conditions)
 
 
+def _parse_relation_conditions(value: str) -> tuple[RuleCondition, ...]:
+    conditions = []
+    for item in value.split(";"):
+        stripped = item.strip()
+        if not stripped or stripped in {"None", "none", "无"}:
+            continue
+        try:
+            conditions.extend(parse_conditions(stripped))
+        except MarkdownParseError:
+            conditions.append(
+                RuleCondition("relation_context", "semantic_match", stripped)
+            )
+    return tuple(conditions)
+
+
 def _relation_fields(line: str, locale: str) -> dict[str, str]:
     fields = {}
     for part in line.removeprefix("-").strip().split("|"):
@@ -177,7 +192,7 @@ def parse_relation_claims(
             RelationClaim(
                 participant_memory_ids=participants,
                 relation_type=relation_type,
-                context_conditions=parse_conditions(fields["conditions"]),
+                context_conditions=_parse_relation_conditions(fields["conditions"]),
                 confidence=confidence,
                 rationale=fields["rationale"],
             )

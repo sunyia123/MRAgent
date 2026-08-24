@@ -217,6 +217,39 @@ def test_bilingual_parsers_return_the_same_internal_contract():
     assert english.relation_claims[0].context_conditions == chinese.relation_claims[0].context_conditions
 
 
+def test_relation_claims_preserve_free_text_conditions_without_rejecting_the_set():
+    selection = parse_selection_en(
+        EN_SELECTION.replace("task_intent eq temporal", "same event"),
+        candidates=_pool().candidates,
+        matched_rule_ids=(),
+        max_selected_memories=4,
+        max_selected_tokens=10000,
+        max_relation_claims=4,
+    )
+    verification = parse_verification_en(
+        EN_VERIFICATION.replace(
+            "## Relation claims\n- None",
+            "## Relation claims\n"
+            "- participants: M1, M2 | relation: complementary | confidence: 0.80 "
+            "| conditions: same_gift_same_price | rationale: the facts refer to the same gift",
+        ),
+        candidates=_pool().candidates,
+        initial_memory_ids=("M1", "M2"),
+        max_selected_memories=4,
+        max_selected_tokens=10000,
+        max_relation_claims=4,
+    )
+
+    assert selection.relation_claims[0].context_conditions == (
+        RuleCondition("relation_context", "semantic_match", "same event"),
+    )
+    assert verification.relation_claims[0].context_conditions == (
+        RuleCondition(
+            "relation_context", "semantic_match", "same_gift_same_price"
+        ),
+    )
+
+
 def test_verifier_derives_an_omitted_removal_from_the_final_set():
     result = parse_verification_en(
         EN_VERIFICATION_WITH_DERIVED_REMOVAL,
