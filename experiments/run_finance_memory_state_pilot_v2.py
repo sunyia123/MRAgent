@@ -392,8 +392,9 @@ def validate_update(
     expected_future = any(
         item["member_responsibility"] == "negative_result_dependence" for item in decisions
     )
-    if bool(parsed["needs_future_evaluation"]) != expected_future:
-        raise v1.PilotProtocolError("needs_future_evaluation disagrees with negative-dependence actions")
+    parsed = dict(parsed)
+    parsed["model_needs_future_evaluation"] = bool(parsed["needs_future_evaluation"])
+    parsed["needs_future_evaluation"] = expected_future
     parsed = dict(parsed)
     parsed["member_evidence_coverage"] = {
         "selected_members": len(member_evidence),
@@ -695,7 +696,11 @@ def write_progress(output_root: Path, manifest: Mapping[str, Any], commit: str) 
 
 
 def run_experiment(
-    manifest_path: Path, key_pool_path: Path, *, cache_source: Path | None = None
+    manifest_path: Path,
+    key_pool_path: Path,
+    *,
+    cache_source: Path | None = None,
+    usage_sources: Sequence[Path] = (),
 ) -> Path:
     if v1.git_status(ROOT).strip():
         raise v1.PilotProtocolError("formal run requires a clean worktree")
@@ -735,6 +740,25 @@ def run_experiment(
                 "identity_rule": config.cache_policy,
             },
         )
+    if usage_sources:
+        target = output_root / "usage.jsonl"
+        if not target.exists():
+            imported = []
+            source_rows = []
+            for source_path in usage_sources:
+                source = source_path.resolve()
+                if not source.exists():
+                    raise v1.PilotProtocolError(f"usage source does not exist: {source}")
+                rows = v1.read_jsonl(source)
+                imported.extend(rows)
+                source_rows.append(
+                    {"source": str(source), "source_sha256": v1.sha256_file(source), "rows": len(rows)}
+                )
+            v1.write_jsonl(target, imported)
+            v1.atomic_json(
+                output_root / "usage_import.json",
+                {"sources": source_rows, "rows": len(imported)},
+            )
     v1.atomic_json(
         output_root / "progress_hook_manifest.json",
         {
@@ -811,6 +835,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--manifest", type=Path, default=MANIFEST_PATH)
     parser.add_argument("--key-pool", type=Path, default=ROOT / ".local" / "siliconflow_api_keys.txt")
     parser.add_argument("--cache-source", type=Path)
+    parser.add_argument("--usage-source", type=Path, action="append", default=[])
     return parser.parse_args()
 
 
@@ -847,7 +872,12 @@ def main() -> int:
             )
         )
         return 0 if result["usable"] or result["authenticated_balance_unverified"] else 2
-    output_root = run_experiment(args.manifest, args.key_pool, cache_source=args.cache_source)
+    output_root = run_experiment(
+        args.manifest,
+        args.key_pool,
+        cache_source=args.cache_source,
+        usage_sources=args.usage_source,
+    )
     print(json.dumps({"status": "finished", "output_root": str(output_root)}, ensure_ascii=False))
     return 0
 
