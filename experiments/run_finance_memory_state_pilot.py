@@ -103,6 +103,7 @@ class PilotConfig:
     chat_normal_limit: int = CHAT_NORMAL_LIMIT
     chat_hard_limit: int = CHAT_HARD_LIMIT
     max_concurrency: int = 4
+    structured_output_max_tokens: int = 1600
     prior_provider_requests: int = 0
     reader_prompt_version: str = "finance-fixed-reader-v1"
     selector_prompt_version: str = "finance-state-selector-v1"
@@ -927,7 +928,11 @@ class JsonCallManager:
                             messages=list(messages),
                             temperature=self.config.temperature,
                             seed=self.config.seed,
-                            max_tokens=1600 if role in {"state_selector", "update_decision"} else 800,
+                            max_tokens=(
+                                self.config.structured_output_max_tokens
+                                if role in {"state_selector", "update_decision"}
+                                else 800
+                            ),
                             response_format={"type": "json_object"},
                             extra_body={"enable_thinking": False},
                         )

@@ -19,6 +19,7 @@ __pycache__/
 
 # secrets
 .env
+.local/
 
 # local environment + official benchmark downloads + generated experiment state
 .venv/
