@@ -924,8 +924,9 @@ class JsonCallManager:
                             messages=list(messages),
                             temperature=self.config.temperature,
                             seed=self.config.seed,
-                            max_tokens=2048,
+                            max_tokens=1600 if role in {"state_selector", "update_decision"} else 800,
                             response_format={"type": "json_object"},
+                            extra_body={"enable_thinking": False},
                         )
                     latency = time.perf_counter() - started
                     raw = response.choices[0].message.content or ""
@@ -1074,18 +1075,43 @@ def leak_check(task: Mapping[str, Any]) -> None:
 
 
 def selection_payload(task: Mapping[str, Any]) -> dict[str, Any]:
+    context = task["task_context"]
+    compact_context = {
+        "task_id": context["task_id"],
+        "target_entity": context["target_entity"],
+        "decision_time": context["decision_time"],
+        "forecast_horizon": context["forecast_horizon"],
+        "task_goal": context["task_goal"],
+        "market_state": context["market_state"],
+        "visible_information": [
+            {
+                "information_id": item["information_id"],
+                "topic": item["topic"],
+                "temporal_type": item["temporal_type"],
+                "summary": item["summary"],
+            }
+            for item in context["visible_information"]
+        ],
+    }
     candidates = []
     for candidate in task["candidate_pool"]["candidates"]:
         memory = dict(candidate["memory"])
-        memory["content"] = trim_text_to_tokens(memory["content"], 520)
+        memory["content"] = trim_text_to_tokens(memory["content"], 300)
+        historical = candidate["historical_outcome"]
         candidates.append(
             {
                 "memory": memory,
-                "historical_outcome": candidate["historical_outcome"],
+                "historical_outcome": {
+                    "outcome_id": historical["outcome_id"],
+                    "observed_at": historical["observed_at"],
+                    "outcome_label": historical["outcome_label"],
+                    "reference_prediction": historical["task_score"]["reference_prediction"],
+                    "reference_correct": historical["task_score"]["correct"],
+                },
             }
         )
     payload = {
-        "task_context": task["task_context"],
+        "task_context": compact_context,
         "candidate_memories": candidates,
         "budget": {"max_memories": MAX_SELECTED, "max_memory_tokens": MAX_MEMORY_TOKENS},
     }

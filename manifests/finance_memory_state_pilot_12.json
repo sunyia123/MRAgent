@@ -1,9 +1,9 @@
 {
   "protocol_version": "finance-memory-state-pilot-v1",
   "selection_seed": 66,
-  "source_snapshot_hash": "e7070db496657968224a491ba775e1540b03b668915c67ecadd2b571dc3795b1",
+  "source_snapshot_hash": "a66ccc81e66dc50c996e400a00e131bc5b2faa3f4a4328d15c099f723a941bcc",
   "schema_hashes": {
-    "memory_state_assessment.schema.json": "e1a0a6db781fc826badf48a18a6b2d63f9bc9621bf4d4bb1a50a8df1a3ea7083",
+    "memory_state_assessment.schema.json": "0ad94f53578e93cc69bfcb8dd47b5ceeb906c97ef376460cc803dad3c3f381e0",
     "memory_update_decision.schema.json": "d0462886d931e429d7451e27227e6efd4fbbb17bdb94cecb39e514ce40b4018d",
     "outcome_observation.schema.json": "e0f3d9db9ad07160758f0507b299a65b85154ad356ac9e939eb6005df39a4ec3",
     "reflection_memory.schema.json": "9fbd849ef7a1d693eea99594aa644598f00942c24102f4a22c676991435924e0",
@@ -12,7 +12,7 @@
   },
   "prompt_hashes": {
     "fixed_reader.md": "f1bf7edf123f1b47a73c287f82d8ce8e028837e4c604985daa47a805de029137",
-    "state_selector.md": "34b3ebb8fc707e744a75da406956bc6cf79ff23b861610b16c6f3bf840a4ac41",
+    "state_selector.md": "bfa4a83f2c0ea0f52eb305d4170f2619f327837247b58cd168df09e36c75737a",
     "update_decision.md": "09e720c56d1b15a590668132e6eaa3c40ffd81cf3c84a027034d9a785f5efaa4"
   },
   "online_field_policy": {

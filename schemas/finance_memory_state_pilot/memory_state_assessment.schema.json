@@ -16,8 +16,8 @@
           "memory_id": {"type": "string"},
           "status": {"enum": ["effective", "condition_mismatch", "insufficient_evidence"]},
           "confidence": {"type": "number", "minimum": 0, "maximum": 1},
-          "evidence_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
-          "rationale": {"type": "string"},
+          "evidence_refs": {"type": "array", "items": {"type": "string"}, "maxItems": 3, "uniqueItems": true},
+          "rationale": {"type": "string", "maxLength": 160},
           "assessment_version": {"const": "finance-state-selector-v1"}
         }
       }
