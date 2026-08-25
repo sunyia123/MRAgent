@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finance-memory-state-pilot/reflection-memory-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "memory_id",
+    "content",
+    "derived_from",
+    "applicability_condition",
+    "created_at",
+    "version_id"
+  ],
+  "properties": {
+    "memory_id": {"type": "string", "minLength": 1},
+    "content": {"type": "string", "minLength": 1},
+    "derived_from": {
+      "type": "array",
+      "items": {"type": "string"},
+      "minItems": 2,
+      "uniqueItems": true
+    },
+    "applicability_condition": {"type": "string"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "version_id": {"type": "string", "minLength": 1}
+  }
+}

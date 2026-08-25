@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finance-memory-state-pilot/task-prediction-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["prediction", "rationale"],
+  "properties": {
+    "prediction": {"enum": ["涨", "跌"]},
+    "rationale": {"type": "string", "minLength": 1}
+  }
+}

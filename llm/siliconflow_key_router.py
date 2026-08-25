@@ -2,6 +2,11 @@ from __future__ import annotations
 
 import os
 import re
+import hashlib
+import threading
+import time
+from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
@@ -27,6 +32,13 @@ class SiliconFlowKeyProbeError(RuntimeError):
 
 class SiliconFlowKeyPoolFileError(RuntimeError):
     pass
+
+
+@dataclass(frozen=True)
+class SiliconFlowKeyLease:
+    index: int
+    api_key: str
+    fingerprint: str
 
 
 def check_siliconflow_key(
@@ -179,3 +191,129 @@ class SiliconFlowKeyRouter:
             not in self._depleted_indexes
         ]
         return self._select_from(indexes, checked_count=len(indexes))
+
+
+class ConcurrentSiliconFlowKeyRouter:
+    """Lease at most one in-flight request per usable SiliconFlow key."""
+
+    def __init__(
+        self,
+        api_keys: Iterable[str],
+        *,
+        probe: Callable[[str], bool] = check_siliconflow_key,
+        max_concurrency: int = 4,
+    ) -> None:
+        keys = tuple(dict.fromkeys(key.strip() for key in api_keys if key.strip()))
+        if not keys:
+            raise ValueError("SiliconFlow API key pool is empty")
+        usable = tuple(key for key in keys if probe(key))
+        if not usable:
+            raise NoAvailableSiliconFlowKey(
+                f"No usable SiliconFlow API key in pool ({len(keys)} checked)"
+            )
+        self._api_keys = usable
+        self._limit = min(len(usable), max(1, int(max_concurrency)))
+        self._in_flight: set[int] = set()
+        self._depleted: set[int] = set()
+        self._cooldown_until: dict[int, float] = {}
+        self._next_index = 0
+        self._condition = threading.Condition()
+
+    @classmethod
+    def from_file(
+        cls,
+        path: str | Path = DEFAULT_POOL_FILE,
+        *,
+        probe: Callable[[str], bool] = check_siliconflow_key,
+        max_concurrency: int = 4,
+    ) -> "ConcurrentSiliconFlowKeyRouter":
+        return cls(
+            load_siliconflow_keys(path),
+            probe=probe,
+            max_concurrency=max_concurrency,
+        )
+
+    @property
+    def usable_key_count(self) -> int:
+        return len(self._api_keys) - len(self._depleted)
+
+    @property
+    def max_concurrency(self) -> int:
+        return self._limit
+
+    @staticmethod
+    def fingerprint(api_key: str) -> str:
+        return hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:12]
+
+    def _available_index(self, now: float) -> int | None:
+        if len(self._in_flight) >= self._limit:
+            return None
+        for offset in range(len(self._api_keys)):
+            index = (self._next_index + offset) % len(self._api_keys)
+            if index in self._depleted or index in self._in_flight:
+                continue
+            if self._cooldown_until.get(index, 0.0) > now:
+                continue
+            return index
+        return None
+
+    def acquire(self, *, timeout: float = 180.0) -> SiliconFlowKeyLease:
+        deadline = time.monotonic() + timeout
+        with self._condition:
+            while True:
+                if self.usable_key_count <= 0:
+                    raise NoAvailableSiliconFlowKey(
+                        "No usable SiliconFlow API key remains"
+                    )
+                now = time.monotonic()
+                index = self._available_index(now)
+                if index is not None:
+                    self._in_flight.add(index)
+                    self._next_index = (index + 1) % len(self._api_keys)
+                    key = self._api_keys[index]
+                    return SiliconFlowKeyLease(
+                        index=index,
+                        api_key=key,
+                        fingerprint=self.fingerprint(key),
+                    )
+                remaining = deadline - now
+                if remaining <= 0:
+                    raise NoAvailableSiliconFlowKey(
+                        "Timed out waiting for a SiliconFlow API key lease"
+                    )
+                cooldowns = [
+                    value - now
+                    for index, value in self._cooldown_until.items()
+                    if index not in self._depleted and value > now
+                ]
+                self._condition.wait(
+                    timeout=min(remaining, min(cooldowns) if cooldowns else 1.0)
+                )
+
+    def release(self, lease: SiliconFlowKeyLease) -> None:
+        with self._condition:
+            self._in_flight.discard(lease.index)
+            self._condition.notify_all()
+
+    @contextmanager
+    def lease(self, *, timeout: float = 180.0):
+        value = self.acquire(timeout=timeout)
+        try:
+            yield value
+        finally:
+            self.release(value)
+
+    def mark_balance_exhausted(self, lease: SiliconFlowKeyLease) -> None:
+        with self._condition:
+            self._depleted.add(lease.index)
+            self._condition.notify_all()
+
+    def mark_rate_limited(
+        self, lease: SiliconFlowKeyLease, *, cooldown_seconds: float = 30.0
+    ) -> None:
+        with self._condition:
+            self._cooldown_until[lease.index] = max(
+                self._cooldown_until.get(lease.index, 0.0),
+                time.monotonic() + max(1.0, cooldown_seconds),
+            )
+            self._condition.notify_all()

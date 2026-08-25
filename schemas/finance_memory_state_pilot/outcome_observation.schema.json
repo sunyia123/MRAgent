@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finance-memory-state-pilot/outcome-observation-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "outcome_id",
+    "task_id",
+    "observed_at",
+    "matured",
+    "outcome_label",
+    "task_score",
+    "source_ref"
+  ],
+  "properties": {
+    "outcome_id": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "matured": {"type": "boolean"},
+    "outcome_label": {"enum": ["涨", "跌"]},
+    "task_score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference_prediction", "correct", "pct_change"],
+      "properties": {
+        "reference_prediction": {"enum": ["涨", "跌"]},
+        "correct": {"type": "boolean"},
+        "pct_change": {"type": "number"}
+      }
+    },
+    "source_ref": {"type": "string", "minLength": 1}
+  }
+}

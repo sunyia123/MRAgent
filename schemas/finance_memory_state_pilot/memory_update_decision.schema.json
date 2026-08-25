@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finance-memory-state-pilot/memory-update-decision-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "target_memory_ids", "decisions", "needs_intervention"],
+  "properties": {
+    "task_id": {"type": "string"},
+    "target_memory_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["memory_id", "action", "expected_condition", "confidence", "evidence_refs", "rationale", "decision_version"],
+        "properties": {
+          "memory_id": {"type": "string"},
+          "action": {"enum": ["keep", "forget", "correct", "abstract"]},
+          "expected_condition": {"type": "string"},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "evidence_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "rationale": {"type": "string"},
+          "decision_version": {"const": "finance-memory-update-v1"}
+        }
+      }
+    },
+    "needs_intervention": {"type": "boolean"}
+  }
+}

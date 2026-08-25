@@ -1,0 +1,48 @@
+{
+  "source_root": "D:\\Desktop\\Study\\0-Project\\xiaoximian",
+  "source_git_commit": "be63bd875e78ff568ce0704f3dcae30f6382755e",
+  "source_git_dirty": true,
+  "files": [
+    {
+      "path": "D:\\Desktop\\Study\\0-Project\\xiaoximian\\output\\贵州茅台_rolling_log_v7.xlsx",
+      "size": 389556,
+      "sha256": "7c8e4be9511c60b2822b315f4539ca2f6c6f12605913f7e87efd5e2a406a5cc3"
+    },
+    {
+      "path": "D:\\Desktop\\Study\\0-Project\\xiaoximian\\source\\贵州茅台_600519_2024_hfq.csv",
+      "size": 18435,
+      "sha256": "787b800daa71d02f5d98b1c8f60240b5bf1d028afc9ef18d4fe63e80d96e1dfb"
+    },
+    {
+      "path": "D:\\Desktop\\Study\\0-Project\\xiaoximian\\output\\贵州茅台_weight_trace.csv",
+      "size": 8077,
+      "sha256": "caddee0f051bf31ba0ac1e6c15ce5a7bce4cbc4073939af5bc0dab47b07ecb3e"
+    },
+    {
+      "path": "D:\\Desktop\\Study\\0-Project\\xiaoximian\\output\\中国铝业_rolling_log_v7.xlsx",
+      "size": 409364,
+      "sha256": "3dac918b5490b9bf6e1517388f30de64864a67aed10f4d18c669471c510941e0"
+    },
+    {
+      "path": "D:\\Desktop\\Study\\0-Project\\xiaoximian\\source\\中国铝业_601600_2024_hfq.csv",
+      "size": 15984,
+      "sha256": "20b5b1e40e5c5193d9a419443e3d8abea5f4ab66e92bd5098dfaa78f7917ec64"
+    },
+    {
+      "path": "D:\\Desktop\\Study\\0-Project\\xiaoximian\\output\\中国铝业_weight_trace.csv",
+      "size": 8247,
+      "sha256": "d36faca1256c4f452a46a702b4e519fb4e457061b24693d7eb83d0fa508fb9bb"
+    },
+    {
+      "path": "D:\\Desktop\\Study\\0-Project\\xiaoximian\\chroma_db\\chroma.sqlite3",
+      "size": 27082752,
+      "sha256": "bca707f6b38737ecfedf89e90457f2e0ffb461eb0715b1b161c203e186130ea5"
+    }
+  ],
+  "collections": {
+    "贵州茅台": "mem_600519_rolling_v7_agentic_qwen_4b",
+    "中国铝业": "mem_601600_rolling_v7_agentic_qwen_4b"
+  },
+  "created_at": "2026-08-25T19:20:15.959791+08:00",
+  "snapshot_hash": "e7070db496657968224a491ba775e1540b03b668915c67ecadd2b571dc3795b1"
+}

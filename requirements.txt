@@ -6,6 +6,7 @@ requests==2.32.5
 regex==2022.4.24
 jsonschema==4.25.1       # rewrite / keyword JSON-schema validation
 python-dotenv==1.1.1     # load OPENROUTER_API_KEY from .env
+openpyxl==3.1.5          # read frozen financial pilot workbooks
 tqdm==4.67.1
 transformers==4.55.4    # exact BGE-M3 token counts and offset-aware raw-turn chunks
 sentencepiece==0.2.1    # BGE-M3 tokenizer backend
