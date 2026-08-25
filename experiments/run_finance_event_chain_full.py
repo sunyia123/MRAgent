@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import pandas as pd
+import httpx
 import requests
 from jsonschema import Draft202012Validator
 from openai import APIConnectionError, APIStatusError, OpenAI
@@ -395,7 +396,13 @@ class AuditedJsonClient:
         with self._lock:
             client = self._clients.get(fingerprint)
             if client is None:
-                client = OpenAI(api_key=key, base_url=DEFAULT_BASE_URL, timeout=180.0, max_retries=0)
+                client = OpenAI(
+                    api_key=key,
+                    base_url=DEFAULT_BASE_URL,
+                    timeout=180.0,
+                    max_retries=0,
+                    http_client=httpx.Client(timeout=180.0, trust_env=False),
+                )
                 self._clients[fingerprint] = client
             return client
 
@@ -1297,11 +1304,13 @@ def validate_local_artifacts() -> dict[str, Any]:
 
 def probe_key_pool(path: Path) -> dict[str, Any]:
     rows = []
+    session = requests.Session()
+    session.trust_env = False
     for key in dict.fromkeys(load_siliconflow_keys(path)):
         fingerprint = hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
         started = time.perf_counter()
         try:
-            response = requests.get(
+            response = session.get(
                 f"{DEFAULT_BASE_URL}/models",
                 headers={"Authorization": f"Bearer {key}"},
                 timeout=15.0,
@@ -1331,6 +1340,23 @@ def probe_key_pool(path: Path) -> dict[str, Any]:
     }
     atomic_json(ROOT / ".local" / "finance_event_chain_key_probe.json", result)
     return result
+
+
+def direct_key_probe(key: str) -> bool:
+    session = requests.Session()
+    session.trust_env = False
+    response = session.get(
+        f"{DEFAULT_BASE_URL}/models",
+        headers={"Authorization": f"Bearer {key}"},
+        timeout=15.0,
+    )
+    if response.status_code in {401, 402, 403}:
+        return False
+    if response.status_code != 200:
+        raise ExperimentProtocolError(
+            f"SiliconFlow key probe returned HTTP {response.status_code}"
+        )
+    return True
 
 
 def initialize_run(manifest: Mapping[str, Any], run_root: Path) -> ExperimentConfig:
@@ -1401,7 +1427,11 @@ def main() -> None:
     run_root = (args.run_root or ROOT / "runs" / "scientific" / "finance_event_chain_full" / current_commit() / "full2024").resolve()
     config = initialize_run(manifest, run_root)
     keys = load_siliconflow_keys(args.key_pool)
-    router = ConcurrentSiliconFlowKeyRouter(keys, max_concurrency=config.max_concurrency)
+    router = ConcurrentSiliconFlowKeyRouter(
+        keys,
+        probe=direct_key_probe,
+        max_concurrency=config.max_concurrency,
+    )
     client = AuditedJsonClient(router=router, run_root=run_root, config=config)
     news = read_news()
     target_prices, all_prices = read_prices()
