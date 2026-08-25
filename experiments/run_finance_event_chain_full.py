@@ -647,6 +647,10 @@ def extract_one_day(
     events = validate_extracted_events(task, news_rows, result.parsed)
     save_call(directory, "event_extraction", messages, result)
     atomic_json(final_path, {"events": events})
+    append_jsonl(
+        run_root / "stage_progress" / "event_extraction.jsonl",
+        {"task_id": task["task_id"], "target_trade_date": task["target_trade_date"], "completed_at": datetime.now(TZ8).isoformat()},
+    )
     return True
 
 
@@ -798,6 +802,8 @@ def run_link_stage(
         events = json.loads(event_path.read_text(encoding="utf-8"))["events"]
         link_directory = directory / "event_linking"
         link_path = link_directory / "event_links.json"
+        linked_events_path = link_directory / "linked_events.json"
+        newly_completed = not linked_events_path.exists()
         if link_path.exists():
             links = json.loads(link_path.read_text(encoding="utf-8"))["links"]
         elif not events:
@@ -842,7 +848,12 @@ def run_link_stage(
                 record_failure(run_root, task, "event_linking", error)
                 raise
         apply_links(events, links, event_to_chain)
-        atomic_json(link_directory / "linked_events.json", {"events": events})
+        atomic_json(linked_events_path, {"events": events})
+        if newly_completed:
+            append_jsonl(
+                run_root / "stage_progress" / "event_linking.jsonl",
+                {"task_id": task["task_id"], "target_trade_date": task["target_trade_date"], "completed_at": datetime.now(TZ8).isoformat()},
+            )
         historical.extend(events)
         completed += 1
         update_progress(run_root, stage="event_linking", completed=completed, total=len(tasks))
@@ -1088,6 +1099,10 @@ def call_prediction(
     predictions = validate_predictions(result.parsed)
     save_call(directory, "prediction", messages, result)
     atomic_json(final_path, {"predictions": predictions})
+    append_jsonl(
+        run_root / "stage_progress" / "predictions.jsonl",
+        {"task_id": task["task_id"], "target_trade_date": task["target_trade_date"], "method": method, "completed_at": datetime.now(TZ8).isoformat()},
+    )
     return True
 
 
