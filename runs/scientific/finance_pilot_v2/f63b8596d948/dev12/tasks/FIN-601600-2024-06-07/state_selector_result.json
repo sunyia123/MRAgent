@@ -1,0 +1,23 @@
+{
+  "parsed": {
+    "task_id": "FIN-601600-2024-06-07",
+    "selected_memory_ids": [
+      "reflection_2024-01-17_1639958207187386258",
+      "reflection_2024-01-16_4828899746964504446",
+      "reflection_2024-02-21_1080189264560818221",
+      "reflection_2024-03-13_1394856683498504343"
+    ],
+    "set_sufficiency": "sufficient",
+    "selection_confidence": 0.85,
+    "missing_information": [],
+    "selection_rationale": "选择四条effective候选，覆盖震荡横盘+量能正常环境，包含跌与涨方向的历史验证，信息互补且不冗余。"
+  },
+  "input_hash": "e72e4f67a62b2886f645ebf2b5661b17965cb427c0ada921a14fb87b58f1e24f",
+  "output_hash": "b6249c018fd3fdd37e16f406a857c1068a6ebd3776be4a236e8c6b36673da5c0",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 8734,
+  "completion_tokens": 176,
+  "latency_seconds": 4.398139900062233,
+  "cost_cny": 0.004543
+}

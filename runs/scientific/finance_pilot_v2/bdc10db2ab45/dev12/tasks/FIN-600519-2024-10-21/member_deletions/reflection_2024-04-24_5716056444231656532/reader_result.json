@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态为上涨趋势但高波动，5日收益为负，且核心产品飞天茅台价格持续下跌，形成基本面压制。资金面显示杠杆资金快速减仓，短期空头动能未释放完毕。尽管有政策托市和外资逆势增持，但三季报披露后靴子落地，叠加板块轮动至房地产，食品饮料短期性价比下降。历史记忆显示高波动环境下风险上升，且无高度相似的成功案例支撑，故判断当日下跌。"
+  },
+  "input_hash": "5051c32592708c6ef61547e975eae1b47ecf2c8f48271564b7b2a9983baa5b4c",
+  "output_hash": "b3d66d5db2807360cf4f0a0a725ccf865e8ebbfa0779d50f778849c1ff827feb",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

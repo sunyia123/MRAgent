@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "综合可见信息，资金面持续承压（北向资金连续净卖出、大额资金流出），行业板块整体走弱，且茅台冰淇淋业务负面消息叠加，实控人调查不确定性犹存。技术面呈空头排列，短期趋势偏弱。尽管有分红、标准制定等利好，但多为已消化或慢变量，难以扭转短期下行压力。"
+  },
+  "input_hash": "3720a387c2e172b29faf7b98b8cb188ed22e9144bd8774e56e49a0a8251db61c",
+  "output_hash": "4104a5a08a452b287c094121bb528e33c65d9d8c63ca13df1b57f5253c055a5c",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 1459,
+  "completion_tokens": 96,
+  "latency_seconds": 2.6007287999382243,
+  "cost_cny": 0.0008255
+}

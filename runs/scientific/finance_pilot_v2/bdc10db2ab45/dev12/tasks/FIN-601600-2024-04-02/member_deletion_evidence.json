@@ -1,0 +1,28 @@
+[
+  {
+    "evidence_id": "DEL-f08f8b1dcb06f75d",
+    "memory_id": "reflection_2024-03-13_1394856683498504343",
+    "status": "complete",
+    "baseline_prediction": "涨",
+    "baseline_correct": true,
+    "deletion_prediction": "涨",
+    "deletion_correct": true,
+    "member_responsibility": "no_identifiable_effect",
+    "deletion_memory_ids": [],
+    "call": {
+      "parsed": {
+        "prediction": "涨",
+        "rationale": "市场状态显示技术面多头排列，近期5日收益为正，且处于震荡横盘但量能正常，无显著利空新闻，信息真空下技术面支撑可能延续，预计当日收盘上涨。"
+      },
+      "raw_response": "{\n  \"prediction\": \"涨\",\n  \"rationale\": \"市场状态显示技术面多头排列，近期5日收益为正，且处于震荡横盘但量能正常，无显著利空新闻，信息真空下技术面支撑可能延续，预计当日收盘上涨。\"\n}",
+      "input_hash": "be129eea84ddff975bb288d0afd18c419589272f77ca382b78cc7bcfdb613c84",
+      "output_hash": "07483ada443878b1fd786e6d709440e98c1ee63e827e0cd2c69efd766e605335",
+      "cached": true,
+      "request_count": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "latency_seconds": 0.0,
+      "cost_cny": 0.0
+    }
+  }
+]

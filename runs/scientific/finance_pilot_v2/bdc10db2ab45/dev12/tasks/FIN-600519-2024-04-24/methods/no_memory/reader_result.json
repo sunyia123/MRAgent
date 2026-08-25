@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场处于上涨趋势且技术面呈多头排列，白酒板块整体回暖、食品饮料行业上涨，消费赛道反弹，板块效应明显；贵州茅台提高分红率构成重大利好，北向资金转为大幅净买入，基金层面亦有加仓。尽管存在明星基金经理减持、批价下跌及融资资金波动等负面因素，但板块强势与资金共识短期占优，预计当日收盘上涨。"
+  },
+  "input_hash": "be2f1f612952f608f41f49c711c5e40c3f49f6a449f30d560d48cc436bd2f50c",
+  "output_hash": "6132ad82f1da3860dcbc1b36f9a6cb2258ba7d1918d0f8a7f3a07fb71b08b1ba",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

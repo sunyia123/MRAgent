@@ -1,0 +1,21 @@
+{
+  "parsed": {
+    "task_id": "FIN-600519-2024-04-24",
+    "selected_memory_ids": [
+      "reflection_2024-04-02_1182856768940555462",
+      "reflection_2024-04-03_4559315218613513144"
+    ],
+    "set_sufficiency": "sufficient",
+    "selection_confidence": 0.8,
+    "missing_information": [],
+    "selection_rationale": "两条有效记忆均匹配上涨趋势与量能正常，分别提供成功与失败案例，覆盖当前市场状态，足以支撑方向判断。"
+  },
+  "input_hash": "48e0af96dde7e8d4e71561f6e15f1a3f9f2b9fb2948099e726dd8de0345dd21f",
+  "output_hash": "581b35882289e2b14d12ab8803035ab0382902982c2f96c4fd95ade726a524c5",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "综合当前市场状态与可见信息，技术面空头排列且5日跌幅明显，资金面北向与内资共振减持，行业板块持续下挫，经营层面冰淇淋业务困境及治理不确定性构成压制。虽有分红、标准制定等利好，但多为滞后或慢变量，短期催化有限。历史记忆显示在震荡横盘、量能正常、空头排列环境下，预测下跌的成功案例居多，且当前负面信息密集，故判断当日下跌。"
+  },
+  "input_hash": "2505e45b4885512626d2e8ae455df5d838e054da5dd56e2ad0f38462ff4df23e",
+  "output_hash": "31475fabc889e836703bc6d815832cca28fb3fa382cf508ce01995896e4eb0a7",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 3229,
+  "completion_tokens": 116,
+  "latency_seconds": 11.127782299998216,
+  "cost_cny": 0.0017305
+}

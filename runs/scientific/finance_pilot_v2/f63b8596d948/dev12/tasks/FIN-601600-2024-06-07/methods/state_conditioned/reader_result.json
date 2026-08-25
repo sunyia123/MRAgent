@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态为震荡横盘、高波动、空头排列，5日跌幅达-3.89%，技术面偏空。历史记忆显示，在空头排列环境下预测下跌成功（如1月16日、17日），且当前跌幅已较大，但震荡横盘格局可能限制下跌空间。新闻方面，氧化铝期货上涨、大宗商品走牛及板块反弹提供支撑，但北向资金减持、微盘股暴跌及节能降碳政策增加成本，资金面分歧明显。综合技术面偏空与资金面流出压力，预测当日下跌。"
+  },
+  "input_hash": "1eb8c5f642738572711b4aec929d1bb5cbbd5a5314d00cbd4bfcd89ee0fe0e08",
+  "output_hash": "ab854ecc8cd8c1e1ab64b83425bc9f3f0ca939d0a874c20304e0e5f6daa710c6",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 3509,
+  "completion_tokens": 140,
+  "latency_seconds": 10.886435699998401,
+  "cost_cny": 0.0018945
+}

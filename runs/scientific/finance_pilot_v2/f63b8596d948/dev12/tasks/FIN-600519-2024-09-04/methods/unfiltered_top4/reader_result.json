@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态为下跌趋势、空头排列，技术面明确看空。新闻显示高端白酒价格下行、业绩增速放缓，构成基本面压力。虽然行业出现超跌反弹迹象且资金面偏中性，但空头排列与下跌趋势的主导权重更大。历史记忆显示在空头排列与震荡横盘背景下，下跌预测多次成功，且当前环境与成功案例高度相似，因此判断当日下跌。"
+  },
+  "input_hash": "cf17da9253c41602d3dc637c5111ed88604c2fb8e1421de09f2f7d8275b73c9c",
+  "output_hash": "885d6cba8e0c185d09cd66476a241add57867b9fffd213c11176fa3f02a0bc38",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 3080,
+  "completion_tokens": 105,
+  "latency_seconds": 6.809582400019281,
+  "cost_cny": 0.001645
+}

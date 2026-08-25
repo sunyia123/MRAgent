@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场状态为震荡横盘、量能正常，技术锚点为多头排列，5日涨幅0.79%显示温和上行，且无显著新闻干扰，信息真空下技术面主导。最终记忆中的复盘案例显示，在震荡横盘、量能正常且预测为涨的环境下，实际结果为涨，该案例虽提及多头排列与历史成功案例存在本质冲突，但最终仍确认上涨，且当前环境与记忆适用条件高度吻合，故顺势看涨。"
+  },
+  "input_hash": "9ffb8fcc1a68978e85c2d5a10d3ae251b364ad9fb67a05c909b685b708862742",
+  "output_hash": "bbb660adeae40294dee60acb1105272cadf971138acb75bb642028a3971969af",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 974,
+  "completion_tokens": 120,
+  "latency_seconds": 12.766311099985614,
+  "cost_cny": 0.000607
+}

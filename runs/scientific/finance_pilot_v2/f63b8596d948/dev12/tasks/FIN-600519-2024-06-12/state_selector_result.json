@@ -1,0 +1,20 @@
+{
+  "parsed": {
+    "task_id": "FIN-600519-2024-06-12",
+    "selected_memory_ids": [],
+    "set_sufficiency": "insufficient",
+    "selection_confidence": 0.95,
+    "missing_information": [
+      "无匹配当前下跌趋势+放量异常条件的有效记忆"
+    ],
+    "selection_rationale": "所有候选记忆的structured_applicability均为condition_mismatch，无一满足当前下跌趋势+放量异常条件，故不纳入任何记忆。"
+  },
+  "input_hash": "575996cbcefd93561a380fb5093ede69cddd4d232e7cc8f2d6dc45745d2adb42",
+  "output_hash": "154e4a88ba0fb3acc782d58f416685345ecbeb11e8a6a1432e0cfc9615a83db1",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

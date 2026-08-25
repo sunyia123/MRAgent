@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态为下跌趋势、空头排列、高波动，且5日跌幅-1.41%，与历史成功做空案例（如7月10日、6月3日）背景高度吻合。虽然近期有失败案例显示空头排列下可能出现反弹，但当前量能正常、无显著新闻信息真空，缺乏反弹催化剂。综合技术面与信息面，下跌趋势延续概率较大。"
+  },
+  "input_hash": "3769322950c5086949076944e2f09da913abd816028a891183d20f7dd8a4d126",
+  "output_hash": "9b18606598188ec70c9a8de3fea6e4e7556d601de6635fd3e7b3d84b06ba72e7",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 2223,
+  "completion_tokens": 104,
+  "latency_seconds": 5.605811299989,
+  "cost_cny": 0.0012155
+}

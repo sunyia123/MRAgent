@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "美国加征铝制品关税直接冲击出口需求，叠加北向资金和主力资金持续净流出有色金属板块，资金面与技术面形成共振下行压力。尽管铝价上涨和社保基金增持提供一定支撑，但短期利空因素占优，预计当日中国铝业股价下跌。"
+  },
+  "input_hash": "554ebe9322f45ce5fe36e113e09a8d0b55668506199cd6aea4453c3f927771c3",
+  "output_hash": "6217d5617343a565b17ca8342d33e94c12b37592573b60ef094102f7d5090d08",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 1422,
+  "completion_tokens": 79,
+  "latency_seconds": 3.6046035999897867,
+  "cost_cny": 0.00079
+}

@@ -1,0 +1,20 @@
+{
+  "parsed": {
+    "task_id": "FIN-601600-2024-04-02",
+    "selected_memory_ids": [
+      "reflection_2024-03-13_1394856683498504343"
+    ],
+    "set_sufficiency": "sufficient",
+    "selection_confidence": 0.85,
+    "missing_information": [],
+    "selection_rationale": "当前市场为震荡横盘、量能正常、多头排列，候选3直接匹配该技术锚点且历史预测正确，信息最直接充分。"
+  },
+  "input_hash": "f1f19c7fbd9b65edf31b933946ab7ca7c9b2074ce5a04d0f2e7d02e1c32ccd40",
+  "output_hash": "6af129937d30d75036dfcad97a47cb0e916aeef3724ef3b6bcd1fd38ffb0963a",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

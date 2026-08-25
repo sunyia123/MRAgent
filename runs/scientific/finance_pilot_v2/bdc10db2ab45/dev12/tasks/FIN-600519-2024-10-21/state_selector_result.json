@@ -1,0 +1,22 @@
+{
+  "parsed": {
+    "task_id": "FIN-600519-2024-10-21",
+    "selected_memory_ids": [
+      "reflection_2024-10-10_7032584342337263909",
+      "reflection_2024-04-24_5716056444231656532",
+      "reflection_2024-04-03_4559315218613513144"
+    ],
+    "set_sufficiency": "sufficient",
+    "selection_confidence": 0.85,
+    "missing_information": [],
+    "selection_rationale": "基于当前上涨趋势与量能正常，选取三条有效记忆：两条支持上涨（历史正确），一条警示风险（历史错误），覆盖多空视角，信息充分。"
+  },
+  "input_hash": "b8d68a53436caf975b71d2dfa38bf9290ee042805ebcb8e84e5e586ec3d08214",
+  "output_hash": "82c2190c5a08b1f2a8a4360fd15696b4f06816e6b4874ef5e12f6e1b08720275",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

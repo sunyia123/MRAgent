@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "市场处于下跌趋势、高波动且技术面呈空头排列，近期收益为负，且无显著新闻提供反转动力，预计当日继续下跌。"
+  },
+  "input_hash": "4c06011fd115ace16b8b854bb5fae9dffd44e233d1bc3f71ed8cb54c21182bf8",
+  "output_hash": "9abbe213abd74201a3d157c9cafdb737d10db32600f031cdefa1368be9586382",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 547,
+  "completion_tokens": 50,
+  "latency_seconds": 3.179852799978107,
+  "cost_cny": 0.0003235
+}

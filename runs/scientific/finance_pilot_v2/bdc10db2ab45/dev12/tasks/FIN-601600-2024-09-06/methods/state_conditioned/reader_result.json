@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场处于下跌趋势、空头排列，5日跌幅达-5.156%，技术面偏空。可见信息中，有色金属板块资金持续净流出、大盘破位、大宗商品价格下跌等负面信号占主导，尽管存在铝价上涨、高毅重仓等正面因素，但短期资金面和市场情绪仍压制股价。历史记忆显示，在类似下跌趋势且量能正常的环境下，预测上涨往往失败，实际多为下跌，因此应顺应趋势看跌。"
+  },
+  "input_hash": "5e3b99c2ef94fc2c2b314eb6953c2476eddf4fc466483bd824a81f9927035880",
+  "output_hash": "40d39bc1f021c61a40298fe0283c4c3cc099378f09432867c50db32a1869851c",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

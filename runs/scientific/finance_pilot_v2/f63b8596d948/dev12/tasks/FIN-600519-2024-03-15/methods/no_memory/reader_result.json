@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "综合可见信息，行业资金持续净流出且融资余额减少，北向资金在14日转为净卖出，显示短期资金面承压。假酒事件和价格倒挂等负面消息可能影响市场情绪。尽管有回购增持和机构推荐等正面因素，但短期资金流出和负面事件对当日股价形成压力，预计当日收盘下跌。"
+  },
+  "input_hash": "4ce1af05de9f49ab29aa11887192b39082ce73071ec2c27826a2acbe811d0334",
+  "output_hash": "c2ce533d860ef893404b63f9865c922747349d2c7523ec3eb609a73352099d18",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 1594,
+  "completion_tokens": 93,
+  "latency_seconds": 1.3947275000391528,
+  "cost_cny": 0.00089
+}

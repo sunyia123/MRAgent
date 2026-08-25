@@ -1,0 +1,565 @@
+{
+  "task_id": "FIN-601600-2024-04-02",
+  "status": "complete",
+  "offline_strata": {
+    "stock": "中国铝业",
+    "trend": "震荡横盘",
+    "legacy_change": "unchanged"
+  },
+  "candidate_pool_hash": "e28e9ea61f40728dffc27782faeb1209d9cd3faf49f8b51dce925749e94a4f3c",
+  "candidate_count": 5,
+  "methods": {
+    "no_memory": {
+      "final_set": {
+        "memory_ids": [],
+        "memories": [],
+        "fixed_tokens": 0
+      },
+      "prediction": {
+        "prediction": "涨",
+        "rationale": "市场状态显示技术面多头排列，近期5日收益为正，且处于震荡横盘但量能正常，无显著利空新闻，信息真空下技术面支撑可能延续，预计当日收盘上涨。"
+      },
+      "metrics": {
+        "correct": true,
+        "prediction": "涨",
+        "reference": "涨",
+        "selected_memory_count": 0,
+        "selected_memory_tokens": 0
+      },
+      "cached": false
+    },
+    "unfiltered_top4": {
+      "final_set": {
+        "memory_ids": [
+          "reflection_2024-01-16_4828899746964504446",
+          "reflection_2024-01-17_1639958207187386258",
+          "reflection_2024-03-13_1394856683498504343",
+          "reflection_2024-01-08_7900531323572241136"
+        ],
+        "memories": [
+          {
+            "memory_id": "reflection_2024-01-16_4828899746964504446",
+            "created_at": "2024-01-16T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=跌",
+            "content": "[复盘] 预测:跌 | 实际:跌 | 理由:对比分析今日环境与SUCC_1案例：\n\n【支持“跌”直觉的因素】\n- 空头排列环境完全吻合，SUCC_1案例在相同技术锚点下预测下跌成功，逻辑成立\n- 5日涨跌幅-0.50%延续小幅回调趋势，符合技术派做空预期\n- 宏观/技术锚点明确，做空逻辑有技术支撑\n\n【质疑“跌”直觉的因素】\n- 震荡横盘+正常量能状态与SUCC_1背景存在差异——SUCC_1案例中实际市场走势未被完整记录，无法确认其真实市场特征\n- 多空力量在震荡横盘格局下相对平衡，单边下跌概率降低\n- 正常波动+正常量能表明市场未出现恐慌性抛售，做空动能不足\n\n【关键矛盾】\n空头排列支持做空，但震荡横盘特征与单边下跌环境不符。正反证据冲突严重。\n\n【决策】\n尽管空头排列技术面偏空，但结合震荡横盘格局，预测单边下跌的置信度应降低。综合判断：最终方向维持“跌”，但因多空平衡特征显著，置信度设置为55%（低于60%阈值）。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-01-16",
+              "outcome_label": "跌",
+              "reference_prediction": "跌",
+              "reference_correct": true,
+              "observed_at": "2024-01-16T15:30:00+08:00"
+            },
+            "fixed_tokens": 370
+          },
+          {
+            "memory_id": "reflection_2024-01-17_1639958207187386258",
+            "created_at": "2024-01-17T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=跌",
+            "content": "[复盘] 预测:跌 | 实际:跌 | 理由:【正方（支持“跌”）】历史成功案例SUCC_1（1月16日）和SUCC_2（1月8日）均在空头排列环境下预测下跌成功，技术逻辑完全吻合今日市场背景。当前宏观/技术锚点为\"空头排列\"，技术派做空逻辑成立。5日涨跌幅-3.19%显示短期下跌趋势延续，空头动能未衰竭。\n\n【反方（质疑“跌”）】成功案例背景存在关键差异：SUCC_1的5日涨跌幅仅-0.50%（小幅回调），SUCC_2未披露涨跌幅数据。而当前5日涨跌幅已达-3.19%，说明下跌已发生且跌幅显著，\"追空\"风险收益比下降。更重要的是，当前趋势状态为\"震荡横盘\"而非单边下跌，正常量能+正常波动表明多空力量相对平衡，市场并未呈现SUCC案例中的单边空头格局。\n\n【辩证结论】当前市场更接近\"下跌后的震荡消化\"而非\"持续单边下跌\"。空头排列的技术压力确实存在，但-3.19%的跌幅已部分释放做空动能，追空胜率下降。正反证据冲突，置信度需下调。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-01-17",
+              "outcome_label": "跌",
+              "reference_prediction": "跌",
+              "reference_correct": true,
+              "observed_at": "2024-01-17T15:30:00+08:00"
+            },
+            "fixed_tokens": 387
+          },
+          {
+            "memory_id": "reflection_2024-03-13_1394856683498504343",
+            "created_at": "2024-03-13T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:涨 | 理由:【正反辩证分析】\n\n**正面证据（支持涨）：**\n- 当前技术锚点：多头排列（顺势看涨背景）\n- 量能状态正常，趋势稳定\n- 5日涨幅2.53%显示市场温和上行\n- 波动状态正常，无异常风险信号\n\n**反面证据（警示风险）：**\n- 历史成功案例(SUCC_1/SUCC_2)的核心逻辑是**空头排列下的逆势做多**\n- 当前环境是**多头排列**（性质相反）\n- 复盘已明确指出存在「根本性矛盾」：成功案例在空头背景中预测涨，而当前是多头背景\n\n**辩证结论：**\n成功案例(SUCC_1)的成功逻辑是「在空头背景中逆势做多」，而当前环境是「多头背景下的顺势做多」，两者本质不同，不可简单类比。当前环境应采用**顺势逻辑**而非逆向参考。\n\n**风险评级：** 中等（因技术锚点与成功案例存在本质冲突）",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-03-13",
+              "outcome_label": "涨",
+              "reference_prediction": "涨",
+              "reference_correct": true,
+              "observed_at": "2024-03-13T15:30:00+08:00"
+            },
+            "fixed_tokens": 332
+          },
+          {
+            "memory_id": "reflection_2024-01-08_7900531323572241136",
+            "created_at": "2024-01-08T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=跌",
+            "content": "[复盘] 预测:跌 | 实际:跌 | 理由:对比分析今日环境与案例背景：\n\n【支持“跌”直觉的因素】\n- SUCC_x（若有）通常对应空头排列环境，今日空头排列吻合\n- 技术锚点明确，技术派做空逻辑成立\n\n【质疑“跌”直觉的因素】\n- 震荡横盘+正常量能表明市场并非单边弱势，多空力量平衡\n- 5日涨跌幅0%显示下方存在支撑，空头未形成有效突破\n- FAIL_y（若有）可能显示空头排列+横盘环境常出现“假突破后反弹”\n- **关键风险**：暂无成功案例支撑 → 预测模型对此类环境缺乏验证，逻辑基础薄弱\n\n【辩证判断】\n虽然技术面空头排列支持下跌直觉，但市场实际表现为多空平衡（横盘+量能正常），且无案例验证该情景下的下跌有效性。综合来看，正反证据冲突，初次直觉的可靠性不足，应降低置信度。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-01-08",
+              "outcome_label": "跌",
+              "reference_prediction": "跌",
+              "reference_correct": true,
+              "observed_at": "2024-01-08T15:30:00+08:00"
+            },
+            "fixed_tokens": 312
+          }
+        ],
+        "fixed_tokens": 1401
+      },
+      "prediction": {
+        "prediction": "涨",
+        "rationale": "当前市场状态为震荡横盘、量能正常，技术锚点为多头排列，5日涨跌幅为正，显示温和上行趋势。可见信息为信息真空，无显著新闻干扰。最终记忆集合中，2024-03-13的复盘案例在相同市场状态（震荡横盘、量能正常）下，基于多头排列技术锚点预测上涨成功，且该案例明确指出当前环境应采用顺势逻辑而非逆向参考。其他记忆案例均基于空头排列预测下跌，与当前多头排列环境不符。因此，顺应多头排列的顺势逻辑，预测当日上涨。"
+      },
+      "metrics": {
+        "correct": true,
+        "prediction": "涨",
+        "reference": "涨",
+        "selected_memory_count": 4,
+        "selected_memory_tokens": 1401
+      },
+      "cached": false
+    },
+    "fixed_time_decay": {
+      "final_set": {
+        "memory_ids": [
+          "reflection_2024-03-13_1394856683498504343",
+          "reflection_2024-02-21_1080189264560818221",
+          "reflection_2024-01-17_1639958207187386258",
+          "reflection_2024-01-16_4828899746964504446"
+        ],
+        "memories": [
+          {
+            "memory_id": "reflection_2024-03-13_1394856683498504343",
+            "created_at": "2024-03-13T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:涨 | 理由:【正反辩证分析】\n\n**正面证据（支持涨）：**\n- 当前技术锚点：多头排列（顺势看涨背景）\n- 量能状态正常，趋势稳定\n- 5日涨幅2.53%显示市场温和上行\n- 波动状态正常，无异常风险信号\n\n**反面证据（警示风险）：**\n- 历史成功案例(SUCC_1/SUCC_2)的核心逻辑是**空头排列下的逆势做多**\n- 当前环境是**多头排列**（性质相反）\n- 复盘已明确指出存在「根本性矛盾」：成功案例在空头背景中预测涨，而当前是多头背景\n\n**辩证结论：**\n成功案例(SUCC_1)的成功逻辑是「在空头背景中逆势做多」，而当前环境是「多头背景下的顺势做多」，两者本质不同，不可简单类比。当前环境应采用**顺势逻辑**而非逆向参考。\n\n**风险评级：** 中等（因技术锚点与成功案例存在本质冲突）",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-03-13",
+              "outcome_label": "涨",
+              "reference_prediction": "涨",
+              "reference_correct": true,
+              "observed_at": "2024-03-13T15:30:00+08:00"
+            },
+            "fixed_tokens": 332
+          },
+          {
+            "memory_id": "reflection_2024-02-21_1080189264560818221",
+            "created_at": "2024-02-21T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:涨 | 理由:【核心矛盾识别】经过严谨对比分析，发现当前环境与历史成功案例(SUCC_1、SUCC_2)存在**根本性矛盾**：\n\n1. **技术锚点冲突**：\n   - SUCC_1/SUCC_2的技术锚点 = **空头排列**（看跌背景）\n   - 当前环境的技术锚点 = **多头排列**（看涨背景）\n   - 两者完全相反，历史成功经验**完全不适用**\n\n2. **趋势状态矛盾**：\n   - SUCC案例背景：明确下跌趋势\n   - 当前环境：震荡横盘（非单边下跌）\n\n3. **涨幅状态矛盾**：\n   - SUCC案例：5日涨跌幅为负（-0.50%、-3.19%），下跌趋势延续\n   - 当前环境：5日涨跌幅+6.07%，**已积累较大涨幅**，存在回调压力但非单边看跌\n\n4. **高波动环境风险**：\n   - 高波动+多头排列组合下，急涨后容易出现**报复性反弹**，而非持续下跌\n\n【反方证据优先原则】：当成功案例背景与当前环境存在根本性冲突时，应优先采信当前市场信号。当前多头排列+正涨幅环境下，预测下跌的逻辑基础已被破坏。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-02-21",
+              "outcome_label": "涨",
+              "reference_prediction": "涨",
+              "reference_correct": true,
+              "observed_at": "2024-02-21T15:30:00+08:00"
+            },
+            "fixed_tokens": 404
+          },
+          {
+            "memory_id": "reflection_2024-01-17_1639958207187386258",
+            "created_at": "2024-01-17T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=跌",
+            "content": "[复盘] 预测:跌 | 实际:跌 | 理由:【正方（支持“跌”）】历史成功案例SUCC_1（1月16日）和SUCC_2（1月8日）均在空头排列环境下预测下跌成功，技术逻辑完全吻合今日市场背景。当前宏观/技术锚点为\"空头排列\"，技术派做空逻辑成立。5日涨跌幅-3.19%显示短期下跌趋势延续，空头动能未衰竭。\n\n【反方（质疑“跌”）】成功案例背景存在关键差异：SUCC_1的5日涨跌幅仅-0.50%（小幅回调），SUCC_2未披露涨跌幅数据。而当前5日涨跌幅已达-3.19%，说明下跌已发生且跌幅显著，\"追空\"风险收益比下降。更重要的是，当前趋势状态为\"震荡横盘\"而非单边下跌，正常量能+正常波动表明多空力量相对平衡，市场并未呈现SUCC案例中的单边空头格局。\n\n【辩证结论】当前市场更接近\"下跌后的震荡消化\"而非\"持续单边下跌\"。空头排列的技术压力确实存在，但-3.19%的跌幅已部分释放做空动能，追空胜率下降。正反证据冲突，置信度需下调。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-01-17",
+              "outcome_label": "跌",
+              "reference_prediction": "跌",
+              "reference_correct": true,
+              "observed_at": "2024-01-17T15:30:00+08:00"
+            },
+            "fixed_tokens": 387
+          },
+          {
+            "memory_id": "reflection_2024-01-16_4828899746964504446",
+            "created_at": "2024-01-16T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=跌",
+            "content": "[复盘] 预测:跌 | 实际:跌 | 理由:对比分析今日环境与SUCC_1案例：\n\n【支持“跌”直觉的因素】\n- 空头排列环境完全吻合，SUCC_1案例在相同技术锚点下预测下跌成功，逻辑成立\n- 5日涨跌幅-0.50%延续小幅回调趋势，符合技术派做空预期\n- 宏观/技术锚点明确，做空逻辑有技术支撑\n\n【质疑“跌”直觉的因素】\n- 震荡横盘+正常量能状态与SUCC_1背景存在差异——SUCC_1案例中实际市场走势未被完整记录，无法确认其真实市场特征\n- 多空力量在震荡横盘格局下相对平衡，单边下跌概率降低\n- 正常波动+正常量能表明市场未出现恐慌性抛售，做空动能不足\n\n【关键矛盾】\n空头排列支持做空，但震荡横盘特征与单边下跌环境不符。正反证据冲突严重。\n\n【决策】\n尽管空头排列技术面偏空，但结合震荡横盘格局，预测单边下跌的置信度应降低。综合判断：最终方向维持“跌”，但因多空平衡特征显著，置信度设置为55%（低于60%阈值）。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-01-16",
+              "outcome_label": "跌",
+              "reference_prediction": "跌",
+              "reference_correct": true,
+              "observed_at": "2024-01-16T15:30:00+08:00"
+            },
+            "fixed_tokens": 370
+          }
+        ],
+        "fixed_tokens": 1493
+      },
+      "prediction": {
+        "prediction": "涨",
+        "rationale": "当前市场状态为震荡横盘、量能正常、技术锚点为多头排列，5日涨幅为正（0.79%），显示温和上行趋势。可见信息为信息真空，无显著新闻干扰。最终记忆集合中，两条成功预测为涨的复盘（2024-03-13、2024-02-21）均处于相同市场状态（震荡横盘、量能正常、多头排列），且其核心逻辑为顺势做多，与当前环境高度吻合；而两条预测为跌的复盘（2024-01-17、2024-01-16）均基于空头排列背景，与当前多头排列相反，不适用。因此，综合技术面与历史经验，预测当日方向为涨。"
+      },
+      "metrics": {
+        "correct": true,
+        "prediction": "涨",
+        "reference": "涨",
+        "selected_memory_count": 4,
+        "selected_memory_tokens": 1493
+      },
+      "cached": false
+    },
+    "global_historical_utility": {
+      "final_set": {
+        "memory_ids": [
+          "reflection_2024-01-16_4828899746964504446",
+          "reflection_2024-01-08_7900531323572241136",
+          "reflection_2024-03-13_1394856683498504343",
+          "reflection_2024-01-17_1639958207187386258"
+        ],
+        "memories": [
+          {
+            "memory_id": "reflection_2024-01-16_4828899746964504446",
+            "created_at": "2024-01-16T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=跌",
+            "content": "[复盘] 预测:跌 | 实际:跌 | 理由:对比分析今日环境与SUCC_1案例：\n\n【支持“跌”直觉的因素】\n- 空头排列环境完全吻合，SUCC_1案例在相同技术锚点下预测下跌成功，逻辑成立\n- 5日涨跌幅-0.50%延续小幅回调趋势，符合技术派做空预期\n- 宏观/技术锚点明确，做空逻辑有技术支撑\n\n【质疑“跌”直觉的因素】\n- 震荡横盘+正常量能状态与SUCC_1背景存在差异——SUCC_1案例中实际市场走势未被完整记录，无法确认其真实市场特征\n- 多空力量在震荡横盘格局下相对平衡，单边下跌概率降低\n- 正常波动+正常量能表明市场未出现恐慌性抛售，做空动能不足\n\n【关键矛盾】\n空头排列支持做空，但震荡横盘特征与单边下跌环境不符。正反证据冲突严重。\n\n【决策】\n尽管空头排列技术面偏空，但结合震荡横盘格局，预测单边下跌的置信度应降低。综合判断：最终方向维持“跌”，但因多空平衡特征显著，置信度设置为55%（低于60%阈值）。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-01-16",
+              "outcome_label": "跌",
+              "reference_prediction": "跌",
+              "reference_correct": true,
+              "observed_at": "2024-01-16T15:30:00+08:00"
+            },
+            "fixed_tokens": 370
+          },
+          {
+            "memory_id": "reflection_2024-01-08_7900531323572241136",
+            "created_at": "2024-01-08T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=跌",
+            "content": "[复盘] 预测:跌 | 实际:跌 | 理由:对比分析今日环境与案例背景：\n\n【支持“跌”直觉的因素】\n- SUCC_x（若有）通常对应空头排列环境，今日空头排列吻合\n- 技术锚点明确，技术派做空逻辑成立\n\n【质疑“跌”直觉的因素】\n- 震荡横盘+正常量能表明市场并非单边弱势，多空力量平衡\n- 5日涨跌幅0%显示下方存在支撑，空头未形成有效突破\n- FAIL_y（若有）可能显示空头排列+横盘环境常出现“假突破后反弹”\n- **关键风险**：暂无成功案例支撑 → 预测模型对此类环境缺乏验证，逻辑基础薄弱\n\n【辩证判断】\n虽然技术面空头排列支持下跌直觉，但市场实际表现为多空平衡（横盘+量能正常），且无案例验证该情景下的下跌有效性。综合来看，正反证据冲突，初次直觉的可靠性不足，应降低置信度。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-01-08",
+              "outcome_label": "跌",
+              "reference_prediction": "跌",
+              "reference_correct": true,
+              "observed_at": "2024-01-08T15:30:00+08:00"
+            },
+            "fixed_tokens": 312
+          },
+          {
+            "memory_id": "reflection_2024-03-13_1394856683498504343",
+            "created_at": "2024-03-13T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:涨 | 理由:【正反辩证分析】\n\n**正面证据（支持涨）：**\n- 当前技术锚点：多头排列（顺势看涨背景）\n- 量能状态正常，趋势稳定\n- 5日涨幅2.53%显示市场温和上行\n- 波动状态正常，无异常风险信号\n\n**反面证据（警示风险）：**\n- 历史成功案例(SUCC_1/SUCC_2)的核心逻辑是**空头排列下的逆势做多**\n- 当前环境是**多头排列**（性质相反）\n- 复盘已明确指出存在「根本性矛盾」：成功案例在空头背景中预测涨，而当前是多头背景\n\n**辩证结论：**\n成功案例(SUCC_1)的成功逻辑是「在空头背景中逆势做多」，而当前环境是「多头背景下的顺势做多」，两者本质不同，不可简单类比。当前环境应采用**顺势逻辑**而非逆向参考。\n\n**风险评级：** 中等（因技术锚点与成功案例存在本质冲突）",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-03-13",
+              "outcome_label": "涨",
+              "reference_prediction": "涨",
+              "reference_correct": true,
+              "observed_at": "2024-03-13T15:30:00+08:00"
+            },
+            "fixed_tokens": 332
+          },
+          {
+            "memory_id": "reflection_2024-01-17_1639958207187386258",
+            "created_at": "2024-01-17T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=跌",
+            "content": "[复盘] 预测:跌 | 实际:跌 | 理由:【正方（支持“跌”）】历史成功案例SUCC_1（1月16日）和SUCC_2（1月8日）均在空头排列环境下预测下跌成功，技术逻辑完全吻合今日市场背景。当前宏观/技术锚点为\"空头排列\"，技术派做空逻辑成立。5日涨跌幅-3.19%显示短期下跌趋势延续，空头动能未衰竭。\n\n【反方（质疑“跌”）】成功案例背景存在关键差异：SUCC_1的5日涨跌幅仅-0.50%（小幅回调），SUCC_2未披露涨跌幅数据。而当前5日涨跌幅已达-3.19%，说明下跌已发生且跌幅显著，\"追空\"风险收益比下降。更重要的是，当前趋势状态为\"震荡横盘\"而非单边下跌，正常量能+正常波动表明多空力量相对平衡，市场并未呈现SUCC案例中的单边空头格局。\n\n【辩证结论】当前市场更接近\"下跌后的震荡消化\"而非\"持续单边下跌\"。空头排列的技术压力确实存在，但-3.19%的跌幅已部分释放做空动能，追空胜率下降。正反证据冲突，置信度需下调。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-01-17",
+              "outcome_label": "跌",
+              "reference_prediction": "跌",
+              "reference_correct": true,
+              "observed_at": "2024-01-17T15:30:00+08:00"
+            },
+            "fixed_tokens": 387
+          }
+        ],
+        "fixed_tokens": 1401
+      },
+      "prediction": {
+        "prediction": "涨",
+        "rationale": "当前市场状态为震荡横盘、量能正常，技术锚点为多头排列，5日涨幅0.79%显示温和上行趋势。可见信息为信息真空，无显著新闻干扰。最终记忆集合中，2024-03-13的复盘显示在多头排列、震荡横盘、量能正常环境下预测上涨成功，且其辩证结论强调顺势逻辑，与当前环境高度吻合。而其他记忆虽在震荡横盘下预测下跌成功，但多基于空头排列或下跌趋势，与当前多头排列背景不符。综合技术面多头支撑和成功案例的顺势逻辑，预测当日上涨。"
+      },
+      "metrics": {
+        "correct": true,
+        "prediction": "涨",
+        "reference": "涨",
+        "selected_memory_count": 4,
+        "selected_memory_tokens": 1401
+      },
+      "cached": false
+    },
+    "state_conditioned": {
+      "final_set": {
+        "memory_ids": [
+          "reflection_2024-03-13_1394856683498504343"
+        ],
+        "memories": [
+          {
+            "memory_id": "reflection_2024-03-13_1394856683498504343",
+            "created_at": "2024-03-13T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:涨 | 理由:【正反辩证分析】\n\n**正面证据（支持涨）：**\n- 当前技术锚点：多头排列（顺势看涨背景）\n- 量能状态正常，趋势稳定\n- 5日涨幅2.53%显示市场温和上行\n- 波动状态正常，无异常风险信号\n\n**反面证据（警示风险）：**\n- 历史成功案例(SUCC_1/SUCC_2)的核心逻辑是**空头排列下的逆势做多**\n- 当前环境是**多头排列**（性质相反）\n- 复盘已明确指出存在「根本性矛盾」：成功案例在空头背景中预测涨，而当前是多头背景\n\n**辩证结论：**\n成功案例(SUCC_1)的成功逻辑是「在空头背景中逆势做多」，而当前环境是「多头背景下的顺势做多」，两者本质不同，不可简单类比。当前环境应采用**顺势逻辑**而非逆向参考。\n\n**风险评级：** 中等（因技术锚点与成功案例存在本质冲突）",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-03-13",
+              "outcome_label": "涨",
+              "reference_prediction": "涨",
+              "reference_correct": true,
+              "observed_at": "2024-03-13T15:30:00+08:00"
+            },
+            "fixed_tokens": 332
+          }
+        ],
+        "fixed_tokens": 332
+      },
+      "prediction": {
+        "prediction": "涨",
+        "rationale": "当前市场状态为震荡横盘、量能正常，技术锚点为多头排列，5日涨幅0.79%显示温和上行，且无显著新闻干扰，信息真空下技术面主导。最终记忆中的复盘案例显示，在震荡横盘、量能正常且预测为涨的环境下，实际结果为涨，该案例虽提及多头排列与历史成功案例存在本质冲突，但最终仍确认上涨，且当前环境与记忆适用条件高度吻合，故顺势看涨。"
+      },
+      "metrics": {
+        "correct": true,
+        "prediction": "涨",
+        "reference": "涨",
+        "selected_memory_count": 1,
+        "selected_memory_tokens": 332
+      },
+      "cached": false
+    }
+  },
+  "state_assessment": {
+    "task_id": "FIN-601600-2024-04-02",
+    "assessments": [
+      {
+        "memory_id": "reflection_2024-01-08_7900531323572241136",
+        "applicability_status": "effective",
+        "structured_condition_match": "match",
+        "structured_applicability": {
+          "market_regime": "震荡横盘_量能正常",
+          "trend": "震荡横盘",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "震荡横盘",
+            "actual": "震荡横盘",
+            "match": true
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [
+            "震荡横盘"
+          ],
+          "volume": [
+            "量能正常"
+          ],
+          "technical_anchor": [
+            "空头排列"
+          ],
+          "volatility": []
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "跌",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-01-16_4828899746964504446",
+        "applicability_status": "effective",
+        "structured_condition_match": "match",
+        "structured_applicability": {
+          "market_regime": "震荡横盘_量能正常",
+          "trend": "震荡横盘",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "震荡横盘",
+            "actual": "震荡横盘",
+            "match": true
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [
+            "震荡横盘"
+          ],
+          "volume": [],
+          "technical_anchor": [
+            "空头排列"
+          ],
+          "volatility": []
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "跌",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-01-17_1639958207187386258",
+        "applicability_status": "effective",
+        "structured_condition_match": "match",
+        "structured_applicability": {
+          "market_regime": "震荡横盘_量能正常",
+          "trend": "震荡横盘",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "震荡横盘",
+            "actual": "震荡横盘",
+            "match": true
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [
+            "震荡横盘",
+            "下跌趋势"
+          ],
+          "volume": [],
+          "technical_anchor": [
+            "空头排列"
+          ],
+          "volatility": []
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "跌",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-02-21_1080189264560818221",
+        "applicability_status": "effective",
+        "structured_condition_match": "match",
+        "structured_applicability": {
+          "market_regime": "震荡横盘_量能正常",
+          "trend": "震荡横盘",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "震荡横盘",
+            "actual": "震荡横盘",
+            "match": true
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [
+            "震荡横盘",
+            "下跌趋势"
+          ],
+          "volume": [],
+          "technical_anchor": [
+            "多头排列",
+            "空头排列"
+          ],
+          "volatility": [
+            "高波动"
+          ]
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "涨",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-03-13_1394856683498504343",
+        "applicability_status": "effective",
+        "structured_condition_match": "match",
+        "structured_applicability": {
+          "market_regime": "震荡横盘_量能正常",
+          "trend": "震荡横盘",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "震荡横盘",
+            "actual": "震荡横盘",
+            "match": true
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [],
+          "volume": [],
+          "technical_anchor": [
+            "多头排列",
+            "空头排列"
+          ],
+          "volatility": []
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "涨",
+        "precedence_version": "finance-state-precedence-v2"
+      }
+    ],
+    "selected_memory_ids": [
+      "reflection_2024-03-13_1394856683498504343"
+    ],
+    "set_sufficiency": "sufficient",
+    "selection_confidence": 0.85,
+    "missing_information": [],
+    "selection_rationale": "当前市场为震荡横盘、量能正常、多头排列，候选3直接匹配该技术锚点且历史预测正确，信息最直接充分。",
+    "candidate_coverage": {
+      "expected": 5,
+      "actual": 5,
+      "complete": true
+    }
+  },
+  "member_deletion_evidence": [
+    {
+      "evidence_id": "DEL-f08f8b1dcb06f75d",
+      "memory_id": "reflection_2024-03-13_1394856683498504343",
+      "status": "complete",
+      "baseline_prediction": "涨",
+      "baseline_correct": true,
+      "deletion_prediction": "涨",
+      "deletion_correct": true,
+      "member_responsibility": "no_identifiable_effect",
+      "deletion_memory_ids": [],
+      "call": {
+        "parsed": {
+          "prediction": "涨",
+          "rationale": "市场状态显示技术面多头排列，近期5日收益为正，且处于震荡横盘但量能正常，无显著利空新闻，信息真空下技术面支撑可能延续，预计当日收盘上涨。"
+        },
+        "raw_response": "{\n  \"prediction\": \"涨\",\n  \"rationale\": \"市场状态显示技术面多头排列，近期5日收益为正，且处于震荡横盘但量能正常，无显著利空新闻，信息真空下技术面支撑可能延续，预计当日收盘上涨。\"\n}",
+        "input_hash": "be129eea84ddff975bb288d0afd18c419589272f77ca382b78cc7bcfdb613c84",
+        "output_hash": "07483ada443878b1fd786e6d709440e98c1ee63e827e0cd2c69efd766e605335",
+        "cached": true,
+        "request_count": 0,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "latency_seconds": 0.0,
+        "cost_cny": 0.0
+      }
+    }
+  ],
+  "update_decision": {
+    "task_id": "FIN-601600-2024-04-02",
+    "target_memory_ids": [],
+    "decisions": [],
+    "needs_future_evaluation": false,
+    "member_evidence_coverage": {
+      "selected_members": 1,
+      "completed_deletions": 1,
+      "complete": true
+    },
+    "generation": "local_empty_no_evidence_supported_target"
+  },
+  "manual_review_status": "pending"
+}

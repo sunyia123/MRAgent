@@ -1,0 +1,33 @@
+{
+  "parsed": {
+    "task_id": "FIN-600519-2024-04-24",
+    "target_memory_ids": [
+      "reflection_2024-04-03_4559315218613513144"
+    ],
+    "decisions": [
+      {
+        "memory_id": "reflection_2024-04-03_4559315218613513144",
+        "member_responsibility": "positive_result_dependence",
+        "action": "keep",
+        "action_value_status": "keep_supported_on_current_task",
+        "expected_condition": "在后续相似环境下，该记忆继续支持正确预测，删除将导致预测错误。",
+        "confidence": 0.9,
+        "evidence_refs": [
+          "OUT-600519-2024-04-24",
+          "DEL-fadd174f081d6c3a"
+        ],
+        "rationale": "删除该记忆后预测由涨变跌且结果错误，说明该记忆对当前正确结果有正向依赖，应保留。",
+        "decision_version": "finance-memory-update-v2"
+      }
+    ],
+    "needs_future_evaluation": true
+  },
+  "input_hash": "021256d78b2e07a32c8cdca335d11fb0a8cf90700099ed9c6e00aaf56dfb756c",
+  "output_hash": "af88998a65b70ad02aad4cad07b3d26255bc0cc51a5e1e704476d2f27da7652e",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 4515,
+  "completion_tokens": 251,
+  "latency_seconds": 23.539122399990447,
+  "cost_cny": 0.0025085
+}

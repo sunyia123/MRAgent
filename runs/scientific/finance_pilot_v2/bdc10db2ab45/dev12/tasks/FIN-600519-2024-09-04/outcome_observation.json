@@ -1,0 +1,13 @@
+{
+  "outcome_id": "OUT-600519-2024-09-04",
+  "task_id": "FIN-600519-2024-09-04",
+  "observed_at": "2024-09-04T15:30:00+08:00",
+  "matured": true,
+  "outcome_label": "跌",
+  "task_score": {
+    "reference_prediction": "涨",
+    "correct": false,
+    "pct_change": -0.6150008811952934
+  },
+  "source_ref": "贵州茅台_rolling_log_v7.xlsx#row=23"
+}

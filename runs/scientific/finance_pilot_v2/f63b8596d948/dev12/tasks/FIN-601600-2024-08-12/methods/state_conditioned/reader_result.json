@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态为下跌趋势、空头排列、量能正常，与历史成功案例（2024-07-10）高度吻合，该案例在相同条件下预测跌并实际下跌。尽管近期两次类似预测（2024-08-06、2024-07-26）实际为涨，但失败案例的关键差异在于震荡横盘或短期反弹，而当前5日跌幅-1.41%显示空头动能持续，且无显著新闻信息真空，不构成诱多特征。综合技术面与历史相似性，维持下跌判断。"
+  },
+  "input_hash": "0de818fc50b51f5ecf2264bcd53d709c6a79e25411f27a473be5cd2e07e7d9ae",
+  "output_hash": "9bb4a2ec47b6c1709282f946a12e1b0691a8fdc2030d2b4b048834ebed9a2bb2",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 2228,
+  "completion_tokens": 136,
+  "latency_seconds": 29.10983440000564,
+  "cost_cny": 0.00125
+}

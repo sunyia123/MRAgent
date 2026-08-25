@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场状态为震荡横盘、量能正常，技术锚点为多头排列，5日涨跌幅为正，显示温和上行趋势。可见信息为信息真空，无显著新闻干扰。最终记忆集合中，2024-03-13的复盘案例在相同市场状态（震荡横盘、量能正常）下，基于多头排列技术锚点预测上涨成功，且该案例明确指出当前环境应采用顺势逻辑而非逆向参考。其他记忆案例均基于空头排列预测下跌，与当前多头排列环境不符。因此，顺应多头排列的顺势逻辑，预测当日上涨。"
+  },
+  "input_hash": "d6f51318c2c9658ae0cd32cf006454048d8e9817bda7cab60206f6d1f5ee3c0b",
+  "output_hash": "7f421bd43e95fe323e2b6a69b7078d7da9feca0401adbe06a7bbfe10aa68524c",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

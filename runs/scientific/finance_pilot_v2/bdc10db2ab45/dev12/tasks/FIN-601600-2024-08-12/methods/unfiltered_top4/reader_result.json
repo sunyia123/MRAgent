@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态为下跌趋势、高波动、空头排列，技术面明确偏空。可见信息为信息真空，无显著新闻干扰。最终记忆集合中，2024-01-16案例在震荡横盘、空头排列下预测下跌成功，支持看空逻辑；但2024-06-14、2024-06-28、2024-08-06三个案例均在类似空头环境下预测下跌失败，实际收涨，显示空头排列下反弹风险较高。综合来看，虽然历史失败案例提示需谨慎，但当前下跌趋势明确且无利好催化，空头动能占优，故维持看跌判断。"
+  },
+  "input_hash": "896de19b5d1487e94cb069388b533bce38e365cb446efe8921ff7f4ce353d94c",
+  "output_hash": "3278b771ca189e7db6b2752580be8561e35e3bff84a7d06b6fcc24a14a68f06f",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

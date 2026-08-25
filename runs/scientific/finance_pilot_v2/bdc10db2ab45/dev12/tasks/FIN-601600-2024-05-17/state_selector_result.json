@@ -1,0 +1,20 @@
+{
+  "parsed": {
+    "task_id": "FIN-601600-2024-05-17",
+    "selected_memory_ids": [
+      "reflection_2024-04-22_3090751369469101843"
+    ],
+    "set_sufficiency": "sufficient",
+    "selection_confidence": 0.85,
+    "missing_information": [],
+    "selection_rationale": "仅一条有效候选完全匹配当前上涨趋势与量能正常条件，且历史预测正确，直接支持顺势看涨逻辑，无需额外记忆。"
+  },
+  "input_hash": "d87728f320854a4aa120694c0a08b66348c9618600004c2c1af927e8eac9c8dc",
+  "output_hash": "8f3b55e113c10f00796804c844c04028f6fff37f28634a8e4cb7f8268386cf0f",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

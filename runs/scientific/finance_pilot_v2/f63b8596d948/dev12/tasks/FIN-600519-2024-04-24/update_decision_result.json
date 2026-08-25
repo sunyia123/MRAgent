@@ -1,0 +1,33 @@
+{
+  "parsed": {
+    "task_id": "FIN-600519-2024-04-24",
+    "target_memory_ids": [
+      "reflection_2024-04-03_4559315218613513144"
+    ],
+    "decisions": [
+      {
+        "memory_id": "reflection_2024-04-03_4559315218613513144",
+        "member_responsibility": "positive_result_dependence",
+        "action": "keep",
+        "action_value_status": "keep_supported_on_current_task",
+        "expected_condition": "在后续类似上涨趋势、多头排列且板块强势的环境中，该记忆继续支持看涨判断，避免因利空信号过度看跌。",
+        "confidence": 0.85,
+        "evidence_refs": [
+          "OUT-600519-2024-04-24",
+          "DEL-fadd174f081d6c3a"
+        ],
+        "rationale": "删除该记忆后预测由涨转跌且结果错误，表明该记忆对维持正确看涨判断具有正向依赖，当前任务支持保留。",
+        "decision_version": "finance-memory-update-v2"
+      }
+    ],
+    "needs_future_evaluation": true
+  },
+  "input_hash": "4dac2ea5efccd682b2df7892ea9a69731c1894bb5a8bf5e60ccb5bd6ec5afae8",
+  "output_hash": "e4dc9aedc6e46b04eeb02220b5e31ed63010483c8e1ab4515181da4e84199fff",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 4533,
+  "completion_tokens": 267,
+  "latency_seconds": 8.81887010007631,
+  "cost_cny": 0.0025335
+}

@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态显示中国铝业处于空头排列、高波动且近5日跌幅达3.89%，技术面偏弱。尽管行业层面存在氧化铝期货上涨、大宗商品走牛等利好，但资金面在06-04至06-05出现北向、融资、特大单同步净流出，显示主力避险情绪浓厚；06-06虽有资金回流，但持续性存疑。同时微盘股暴跌反映市场风险偏好下降，可能拖累中小盘有色个股。综合技术面弱势与资金面分歧，预计当日收盘方向偏跌。"
+  },
+  "input_hash": "6d86a8cf06eb560f69ab3b2aa218da0e3c5d7c12979e733cdf898a2f1aed30e6",
+  "output_hash": "2fad4a1720a040af399d9c2b68cbf5194e9335d3f1a76058995b5e36735cffa5",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 1660,
+  "completion_tokens": 138,
+  "latency_seconds": 9.984044900047593,
+  "cost_cny": 0.000968
+}

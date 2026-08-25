@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "综合当前市场状态与可见信息，贵州茅台处于上涨趋势、多头排列，且5日涨幅为正，技术面偏强。信息面虽存在明星基金经理减持、批价下跌等利空，但提高分红率是重大利好，且白酒板块整体回暖、北向资金转为大幅净买入，板块效应与资金共识较强。最终记忆集合中无直接匹配当前上涨趋势环境的成功案例，但历史案例显示在震荡横盘且空头排列时预测下跌，而当前环境明显偏多，故判断上涨概率更大。"
+  },
+  "input_hash": "92553c7a0c76f2fda058fe1d89d7bd5a2acddddad5ede542a2ec6e7e82c52a4c",
+  "output_hash": "f9a8e2683260840725d678b477caea5271e25a2949d3b219cbb86af7f45598c2",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 3253,
+  "completion_tokens": 132,
+  "latency_seconds": 1.8922960999188945,
+  "cost_cny": 0.0017585
+}

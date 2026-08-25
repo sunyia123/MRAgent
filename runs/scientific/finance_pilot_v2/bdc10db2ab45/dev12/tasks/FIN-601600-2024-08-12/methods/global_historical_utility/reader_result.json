@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态为下跌趋势、高波动、空头排列，且5日跌幅-1.41%，技术面明确偏空。可见信息为信息真空，无显著新闻干扰。历史记忆显示，在下跌趋势与空头排列环境下，预测下跌虽有失败案例（如2024-08-06实际涨），但整体逻辑仍支持延续空头动能。综合技术面与历史相似场景，判断当日方向为跌。"
+  },
+  "input_hash": "57d02b2a7a8d7ad075f0b6d626c5c44b23a6575c44f8198d8b39d1e5532460df",
+  "output_hash": "bfa4f75bde794340e08b2d40a99245a76d9666ed989f0b25fe4a1bbf6df83373",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

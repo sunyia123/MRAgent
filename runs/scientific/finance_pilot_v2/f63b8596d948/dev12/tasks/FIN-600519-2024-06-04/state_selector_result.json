@@ -1,0 +1,23 @@
+{
+  "parsed": {
+    "task_id": "FIN-600519-2024-06-04",
+    "selected_memory_ids": [
+      "reflection_2024-01-08_3742419553348374178",
+      "reflection_2024-03-15_4685346538742197820",
+      "reflection_2024-01-16_7502515926522000817",
+      "reflection_2024-04-17_4673355664552629448"
+    ],
+    "set_sufficiency": "sufficient",
+    "selection_confidence": 0.85,
+    "missing_information": [],
+    "selection_rationale": "选择四条effective候选，覆盖震荡横盘+量能正常+空头排列环境，包含成功与失败案例，支持跌方向，信息充分。"
+  },
+  "input_hash": "d83e33d29c25700539e867b4dccebf5485d01ac2b55def9a990cd021f023c0f2",
+  "output_hash": "aef10eb83702dd836ab1c0faeb66ee2212553f6cac12e0596df5d61dc89da2f8",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

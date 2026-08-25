@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场处于上涨趋势、多头排列且量能正常，5日收益为正，技术面偏多。新闻方面，有色金属板块逆市走强、铜价创新高显示商品牛市延续，电力体制改革可能降低电解铝等高耗能行业用电成本，对盈利有正面预期；南向资金加仓高股息资产提供增量资金支撑。虽有复产加快、大宗商品价格回落和减持计划等利空因素，但整体利好占优。历史记忆显示在相似环境（上涨趋势、量能正常）下预测上涨多次成功，且当前环境与成功案例背景匹配，故判断当日上涨。"
+  },
+  "input_hash": "acbcba4c6ff06934478de4301ad2f3940f8e67a9094f5d9a31e30738aa26b47b",
+  "output_hash": "df0c064a6b9ae206d6e21c4bee3c491a79c3c4cff2296320a11adafbc4610dd0",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

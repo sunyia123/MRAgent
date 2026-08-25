@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场处于上涨趋势、多头排列，技术面偏强。新闻中提高分红率是重大利好，白酒板块整体回暖、ETF资金流入，北向资金转为大幅净买入，均构成支撑。虽有明星基金经理减持和批价下跌等利空，但板块效应和资金共识度较高，短期上涨动能更强。"
+  },
+  "input_hash": "a4e448d794a5d2886dd401843a6d2b398ddc82f96b6a521a3c9370c5a4d20a41",
+  "output_hash": "e51b208b4534857c899e51cfa7991500820a9bc8372d240fa72a63af9ede2bce",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 3233,
+  "completion_tokens": 87,
+  "latency_seconds": 3.5378878000192344,
+  "cost_cny": 0.0017035
+}

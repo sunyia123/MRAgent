@@ -1,0 +1,15 @@
+{
+  "sources": [
+    {
+      "source": "D:\\Desktop\\Study\\2-SchoolResearch\\experiment\\MRAgent-finance-memory-state-pilot\\runs\\scientific\\finance_memory_state_pilot_v2\\63f0032e06f6716a1e0738e75914320b9e52874e\\unseen_dev12\\usage.jsonl",
+      "source_sha256": "26bf530aa519ab1b32f498d0c86f1b4fb6b9f31a01cf64954e5fe8f1f5fdfc72",
+      "rows": 2
+    },
+    {
+      "source": "D:\\Desktop\\Study\\2-SchoolResearch\\experiment\\MRAgent-finance-memory-state-pilot\\runs\\scientific\\finance_pilot_v2\\f63b8596d948\\dev12\\usage.jsonl",
+      "source_sha256": "7a9d0c73d3507831e00ab8c072926ffb4b8304cf2f4ad2b70760359fdcb83e52",
+      "rows": 104
+    }
+  ],
+  "rows": 106
+}

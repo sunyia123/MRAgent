@@ -1,0 +1,12 @@
+{
+  "task_id": "FIN-601600-2024-05-29",
+  "target_memory_ids": [],
+  "decisions": [],
+  "needs_future_evaluation": false,
+  "member_evidence_coverage": {
+    "selected_members": 4,
+    "completed_deletions": 4,
+    "complete": true
+  },
+  "generation": "local_empty_no_evidence_supported_target"
+}

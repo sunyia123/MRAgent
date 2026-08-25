@@ -1,0 +1,769 @@
+{
+  "task_id": "FIN-601600-2024-05-17",
+  "status": "complete",
+  "offline_strata": {
+    "stock": "中国铝业",
+    "trend": "上涨趋势",
+    "legacy_change": "wrong_to_right"
+  },
+  "candidate_pool_hash": "edf1c31781e306cebf4f9f10d710c6b5aa96f479d4ce9461884badf5d12823e5",
+  "candidate_count": 10,
+  "methods": {
+    "no_memory": {
+      "final_set": {
+        "memory_ids": [],
+        "memories": [],
+        "fixed_tokens": 0
+      },
+      "prediction": {
+        "prediction": "跌",
+        "rationale": "美国加征铝制品关税直接冲击出口需求，叠加北向资金和主力资金持续净流出有色金属板块，资金面与技术面形成共振下行压力。尽管铝价上涨和社保基金增持提供一定支撑，但短期利空因素占优，预计当日中国铝业股价下跌。"
+      },
+      "metrics": {
+        "correct": false,
+        "prediction": "跌",
+        "reference": "涨",
+        "selected_memory_count": 0,
+        "selected_memory_tokens": 0
+      },
+      "cached": true
+    },
+    "unfiltered_top4": {
+      "final_set": {
+        "memory_ids": [
+          "reflection_2024-05-08_4041824082676815685",
+          "reflection_2024-01-17_1639958207187386258",
+          "reflection_2024-04-22_3090751369469101843",
+          "reflection_2024-01-08_7900531323572241136"
+        ],
+        "memories": [
+          {
+            "memory_id": "reflection_2024-05-08_4041824082676815685",
+            "created_at": "2024-05-08T15:30:00+08:00",
+            "applicability_condition": "市场状态=上涨趋势_缩量阴跌; 趋势=上涨趋势; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:跌 | 理由:【关键矛盾识别】成功案例(SUCC_1/SUCC_2)的技术背景均为\"空头排列\"环境，其预测下跌成功的核心逻辑依赖于空头排列下的技术派做空信号。然而，当前环境明确标注为\"多头排列\"，这与成功案例存在根本性环境差异。多头排列意味着中长期趋势向上，短期回调的幅度和持续性通常有限。【量能矛盾】当前\"缩量阴跌\"表明卖压不重，属于健康的技术性调整；而成功案例描述为\"震荡横盘+正常量能\"，显示多空平衡。当前缩量特征不支持持续下跌。【趋势矛盾】当前\"上涨趋势\"与成功案例所处弱势环境(隐含空头背景)明显不同。【风险评估】在多头排列环境下预判下跌，成功案例的参考价值大打折扣，强行套用可能导致误判。当前环境更可能走出\"高波动震荡\"而非\"持续下跌\"。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-05-08",
+              "outcome_label": "跌",
+              "reference_prediction": "涨",
+              "reference_correct": false,
+              "observed_at": "2024-05-08T15:30:00+08:00"
+            },
+            "fixed_tokens": 327
+          },
+          {
+            "memory_id": "reflection_2024-01-17_1639958207187386258",
+            "created_at": "2024-01-17T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=跌",
+            "content": "[复盘] 预测:跌 | 实际:跌 | 理由:【正方（支持“跌”）】历史成功案例SUCC_1（1月16日）和SUCC_2（1月8日）均在空头排列环境下预测下跌成功，技术逻辑完全吻合今日市场背景。当前宏观/技术锚点为\"空头排列\"，技术派做空逻辑成立。5日涨跌幅-3.19%显示短期下跌趋势延续，空头动能未衰竭。\n\n【反方（质疑“跌”）】成功案例背景存在关键差异：SUCC_1的5日涨跌幅仅-0.50%（小幅回调），SUCC_2未披露涨跌幅数据。而当前5日涨跌幅已达-3.19%，说明下跌已发生且跌幅显著，\"追空\"风险收益比下降。更重要的是，当前趋势状态为\"震荡横盘\"而非单边下跌，正常量能+正常波动表明多空力量相对平衡，市场并未呈现SUCC案例中的单边空头格局。\n\n【辩证结论】当前市场更接近\"下跌后的震荡消化\"而非\"持续单边下跌\"。空头排列的技术压力确实存在，但-3.19%的跌幅已部分释放做空动能，追空胜率下降。正反证据冲突，置信度需下调。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-01-17",
+              "outcome_label": "跌",
+              "reference_prediction": "跌",
+              "reference_correct": true,
+              "observed_at": "2024-01-17T15:30:00+08:00"
+            },
+            "fixed_tokens": 387
+          },
+          {
+            "memory_id": "reflection_2024-04-22_3090751369469101843",
+            "created_at": "2024-04-22T15:30:00+08:00",
+            "applicability_condition": "市场状态=上涨趋势_量能正常; 趋势=上涨趋势; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:涨 | 理由:【关键矛盾识别】经过严谨对比分析，发现当前环境与历史成功案例(SUCC_1、SUCC_2)存在根本性矛盾：\n\n**核心冲突：**\n- SUCC_1/SUCC_2的成功背景 = 空头排列（逆势反弹预测，看跌背景下的低点做多策略）\n- 当前环境的技术锚点 = 多头排列（顺势上涨趋势）\n\n**本质差异：**\n成功案例是'逆境求胜'型（下跌趋势中找反弹买点），而当前是'顺势而为'型（上涨趋势中继续看多）。两者虽预测方向相同，但底层逻辑完全相反，不能简单类比。\n\n**风险提示：**\n当前5日跌幅-3.36%，属于正常回调还是趋势反转信号尚不明朗。在多头排列的上涨趋势中，出现短期回调是正常现象，但历史成功案例的空头背景无法为当前顺势做多提供有效支撑。\n\n**辩证结论：**\n基于当前环境（上涨趋势+多头排列），初步直觉'看涨'方向合理，但支撑逻辑并非来自SUCC_1/SUCC_2案例。置信度需适度下调。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-04-22",
+              "outcome_label": "涨",
+              "reference_prediction": "涨",
+              "reference_correct": true,
+              "observed_at": "2024-04-22T15:30:00+08:00"
+            },
+            "fixed_tokens": 373
+          },
+          {
+            "memory_id": "reflection_2024-01-08_7900531323572241136",
+            "created_at": "2024-01-08T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=跌",
+            "content": "[复盘] 预测:跌 | 实际:跌 | 理由:对比分析今日环境与案例背景：\n\n【支持“跌”直觉的因素】\n- SUCC_x（若有）通常对应空头排列环境，今日空头排列吻合\n- 技术锚点明确，技术派做空逻辑成立\n\n【质疑“跌”直觉的因素】\n- 震荡横盘+正常量能表明市场并非单边弱势，多空力量平衡\n- 5日涨跌幅0%显示下方存在支撑，空头未形成有效突破\n- FAIL_y（若有）可能显示空头排列+横盘环境常出现“假突破后反弹”\n- **关键风险**：暂无成功案例支撑 → 预测模型对此类环境缺乏验证，逻辑基础薄弱\n\n【辩证判断】\n虽然技术面空头排列支持下跌直觉，但市场实际表现为多空平衡（横盘+量能正常），且无案例验证该情景下的下跌有效性。综合来看，正反证据冲突，初次直觉的可靠性不足，应降低置信度。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-01-08",
+              "outcome_label": "跌",
+              "reference_prediction": "跌",
+              "reference_correct": true,
+              "observed_at": "2024-01-08T15:30:00+08:00"
+            },
+            "fixed_tokens": 312
+          }
+        ],
+        "fixed_tokens": 1399
+      },
+      "prediction": {
+        "prediction": "跌",
+        "rationale": "当前市场状态为上涨趋势、高波动、多头排列，但5日跌幅达-3.23%，显示短期回调压力。可见信息中，美国加征铝关税形成外部利空，北向资金和主力资金持续净流出有色金属，资金面与技术面共振下行。尽管铝价上涨和社保基金增持提供一定支撑，但短期资金抛压和外部贸易摩擦影响更为直接。历史记忆中，类似上涨趋势+多头排列环境（2024-04-22）预测上涨成功，但当时无明确利空；而当前存在明确关税利空和资金流出，且高波动环境下短期方向更易受负面消息驱动。综合判断，当日下跌概率较大。"
+      },
+      "metrics": {
+        "correct": false,
+        "prediction": "跌",
+        "reference": "涨",
+        "selected_memory_count": 4,
+        "selected_memory_tokens": 1399
+      },
+      "cached": true
+    },
+    "fixed_time_decay": {
+      "final_set": {
+        "memory_ids": [
+          "reflection_2024-05-08_4041824082676815685",
+          "reflection_2024-04-25_2407593479191332281",
+          "reflection_2024-04-22_3090751369469101843",
+          "reflection_2024-04-11_5616035655818008788"
+        ],
+        "memories": [
+          {
+            "memory_id": "reflection_2024-05-08_4041824082676815685",
+            "created_at": "2024-05-08T15:30:00+08:00",
+            "applicability_condition": "市场状态=上涨趋势_缩量阴跌; 趋势=上涨趋势; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:跌 | 理由:【关键矛盾识别】成功案例(SUCC_1/SUCC_2)的技术背景均为\"空头排列\"环境，其预测下跌成功的核心逻辑依赖于空头排列下的技术派做空信号。然而，当前环境明确标注为\"多头排列\"，这与成功案例存在根本性环境差异。多头排列意味着中长期趋势向上，短期回调的幅度和持续性通常有限。【量能矛盾】当前\"缩量阴跌\"表明卖压不重，属于健康的技术性调整；而成功案例描述为\"震荡横盘+正常量能\"，显示多空平衡。当前缩量特征不支持持续下跌。【趋势矛盾】当前\"上涨趋势\"与成功案例所处弱势环境(隐含空头背景)明显不同。【风险评估】在多头排列环境下预判下跌，成功案例的参考价值大打折扣，强行套用可能导致误判。当前环境更可能走出\"高波动震荡\"而非\"持续下跌\"。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-05-08",
+              "outcome_label": "跌",
+              "reference_prediction": "涨",
+              "reference_correct": false,
+              "observed_at": "2024-05-08T15:30:00+08:00"
+            },
+            "fixed_tokens": 327
+          },
+          {
+            "memory_id": "reflection_2024-04-25_2407593479191332281",
+            "created_at": "2024-04-25T15:30:00+08:00",
+            "applicability_condition": "市场状态=上涨趋势_量能正常; 趋势=上涨趋势; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:涨 | 理由:**核心矛盾识别：** 经过严谨对比分析，发现当前环境与历史成功案例(SUCC_1、SUCC_2)存在**根本性冲突**。SUCC_1/SUCC_2的成功背景是**空头排列**下的逆势反弹策略（看跌背景下的低点做多），而当前环境的技术锚点是**多头排列**下的顺势环境。这两种背景的操作逻辑完全相反：逆势反弹靠的是'跌多了要涨'的均值回归，而顺势做多靠的是'趋势延续'的动能效应。当前5日微跌0.13%且处于高波动状态，在多头排列中更像是正常的回调整理，而非空头趋势的逆转信号。**结论：** 历史成功案例的逻辑背景与今日**不匹配**，不能简单采信。顺势环境下的下跌，更可能演绎为'盘整后继续上涨'或'快速洗盘后拉升'，而非复制空头排列下的反弹模式。初步直觉'涨'的判断方向正确，但应降低置信度。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-04-25",
+              "outcome_label": "涨",
+              "reference_prediction": "涨",
+              "reference_correct": true,
+              "observed_at": "2024-04-25T15:30:00+08:00"
+            },
+            "fixed_tokens": 347
+          },
+          {
+            "memory_id": "reflection_2024-04-22_3090751369469101843",
+            "created_at": "2024-04-22T15:30:00+08:00",
+            "applicability_condition": "市场状态=上涨趋势_量能正常; 趋势=上涨趋势; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:涨 | 理由:【关键矛盾识别】经过严谨对比分析，发现当前环境与历史成功案例(SUCC_1、SUCC_2)存在根本性矛盾：\n\n**核心冲突：**\n- SUCC_1/SUCC_2的成功背景 = 空头排列（逆势反弹预测，看跌背景下的低点做多策略）\n- 当前环境的技术锚点 = 多头排列（顺势上涨趋势）\n\n**本质差异：**\n成功案例是'逆境求胜'型（下跌趋势中找反弹买点），而当前是'顺势而为'型（上涨趋势中继续看多）。两者虽预测方向相同，但底层逻辑完全相反，不能简单类比。\n\n**风险提示：**\n当前5日跌幅-3.36%，属于正常回调还是趋势反转信号尚不明朗。在多头排列的上涨趋势中，出现短期回调是正常现象，但历史成功案例的空头背景无法为当前顺势做多提供有效支撑。\n\n**辩证结论：**\n基于当前环境（上涨趋势+多头排列），初步直觉'看涨'方向合理，但支撑逻辑并非来自SUCC_1/SUCC_2案例。置信度需适度下调。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-04-22",
+              "outcome_label": "涨",
+              "reference_prediction": "涨",
+              "reference_correct": true,
+              "observed_at": "2024-04-22T15:30:00+08:00"
+            },
+            "fixed_tokens": 373
+          },
+          {
+            "memory_id": "reflection_2024-04-11_5616035655818008788",
+            "created_at": "2024-04-11T15:30:00+08:00",
+            "applicability_condition": "市场状态=上涨趋势_量能正常; 趋势=上涨趋势; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:涨 | 理由:经过严谨对比分析，发现当前环境与历史成功案例(SUCC_1、SUCC_2)存在**根本性矛盾**：\n\n**核心冲突：**\n- SUCC_1/SUCC_2的成功背景 = **空头排列**（逆势反弹预测，看跌背景下的低点做多）\n- 当前环境的技术锚点 = **多头排列**（顺势看涨背景）\n\n**关键差异：**\n| 维度 | SUCC_1/2 成功背景 | 当前环境 |\n|------|------------------|----------|\n| 趋势 | 空头排列（下跌趋势） | 多头排列（上涨趋势） |\n| 性质 | 逆势反弹预测 | 顺势延续预测 |\n| 风险 | 左侧交易风险高 | 右侧交易风险低 |\n\n**辩证结论：**\n虽然SUCC_1/2预测均成功，但成功逻辑建立在\"超跌反弹\"基础上。当前多头排列环境属于**不同交易范式**，直接套用历史成功率存在逻辑缺陷。当前环境的正确参照物应为：顺势上涨趋势下的量价配合，而非空头反弹案例。\n\n**修正判断：**\n当前环境（多头排列+量能正常+趋势稳定）本身支持看涨，无需依赖\"反弹逻辑\"。这是优势而非风险。但鉴于参照案例范式不匹配，置信度需适度下调。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-04-11",
+              "outcome_label": "涨",
+              "reference_prediction": "涨",
+              "reference_correct": true,
+              "observed_at": "2024-04-11T15:30:00+08:00"
+            },
+            "fixed_tokens": 451
+          }
+        ],
+        "fixed_tokens": 1498
+      },
+      "prediction": {
+        "prediction": "跌",
+        "rationale": "当前市场状态为上涨趋势、高波动、多头排列，但5日跌幅达-3.23%，显示短期回调压力。可见信息中，美国加征铝制品关税直接冲击出口，北向资金和主力资金同步净卖出有色金属，行业资金持续净流出，形成明显抛压。尽管铝价上涨和社保基金增持提供一定支撑，但资金面与技术面共振下行，且商品期货普跌带来系统性压制。历史记忆显示，在上涨趋势且多头排列环境下，若出现短期回调，预测涨的成功案例较多，但当前面临外部关税利空和资金流出，与历史成功环境存在差异。综合判断，短期利空因素占优，预计当日收盘下跌。"
+      },
+      "metrics": {
+        "correct": false,
+        "prediction": "跌",
+        "reference": "涨",
+        "selected_memory_count": 4,
+        "selected_memory_tokens": 1498
+      },
+      "cached": true
+    },
+    "global_historical_utility": {
+      "final_set": {
+        "memory_ids": [
+          "reflection_2024-01-16_4828899746964504446",
+          "reflection_2024-01-08_7900531323572241136",
+          "reflection_2024-05-08_4041824082676815685",
+          "reflection_2024-04-25_2407593479191332281"
+        ],
+        "memories": [
+          {
+            "memory_id": "reflection_2024-01-16_4828899746964504446",
+            "created_at": "2024-01-16T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=跌",
+            "content": "[复盘] 预测:跌 | 实际:跌 | 理由:对比分析今日环境与SUCC_1案例：\n\n【支持“跌”直觉的因素】\n- 空头排列环境完全吻合，SUCC_1案例在相同技术锚点下预测下跌成功，逻辑成立\n- 5日涨跌幅-0.50%延续小幅回调趋势，符合技术派做空预期\n- 宏观/技术锚点明确，做空逻辑有技术支撑\n\n【质疑“跌”直觉的因素】\n- 震荡横盘+正常量能状态与SUCC_1背景存在差异——SUCC_1案例中实际市场走势未被完整记录，无法确认其真实市场特征\n- 多空力量在震荡横盘格局下相对平衡，单边下跌概率降低\n- 正常波动+正常量能表明市场未出现恐慌性抛售，做空动能不足\n\n【关键矛盾】\n空头排列支持做空，但震荡横盘特征与单边下跌环境不符。正反证据冲突严重。\n\n【决策】\n尽管空头排列技术面偏空，但结合震荡横盘格局，预测单边下跌的置信度应降低。综合判断：最终方向维持“跌”，但因多空平衡特征显著，置信度设置为55%（低于60%阈值）。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-01-16",
+              "outcome_label": "跌",
+              "reference_prediction": "跌",
+              "reference_correct": true,
+              "observed_at": "2024-01-16T15:30:00+08:00"
+            },
+            "fixed_tokens": 370
+          },
+          {
+            "memory_id": "reflection_2024-01-08_7900531323572241136",
+            "created_at": "2024-01-08T15:30:00+08:00",
+            "applicability_condition": "市场状态=震荡横盘_量能正常; 趋势=震荡横盘; 来源预测=跌",
+            "content": "[复盘] 预测:跌 | 实际:跌 | 理由:对比分析今日环境与案例背景：\n\n【支持“跌”直觉的因素】\n- SUCC_x（若有）通常对应空头排列环境，今日空头排列吻合\n- 技术锚点明确，技术派做空逻辑成立\n\n【质疑“跌”直觉的因素】\n- 震荡横盘+正常量能表明市场并非单边弱势，多空力量平衡\n- 5日涨跌幅0%显示下方存在支撑，空头未形成有效突破\n- FAIL_y（若有）可能显示空头排列+横盘环境常出现“假突破后反弹”\n- **关键风险**：暂无成功案例支撑 → 预测模型对此类环境缺乏验证，逻辑基础薄弱\n\n【辩证判断】\n虽然技术面空头排列支持下跌直觉，但市场实际表现为多空平衡（横盘+量能正常），且无案例验证该情景下的下跌有效性。综合来看，正反证据冲突，初次直觉的可靠性不足，应降低置信度。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-01-08",
+              "outcome_label": "跌",
+              "reference_prediction": "跌",
+              "reference_correct": true,
+              "observed_at": "2024-01-08T15:30:00+08:00"
+            },
+            "fixed_tokens": 312
+          },
+          {
+            "memory_id": "reflection_2024-05-08_4041824082676815685",
+            "created_at": "2024-05-08T15:30:00+08:00",
+            "applicability_condition": "市场状态=上涨趋势_缩量阴跌; 趋势=上涨趋势; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:跌 | 理由:【关键矛盾识别】成功案例(SUCC_1/SUCC_2)的技术背景均为\"空头排列\"环境，其预测下跌成功的核心逻辑依赖于空头排列下的技术派做空信号。然而，当前环境明确标注为\"多头排列\"，这与成功案例存在根本性环境差异。多头排列意味着中长期趋势向上，短期回调的幅度和持续性通常有限。【量能矛盾】当前\"缩量阴跌\"表明卖压不重，属于健康的技术性调整；而成功案例描述为\"震荡横盘+正常量能\"，显示多空平衡。当前缩量特征不支持持续下跌。【趋势矛盾】当前\"上涨趋势\"与成功案例所处弱势环境(隐含空头背景)明显不同。【风险评估】在多头排列环境下预判下跌，成功案例的参考价值大打折扣，强行套用可能导致误判。当前环境更可能走出\"高波动震荡\"而非\"持续下跌\"。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-05-08",
+              "outcome_label": "跌",
+              "reference_prediction": "涨",
+              "reference_correct": false,
+              "observed_at": "2024-05-08T15:30:00+08:00"
+            },
+            "fixed_tokens": 327
+          },
+          {
+            "memory_id": "reflection_2024-04-25_2407593479191332281",
+            "created_at": "2024-04-25T15:30:00+08:00",
+            "applicability_condition": "市场状态=上涨趋势_量能正常; 趋势=上涨趋势; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:涨 | 理由:**核心矛盾识别：** 经过严谨对比分析，发现当前环境与历史成功案例(SUCC_1、SUCC_2)存在**根本性冲突**。SUCC_1/SUCC_2的成功背景是**空头排列**下的逆势反弹策略（看跌背景下的低点做多），而当前环境的技术锚点是**多头排列**下的顺势环境。这两种背景的操作逻辑完全相反：逆势反弹靠的是'跌多了要涨'的均值回归，而顺势做多靠的是'趋势延续'的动能效应。当前5日微跌0.13%且处于高波动状态，在多头排列中更像是正常的回调整理，而非空头趋势的逆转信号。**结论：** 历史成功案例的逻辑背景与今日**不匹配**，不能简单采信。顺势环境下的下跌，更可能演绎为'盘整后继续上涨'或'快速洗盘后拉升'，而非复制空头排列下的反弹模式。初步直觉'涨'的判断方向正确，但应降低置信度。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-04-25",
+              "outcome_label": "涨",
+              "reference_prediction": "涨",
+              "reference_correct": true,
+              "observed_at": "2024-04-25T15:30:00+08:00"
+            },
+            "fixed_tokens": 347
+          }
+        ],
+        "fixed_tokens": 1356
+      },
+      "prediction": {
+        "prediction": "跌",
+        "rationale": "当前市场处于上涨趋势但5日收益为负，技术面多头排列与短期回调并存。可见信息中，美国加征铝关税构成外部利空，北向资金和主力资金持续净流出有色金属板块形成抛压，商品期货下跌带来系统性压制。尽管铝价上涨和社保基金增持提供一定支撑，但短期资金面和技术面共振下行压力占优，且历史记忆显示在上涨趋势中预测上涨曾失败（2024-05-08），而震荡横盘下预测下跌成功（2024-01-16、2024-01-08）。综合判断，当日下跌概率较大。"
+      },
+      "metrics": {
+        "correct": false,
+        "prediction": "跌",
+        "reference": "涨",
+        "selected_memory_count": 4,
+        "selected_memory_tokens": 1356
+      },
+      "cached": true
+    },
+    "state_conditioned": {
+      "final_set": {
+        "memory_ids": [
+          "reflection_2024-04-22_3090751369469101843"
+        ],
+        "memories": [
+          {
+            "memory_id": "reflection_2024-04-22_3090751369469101843",
+            "created_at": "2024-04-22T15:30:00+08:00",
+            "applicability_condition": "市场状态=上涨趋势_量能正常; 趋势=上涨趋势; 来源预测=涨",
+            "content": "[复盘] 预测:涨 | 实际:涨 | 理由:【关键矛盾识别】经过严谨对比分析，发现当前环境与历史成功案例(SUCC_1、SUCC_2)存在根本性矛盾：\n\n**核心冲突：**\n- SUCC_1/SUCC_2的成功背景 = 空头排列（逆势反弹预测，看跌背景下的低点做多策略）\n- 当前环境的技术锚点 = 多头排列（顺势上涨趋势）\n\n**本质差异：**\n成功案例是'逆境求胜'型（下跌趋势中找反弹买点），而当前是'顺势而为'型（上涨趋势中继续看多）。两者虽预测方向相同，但底层逻辑完全相反，不能简单类比。\n\n**风险提示：**\n当前5日跌幅-3.36%，属于正常回调还是趋势反转信号尚不明朗。在多头排列的上涨趋势中，出现短期回调是正常现象，但历史成功案例的空头背景无法为当前顺势做多提供有效支撑。\n\n**辩证结论：**\n基于当前环境（上涨趋势+多头排列），初步直觉'看涨'方向合理，但支撑逻辑并非来自SUCC_1/SUCC_2案例。置信度需适度下调。",
+            "historical_outcome": {
+              "outcome_id": "OUT-601600-2024-04-22",
+              "outcome_label": "涨",
+              "reference_prediction": "涨",
+              "reference_correct": true,
+              "observed_at": "2024-04-22T15:30:00+08:00"
+            },
+            "fixed_tokens": 373
+          }
+        ],
+        "fixed_tokens": 373
+      },
+      "prediction": {
+        "prediction": "跌",
+        "rationale": "当前市场状态为上涨趋势但5日跌幅-3.23%，显示短期回调压力。可见信息中，美国加征铝制品关税直接压制出口需求，北向资金和主力资金同步净卖出有色金属，行业资金持续净流出，形成明显抛压。尽管铝价上涨和社保基金增持提供一定支撑，但资金面与技术面共振下行，且商品期货普跌带来系统性压制，短期利空因素占优，预计当日收盘下跌。"
+      },
+      "metrics": {
+        "correct": false,
+        "prediction": "跌",
+        "reference": "涨",
+        "selected_memory_count": 1,
+        "selected_memory_tokens": 373
+      },
+      "cached": true
+    }
+  },
+  "state_assessment": {
+    "task_id": "FIN-601600-2024-05-17",
+    "assessments": [
+      {
+        "memory_id": "reflection_2024-01-08_7900531323572241136",
+        "applicability_status": "condition_mismatch",
+        "structured_condition_match": "mismatch",
+        "structured_applicability": {
+          "market_regime": "震荡横盘_量能正常",
+          "trend": "震荡横盘",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "震荡横盘",
+            "actual": "上涨趋势",
+            "match": false
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [
+            "震荡横盘"
+          ],
+          "volume": [
+            "量能正常"
+          ],
+          "technical_anchor": [
+            "空头排列"
+          ],
+          "volatility": []
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "跌",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-01-16_4828899746964504446",
+        "applicability_status": "condition_mismatch",
+        "structured_condition_match": "mismatch",
+        "structured_applicability": {
+          "market_regime": "震荡横盘_量能正常",
+          "trend": "震荡横盘",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "震荡横盘",
+            "actual": "上涨趋势",
+            "match": false
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [
+            "震荡横盘"
+          ],
+          "volume": [],
+          "technical_anchor": [
+            "空头排列"
+          ],
+          "volatility": []
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "跌",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-01-17_1639958207187386258",
+        "applicability_status": "condition_mismatch",
+        "structured_condition_match": "mismatch",
+        "structured_applicability": {
+          "market_regime": "震荡横盘_量能正常",
+          "trend": "震荡横盘",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "震荡横盘",
+            "actual": "上涨趋势",
+            "match": false
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [
+            "震荡横盘",
+            "下跌趋势"
+          ],
+          "volume": [],
+          "technical_anchor": [
+            "空头排列"
+          ],
+          "volatility": []
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "跌",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-02-21_1080189264560818221",
+        "applicability_status": "condition_mismatch",
+        "structured_condition_match": "mismatch",
+        "structured_applicability": {
+          "market_regime": "震荡横盘_量能正常",
+          "trend": "震荡横盘",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "震荡横盘",
+            "actual": "上涨趋势",
+            "match": false
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [
+            "震荡横盘",
+            "下跌趋势"
+          ],
+          "volume": [],
+          "technical_anchor": [
+            "多头排列",
+            "空头排列"
+          ],
+          "volatility": [
+            "高波动"
+          ]
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "涨",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-03-13_1394856683498504343",
+        "applicability_status": "condition_mismatch",
+        "structured_condition_match": "mismatch",
+        "structured_applicability": {
+          "market_regime": "震荡横盘_量能正常",
+          "trend": "震荡横盘",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "震荡横盘",
+            "actual": "上涨趋势",
+            "match": false
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [],
+          "volume": [],
+          "technical_anchor": [
+            "多头排列",
+            "空头排列"
+          ],
+          "volatility": []
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "涨",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-04-02_3850292946405872382",
+        "applicability_status": "effective",
+        "structured_condition_match": "match",
+        "structured_applicability": {
+          "market_regime": "上涨趋势_量能正常",
+          "trend": "上涨趋势",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "上涨趋势",
+            "actual": "上涨趋势",
+            "match": true
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [
+            "上涨趋势"
+          ],
+          "volume": [
+            "量能正常"
+          ],
+          "technical_anchor": [
+            "多头排列",
+            "空头排列"
+          ],
+          "volatility": []
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "涨",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-04-11_5616035655818008788",
+        "applicability_status": "effective",
+        "structured_condition_match": "match",
+        "structured_applicability": {
+          "market_regime": "上涨趋势_量能正常",
+          "trend": "上涨趋势",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "上涨趋势",
+            "actual": "上涨趋势",
+            "match": true
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [
+            "上涨趋势",
+            "下跌趋势"
+          ],
+          "volume": [
+            "量能正常"
+          ],
+          "technical_anchor": [
+            "多头排列",
+            "空头排列"
+          ],
+          "volatility": []
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "涨",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-04-22_3090751369469101843",
+        "applicability_status": "effective",
+        "structured_condition_match": "match",
+        "structured_applicability": {
+          "market_regime": "上涨趋势_量能正常",
+          "trend": "上涨趋势",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "上涨趋势",
+            "actual": "上涨趋势",
+            "match": true
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [
+            "上涨趋势",
+            "下跌趋势"
+          ],
+          "volume": [],
+          "technical_anchor": [
+            "多头排列",
+            "空头排列"
+          ],
+          "volatility": []
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "涨",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-04-25_2407593479191332281",
+        "applicability_status": "effective",
+        "structured_condition_match": "match",
+        "structured_applicability": {
+          "market_regime": "上涨趋势_量能正常",
+          "trend": "上涨趋势",
+          "volume": "量能正常"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "上涨趋势",
+            "actual": "上涨趋势",
+            "match": true
+          },
+          {
+            "field": "volume",
+            "expected": "量能正常",
+            "actual": "量能正常",
+            "match": true
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [],
+          "volume": [],
+          "technical_anchor": [
+            "多头排列",
+            "空头排列"
+          ],
+          "volatility": [
+            "高波动"
+          ]
+        },
+        "historical_reliability": "supported",
+        "historical_outcome_matured": true,
+        "supported_direction": "涨",
+        "precedence_version": "finance-state-precedence-v2"
+      },
+      {
+        "memory_id": "reflection_2024-05-08_4041824082676815685",
+        "applicability_status": "condition_mismatch",
+        "structured_condition_match": "mismatch",
+        "structured_applicability": {
+          "market_regime": "上涨趋势_缩量阴跌",
+          "trend": "上涨趋势",
+          "volume": "缩量阴跌"
+        },
+        "structured_condition_details": [
+          {
+            "field": "trend",
+            "expected": "上涨趋势",
+            "actual": "上涨趋势",
+            "match": true
+          },
+          {
+            "field": "volume",
+            "expected": "缩量阴跌",
+            "actual": "量能正常",
+            "match": false
+          }
+        ],
+        "content_environment_attributes": {
+          "trend": [
+            "上涨趋势",
+            "震荡横盘"
+          ],
+          "volume": [],
+          "technical_anchor": [
+            "多头排列",
+            "空头排列"
+          ],
+          "volatility": [
+            "高波动"
+          ]
+        },
+        "historical_reliability": "contradicted",
+        "historical_outcome_matured": true,
+        "supported_direction": "涨",
+        "precedence_version": "finance-state-precedence-v2"
+      }
+    ],
+    "selected_memory_ids": [
+      "reflection_2024-04-22_3090751369469101843"
+    ],
+    "set_sufficiency": "sufficient",
+    "selection_confidence": 0.85,
+    "missing_information": [],
+    "selection_rationale": "仅一条有效候选完全匹配当前上涨趋势与量能正常条件，且历史预测正确，直接支持顺势看涨逻辑，无需额外记忆。",
+    "candidate_coverage": {
+      "expected": 10,
+      "actual": 10,
+      "complete": true
+    }
+  },
+  "member_deletion_evidence": [
+    {
+      "evidence_id": "DEL-a195918140ab1917",
+      "memory_id": "reflection_2024-04-22_3090751369469101843",
+      "status": "complete",
+      "baseline_prediction": "跌",
+      "baseline_correct": false,
+      "deletion_prediction": "跌",
+      "deletion_correct": false,
+      "member_responsibility": "no_identifiable_effect",
+      "deletion_memory_ids": [],
+      "call": {
+        "parsed": {
+          "prediction": "跌",
+          "rationale": "美国加征铝制品关税直接冲击出口需求，叠加北向资金和主力资金持续净流出有色金属板块，资金面与技术面形成共振下行压力。尽管铝价上涨和社保基金增持提供一定支撑，但短期利空因素占优，预计当日中国铝业股价下跌。"
+        },
+        "raw_response": "{\n  \"prediction\": \"跌\",\n  \"rationale\": \"美国加征铝制品关税直接冲击出口需求，叠加北向资金和主力资金持续净流出有色金属板块，资金面与技术面形成共振下行压力。尽管铝价上涨和社保基金增持提供一定支撑，但短期利空因素占优，预计当日中国铝业股价下跌。\"\n}",
+        "input_hash": "554ebe9322f45ce5fe36e113e09a8d0b55668506199cd6aea4453c3f927771c3",
+        "output_hash": "6217d5617343a565b17ca8342d33e94c12b37592573b60ef094102f7d5090d08",
+        "cached": true,
+        "request_count": 0,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "latency_seconds": 0.0,
+        "cost_cny": 0.0
+      }
+    }
+  ],
+  "update_decision": {
+    "task_id": "FIN-601600-2024-05-17",
+    "target_memory_ids": [],
+    "decisions": [],
+    "needs_future_evaluation": false,
+    "member_evidence_coverage": {
+      "selected_members": 1,
+      "completed_deletions": 1,
+      "complete": true
+    },
+    "generation": "local_empty_no_evidence_supported_target"
+  },
+  "manual_review_status": "pending"
+}

@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "决策时点前可见信息显示，茅台核心产品飞天茅台价格持续下跌，供需边际转弱，引发市场对盈利能力见顶的担忧，对股价形成系统性压制。杠杆资金在加仓后快速减仓，短期空头动能尚未释放完毕。食品饮料板块整体下跌，资金轮动至房地产等周期股，板块短期性价比下降。尽管有政策托市信号和外资逆势增持，但短期基本面利空主导，且技术面显示高波动、5日跌幅达3.5%，趋势虽为上涨但短期承压。综合判断当日方向为下跌。"
+  },
+  "input_hash": "430ccc97883ae70c516fad45525dd8ce90df138f447c1707948d8d4517308620",
+  "output_hash": "e8692037b037efd9cf395efa4ad0f2422e8939ddd320d04876c0ecd99f593509",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

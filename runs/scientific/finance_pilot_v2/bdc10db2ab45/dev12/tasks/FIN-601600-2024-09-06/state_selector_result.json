@@ -1,0 +1,21 @@
+{
+  "parsed": {
+    "task_id": "FIN-601600-2024-09-06",
+    "selected_memory_ids": [
+      "reflection_2024-08-08_4704949390578062281",
+      "reflection_2024-08-01_3557661871794807746"
+    ],
+    "set_sufficiency": "sufficient",
+    "selection_confidence": 0.85,
+    "missing_information": [],
+    "selection_rationale": "仅两条effective候选均匹配下跌趋势与量能正常，提供空头排列下超跌反弹与诱多陷阱的对照，足以支撑方向判断。"
+  },
+  "input_hash": "b4638ce3d3e3a119aa84f4b07b4b69cfb98f498b0d78d314c590655c35fe7b6b",
+  "output_hash": "5a942d1d9eb6b80b856d78138460a4b4e61107f37c28b17efe2f72b9e74df4b8",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

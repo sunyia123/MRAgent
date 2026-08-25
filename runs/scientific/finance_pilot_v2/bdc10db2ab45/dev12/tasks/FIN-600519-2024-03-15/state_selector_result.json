@@ -1,0 +1,21 @@
+{
+  "parsed": {
+    "task_id": "FIN-600519-2024-03-15",
+    "selected_memory_ids": [
+      "reflection_2024-03-13_635726521797968249",
+      "reflection_2024-01-08_3742419553348374178"
+    ],
+    "set_sufficiency": "sufficient",
+    "selection_confidence": 0.85,
+    "missing_information": [],
+    "selection_rationale": "当前条件为震荡横盘+量能正常+多头排列。reflection_2024-03-13直接匹配多头排列且近期有效，reflection_2024-01-08提供同条件下空头排列的对比，两者互补覆盖关键锚点差异。"
+  },
+  "input_hash": "c625c8318b709e5bce8e2a4ccc922b143d32f24f0e7f763ea1d933ee35caea54",
+  "output_hash": "96e7065945986beee5f7802600c50b3a7dbef411d5dcd7d97ed7524812d8ae79",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

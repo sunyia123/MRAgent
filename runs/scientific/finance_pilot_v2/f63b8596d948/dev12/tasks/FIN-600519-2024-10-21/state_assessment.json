@@ -1,0 +1,517 @@
+{
+  "task_id": "FIN-600519-2024-10-21",
+  "assessments": [
+    {
+      "memory_id": "reflection_2024-01-08_3742419553348374178",
+      "applicability_status": "condition_mismatch",
+      "structured_condition_match": "mismatch",
+      "structured_applicability": {
+        "market_regime": "震荡横盘_量能正常",
+        "trend": "震荡横盘",
+        "volume": "量能正常"
+      },
+      "structured_condition_details": [
+        {
+          "field": "trend",
+          "expected": "震荡横盘",
+          "actual": "上涨趋势",
+          "match": false
+        },
+        {
+          "field": "volume",
+          "expected": "量能正常",
+          "actual": "量能正常",
+          "match": true
+        }
+      ],
+      "content_environment_attributes": {
+        "trend": [
+          "震荡横盘"
+        ],
+        "volume": [
+          "量能正常"
+        ],
+        "technical_anchor": [
+          "空头排列"
+        ],
+        "volatility": []
+      },
+      "historical_reliability": "supported",
+      "historical_outcome_matured": true,
+      "supported_direction": "跌",
+      "precedence_version": "finance-state-precedence-v2"
+    },
+    {
+      "memory_id": "reflection_2024-01-16_7502515926522000817",
+      "applicability_status": "condition_mismatch",
+      "structured_condition_match": "mismatch",
+      "structured_applicability": {
+        "market_regime": "震荡横盘_量能正常",
+        "trend": "震荡横盘",
+        "volume": "量能正常"
+      },
+      "structured_condition_details": [
+        {
+          "field": "trend",
+          "expected": "震荡横盘",
+          "actual": "上涨趋势",
+          "match": false
+        },
+        {
+          "field": "volume",
+          "expected": "量能正常",
+          "actual": "量能正常",
+          "match": true
+        }
+      ],
+      "content_environment_attributes": {
+        "trend": [
+          "震荡横盘"
+        ],
+        "volume": [
+          "量能正常"
+        ],
+        "technical_anchor": [
+          "空头排列"
+        ],
+        "volatility": []
+      },
+      "historical_reliability": "supported",
+      "historical_outcome_matured": true,
+      "supported_direction": "跌",
+      "precedence_version": "finance-state-precedence-v2"
+    },
+    {
+      "memory_id": "reflection_2024-01-17_4736126699247637828",
+      "applicability_status": "condition_mismatch",
+      "structured_condition_match": "mismatch",
+      "structured_applicability": {
+        "market_regime": "震荡横盘_放量异常",
+        "trend": "震荡横盘",
+        "volume": "放量异常"
+      },
+      "structured_condition_details": [
+        {
+          "field": "trend",
+          "expected": "震荡横盘",
+          "actual": "上涨趋势",
+          "match": false
+        },
+        {
+          "field": "volume",
+          "expected": "放量异常",
+          "actual": "量能正常",
+          "match": false
+        }
+      ],
+      "content_environment_attributes": {
+        "trend": [
+          "震荡横盘"
+        ],
+        "volume": [
+          "量能正常",
+          "放量异常"
+        ],
+        "technical_anchor": [
+          "空头排列"
+        ],
+        "volatility": []
+      },
+      "historical_reliability": "supported",
+      "historical_outcome_matured": true,
+      "supported_direction": "跌",
+      "precedence_version": "finance-state-precedence-v2"
+    },
+    {
+      "memory_id": "reflection_2024-03-15_4685346538742197820",
+      "applicability_status": "condition_mismatch",
+      "structured_condition_match": "mismatch",
+      "structured_applicability": {
+        "market_regime": "震荡横盘_量能正常",
+        "trend": "震荡横盘",
+        "volume": "量能正常"
+      },
+      "structured_condition_details": [
+        {
+          "field": "trend",
+          "expected": "震荡横盘",
+          "actual": "上涨趋势",
+          "match": false
+        },
+        {
+          "field": "volume",
+          "expected": "量能正常",
+          "actual": "量能正常",
+          "match": true
+        }
+      ],
+      "content_environment_attributes": {
+        "trend": [
+          "震荡横盘"
+        ],
+        "volume": [
+          "量能正常"
+        ],
+        "technical_anchor": [
+          "多头排列"
+        ],
+        "volatility": []
+      },
+      "historical_reliability": "contradicted",
+      "historical_outcome_matured": true,
+      "supported_direction": "跌",
+      "precedence_version": "finance-state-precedence-v2"
+    },
+    {
+      "memory_id": "reflection_2024-04-03_4559315218613513144",
+      "applicability_status": "effective",
+      "structured_condition_match": "match",
+      "structured_applicability": {
+        "market_regime": "上涨趋势_量能正常",
+        "trend": "上涨趋势",
+        "volume": "量能正常"
+      },
+      "structured_condition_details": [
+        {
+          "field": "trend",
+          "expected": "上涨趋势",
+          "actual": "上涨趋势",
+          "match": true
+        },
+        {
+          "field": "volume",
+          "expected": "量能正常",
+          "actual": "量能正常",
+          "match": true
+        }
+      ],
+      "content_environment_attributes": {
+        "trend": [
+          "上涨趋势"
+        ],
+        "volume": [
+          "量能正常"
+        ],
+        "technical_anchor": [
+          "多头排列"
+        ],
+        "volatility": [
+          "低波动",
+          "波动正常"
+        ]
+      },
+      "historical_reliability": "contradicted",
+      "historical_outcome_matured": true,
+      "supported_direction": "跌",
+      "precedence_version": "finance-state-precedence-v2"
+    },
+    {
+      "memory_id": "reflection_2024-04-24_5716056444231656532",
+      "applicability_status": "effective",
+      "structured_condition_match": "match",
+      "structured_applicability": {
+        "market_regime": "上涨趋势_量能正常",
+        "trend": "上涨趋势",
+        "volume": "量能正常"
+      },
+      "structured_condition_details": [
+        {
+          "field": "trend",
+          "expected": "上涨趋势",
+          "actual": "上涨趋势",
+          "match": true
+        },
+        {
+          "field": "volume",
+          "expected": "量能正常",
+          "actual": "量能正常",
+          "match": true
+        }
+      ],
+      "content_environment_attributes": {
+        "trend": [
+          "上涨趋势"
+        ],
+        "volume": [
+          "量能正常"
+        ],
+        "technical_anchor": [
+          "多头排列",
+          "空头排列"
+        ],
+        "volatility": [
+          "波动正常"
+        ]
+      },
+      "historical_reliability": "supported",
+      "historical_outcome_matured": true,
+      "supported_direction": "涨",
+      "precedence_version": "finance-state-precedence-v2"
+    },
+    {
+      "memory_id": "reflection_2024-06-04_6740374571127830668",
+      "applicability_status": "condition_mismatch",
+      "structured_condition_match": "mismatch",
+      "structured_applicability": {
+        "market_regime": "下跌趋势_量能正常",
+        "trend": "下跌趋势",
+        "volume": "量能正常"
+      },
+      "structured_condition_details": [
+        {
+          "field": "trend",
+          "expected": "下跌趋势",
+          "actual": "上涨趋势",
+          "match": false
+        },
+        {
+          "field": "volume",
+          "expected": "量能正常",
+          "actual": "量能正常",
+          "match": true
+        }
+      ],
+      "content_environment_attributes": {
+        "trend": [
+          "上涨趋势",
+          "震荡横盘",
+          "下跌趋势"
+        ],
+        "volume": [
+          "量能正常"
+        ],
+        "technical_anchor": [
+          "空头排列"
+        ],
+        "volatility": []
+      },
+      "historical_reliability": "contradicted",
+      "historical_outcome_matured": true,
+      "supported_direction": "跌",
+      "precedence_version": "finance-state-precedence-v2"
+    },
+    {
+      "memory_id": "reflection_2024-08-05_8244439383522853281",
+      "applicability_status": "condition_mismatch",
+      "structured_condition_match": "mismatch",
+      "structured_applicability": {
+        "market_regime": "下跌趋势_量能正常",
+        "trend": "下跌趋势",
+        "volume": "量能正常"
+      },
+      "structured_condition_details": [
+        {
+          "field": "trend",
+          "expected": "下跌趋势",
+          "actual": "上涨趋势",
+          "match": false
+        },
+        {
+          "field": "volume",
+          "expected": "量能正常",
+          "actual": "量能正常",
+          "match": true
+        }
+      ],
+      "content_environment_attributes": {
+        "trend": [
+          "下跌趋势"
+        ],
+        "volume": [],
+        "technical_anchor": [
+          "空头排列"
+        ],
+        "volatility": []
+      },
+      "historical_reliability": "contradicted",
+      "historical_outcome_matured": true,
+      "supported_direction": "跌",
+      "precedence_version": "finance-state-precedence-v2"
+    },
+    {
+      "memory_id": "reflection_2024-08-15_358192349004704507",
+      "applicability_status": "condition_mismatch",
+      "structured_condition_match": "mismatch",
+      "structured_applicability": {
+        "market_regime": "下跌趋势_量能正常",
+        "trend": "下跌趋势",
+        "volume": "量能正常"
+      },
+      "structured_condition_details": [
+        {
+          "field": "trend",
+          "expected": "下跌趋势",
+          "actual": "上涨趋势",
+          "match": false
+        },
+        {
+          "field": "volume",
+          "expected": "量能正常",
+          "actual": "量能正常",
+          "match": true
+        }
+      ],
+      "content_environment_attributes": {
+        "trend": [
+          "下跌趋势"
+        ],
+        "volume": [
+          "量能正常"
+        ],
+        "technical_anchor": [
+          "空头排列"
+        ],
+        "volatility": [
+          "波动正常"
+        ]
+      },
+      "historical_reliability": "supported",
+      "historical_outcome_matured": true,
+      "supported_direction": "涨",
+      "precedence_version": "finance-state-precedence-v2"
+    },
+    {
+      "memory_id": "reflection_2024-09-12_4500470771916009414",
+      "applicability_status": "condition_mismatch",
+      "structured_condition_match": "mismatch",
+      "structured_applicability": {
+        "market_regime": "下跌趋势_放量异常",
+        "trend": "下跌趋势",
+        "volume": "放量异常"
+      },
+      "structured_condition_details": [
+        {
+          "field": "trend",
+          "expected": "下跌趋势",
+          "actual": "上涨趋势",
+          "match": false
+        },
+        {
+          "field": "volume",
+          "expected": "放量异常",
+          "actual": "量能正常",
+          "match": false
+        }
+      ],
+      "content_environment_attributes": {
+        "trend": [
+          "上涨趋势",
+          "震荡横盘",
+          "下跌趋势"
+        ],
+        "volume": [
+          "放量异常"
+        ],
+        "technical_anchor": [
+          "多头排列",
+          "空头排列"
+        ],
+        "volatility": []
+      },
+      "historical_reliability": "supported",
+      "historical_outcome_matured": true,
+      "supported_direction": "跌",
+      "precedence_version": "finance-state-precedence-v2"
+    },
+    {
+      "memory_id": "reflection_2024-09-19_4956598105364507277",
+      "applicability_status": "condition_mismatch",
+      "structured_condition_match": "mismatch",
+      "structured_applicability": {
+        "market_regime": "下跌趋势_放量异常",
+        "trend": "下跌趋势",
+        "volume": "放量异常"
+      },
+      "structured_condition_details": [
+        {
+          "field": "trend",
+          "expected": "下跌趋势",
+          "actual": "上涨趋势",
+          "match": false
+        },
+        {
+          "field": "volume",
+          "expected": "放量异常",
+          "actual": "量能正常",
+          "match": false
+        }
+      ],
+      "content_environment_attributes": {
+        "trend": [
+          "下跌趋势"
+        ],
+        "volume": [
+          "量能正常",
+          "放量异常"
+        ],
+        "technical_anchor": [
+          "空头排列"
+        ],
+        "volatility": [
+          "波动正常"
+        ]
+      },
+      "historical_reliability": "supported",
+      "historical_outcome_matured": true,
+      "supported_direction": "跌",
+      "precedence_version": "finance-state-precedence-v2"
+    },
+    {
+      "memory_id": "reflection_2024-10-10_7032584342337263909",
+      "applicability_status": "effective",
+      "structured_condition_match": "match",
+      "structured_applicability": {
+        "market_regime": "上涨趋势_量能正常",
+        "trend": "上涨趋势",
+        "volume": "量能正常"
+      },
+      "structured_condition_details": [
+        {
+          "field": "trend",
+          "expected": "上涨趋势",
+          "actual": "上涨趋势",
+          "match": true
+        },
+        {
+          "field": "volume",
+          "expected": "量能正常",
+          "actual": "量能正常",
+          "match": true
+        }
+      ],
+      "content_environment_attributes": {
+        "trend": [
+          "上涨趋势"
+        ],
+        "volume": [
+          "量能正常"
+        ],
+        "technical_anchor": [
+          "多头排列",
+          "空头排列"
+        ],
+        "volatility": [
+          "高波动"
+        ]
+      },
+      "historical_reliability": "supported",
+      "historical_outcome_matured": true,
+      "supported_direction": "涨",
+      "precedence_version": "finance-state-precedence-v2"
+    }
+  ],
+  "selected_memory_ids": [
+    "reflection_2024-10-10_7032584342337263909",
+    "reflection_2024-04-24_5716056444231656532",
+    "reflection_2024-04-03_4559315218613513144"
+  ],
+  "set_sufficiency": "sufficient",
+  "selection_confidence": 0.85,
+  "missing_information": [],
+  "selection_rationale": "基于当前上涨趋势与量能正常，选取三条有效记忆：两条支持上涨（历史正确），一条警示风险（历史错误），覆盖多空视角，信息充分。",
+  "candidate_coverage": {
+    "expected": 12,
+    "actual": 12,
+    "complete": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场处于上涨趋势、多头排列且量能正常，技术面支持延续涨势。可见信息中，有色金属板块逆市走强、铜价创新高及南向资金加仓高股息资产均构成利好，电力体制改革政策有望降低电解铝成本，提升盈利预期。尽管存在大宗商品价格回落、云铝复产增加供给及减持计划等利空因素，但整体利好占优，且历史记忆显示在相似市场状态下预测上涨均获成功，因此判断当日上涨。"
+  },
+  "input_hash": "069f16d8c0976223d70efeadbaa4b9438d5c46ccf4d54f913b2071e1074e2bbf",
+  "output_hash": "2676b59b9f5fdff91ec7297d846e77397243420c7cc323924a15f285355d546c",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

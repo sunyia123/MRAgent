@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场处于上涨趋势、多头排列，且5日涨幅为正，技术面偏多。新闻信息中，贵州茅台提高分红率是重大利好，白酒板块整体回暖、食品饮料行业上涨、ETF资金流入，板块效应明显，北向资金转为净买入，均对股价形成支撑。虽有明星基金经理减持和白酒价格下跌等利空，但板块整体强势和资金流入可能主导当日走势。历史记忆显示类似环境下预测跌曾失败（实际涨），因此更倾向于看涨。"
+  },
+  "input_hash": "05e865114fa15176ba01c3b8dac57d5489bf0c01ef2b4ff7b50e4d88bca6ef9c",
+  "output_hash": "6fb871e1f43da61614e6456baca1edff1ba42d628eadfb252f1fae24c99371aa",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

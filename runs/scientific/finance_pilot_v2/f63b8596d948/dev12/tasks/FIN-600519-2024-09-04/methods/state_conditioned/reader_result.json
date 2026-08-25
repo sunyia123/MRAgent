@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "市场处于下跌趋势且技术面空头排列，5日涨幅虽为正但动能有限。当前可见信息中，高端白酒价格下行压力直接压制估值，贵州茅台业绩增速放缓且遭资金净流出，构成主要负面因素。尽管行业09-03反弹、融资净买入及回购增持提供一定支撑，但外资减持和价格趋势未改，结合历史记忆在类似下跌趋势中预测跌的胜率较高，故判断当日延续跌势。"
+  },
+  "input_hash": "011bf8c7eb2e5f08e473350622d7f283c69dab619765e43d7112b592f9e2e255",
+  "output_hash": "701605010e315fdfd43de1c9b1768cfef11ebfff620f76861cc79a1de91448e9",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 2597,
+  "completion_tokens": 116,
+  "latency_seconds": 7.792518700007349,
+  "cost_cny": 0.0014145
+}

@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "市场处于下跌趋势且空头排列，近5日跌幅明显，放量下跌显示抛压沉重。新闻面整体偏空：茅台量价齐跌、北向资金连续减持、行业景气下行、两融余额缩水，均指向短期弱势延续。虽有融资客逆势加仓和基金投顾增配，但时点滞后且可能引发踩踏风险，难以扭转下行趋势。"
+  },
+  "input_hash": "a51acd267acddc357d338531a05a833da37152c0d5ee84db994a194e4c7ec598",
+  "output_hash": "d12d4141e01b7808e809199bb7dd8c78651f577b25fa1b23b588cc98732e5a4b",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}
