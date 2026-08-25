@@ -103,6 +103,7 @@ class PilotConfig:
     chat_normal_limit: int = CHAT_NORMAL_LIMIT
     chat_hard_limit: int = CHAT_HARD_LIMIT
     max_concurrency: int = 4
+    prior_provider_requests: int = 0
     reader_prompt_version: str = "finance-fixed-reader-v1"
     selector_prompt_version: str = "finance-state-selector-v1"
     update_prompt_version: str = "finance-memory-update-v1"
@@ -796,7 +797,9 @@ class JsonCallManager:
         self.usage_path = output_root / "usage.jsonl"
         self.cache_path = output_root / "cache" / "model_responses.jsonl"
         self._lock = threading.Lock()
-        self._budget = sum(int(row.get("request_count", 0)) for row in read_jsonl(self.usage_path))
+        self._budget = self.config.prior_provider_requests + sum(
+            int(row.get("request_count", 0)) for row in read_jsonl(self.usage_path)
+        )
         self._cache = {
             row["input_hash"]: row for row in read_jsonl(self.cache_path) if row.get("status") == "succeeded"
         }
@@ -1183,10 +1186,12 @@ def validate_state_result(task: Mapping[str, Any], parsed: Mapping[str, Any]) ->
         raise PilotProtocolError("state result task_id mismatch")
     candidate_ids = {item["memory"]["memory_id"] for item in task["candidate_pool"]["candidates"]}
     assessment_ids = [item["memory_id"] for item in parsed["assessments"]]
-    if set(assessment_ids) != candidate_ids or len(assessment_ids) != len(candidate_ids):
-        raise PilotProtocolError("state result must assess every candidate exactly once")
+    if len(assessment_ids) != len(set(assessment_ids)) or not set(assessment_ids).issubset(candidate_ids):
+        raise PilotProtocolError("state result contains duplicate or unknown assessed memory_id")
     if not set(parsed["selected_memory_ids"]).issubset(candidate_ids):
         raise PilotProtocolError("state result selected an unknown memory_id")
+    if not set(parsed["selected_memory_ids"]).issubset(set(assessment_ids)):
+        raise PilotProtocolError("every selected memory must have an explicit assessment")
     return MemoryStateAssessment(
         task_id=parsed["task_id"],
         assessments=tuple(parsed["assessments"]),
@@ -1442,7 +1447,11 @@ def run_task(
 
 
 def aggregate_report(
-    results: Sequence[Mapping[str, Any]], usage: Sequence[Mapping[str, Any]], *, commit: str
+    results: Sequence[Mapping[str, Any]],
+    usage: Sequence[Mapping[str, Any]],
+    *,
+    commit: str,
+    prior_provider_requests: int = 0,
 ) -> str:
     completed = [row for row in results if row.get("status") == "complete"]
     lines = [
@@ -1498,7 +1507,8 @@ def aggregate_report(
             "",
             "## 调用与成本",
             "",
-            f"- Provider请求：{len(provider)}次；缓存命中：{len(cache_hits)}次。",
+            f"- 本提交Provider请求：{len(provider)}次；此前保留请求：{prior_provider_requests}次；累计：{len(provider) + prior_provider_requests}次。",
+            f"- 缓存命中：{len(cache_hits)}次。",
             f"- 输入词元：{prompt_tokens}；输出词元：{completion_tokens}。",
             f"- 累计延迟：{latency:.2f}秒。",
             f"- 按配置单价估算费用：{cost:.6f}元。",
@@ -1512,7 +1522,12 @@ def aggregate_report(
     return "\n".join(lines)
 
 
-def write_progress(output_root: Path, manifest: Mapping[str, Any], commit: str) -> None:
+def write_progress(
+    output_root: Path,
+    manifest: Mapping[str, Any],
+    commit: str,
+    config: PilotConfig,
+) -> None:
     results = read_jsonl(output_root / "results.jsonl")
     failures = read_jsonl(output_root / "failures.jsonl")
     usage = read_jsonl(output_root / "usage.jsonl")
@@ -1522,15 +1537,30 @@ def write_progress(output_root: Path, manifest: Mapping[str, Any], commit: str) 
         "completed": len([row for row in results if row.get("status") == "complete"]),
         "total": len(manifest["tasks"]),
         "failed_records": len(failures),
-        "provider_requests": sum(int(row.get("request_count", 0)) for row in usage),
+        "provider_requests": config.prior_provider_requests
+        + sum(int(row.get("request_count", 0)) for row in usage),
         "updated_at": datetime.now(TZ8).isoformat(),
     }
     atomic_json(output_root / "progress.json", progress)
     if progress["completed"] % 3 == 0 or progress["completed"] == progress["total"]:
-        atomic_text(FINAL_REPORT_PATH, aggregate_report(results, usage, commit=commit))
+        atomic_text(
+            FINAL_REPORT_PATH,
+            aggregate_report(
+                results,
+                usage,
+                commit=commit,
+                prior_provider_requests=config.prior_provider_requests,
+            ),
+        )
 
 
-def run_experiment(manifest_path: Path, key_pool_path: Path) -> Path:
+def run_experiment(
+    manifest_path: Path,
+    key_pool_path: Path,
+    *,
+    cache_source: Path | None = None,
+    prior_provider_requests: int = 0,
+) -> Path:
     if git_status(ROOT).strip():
         raise PilotProtocolError("formal run requires a clean worktree")
     commit = git_commit(ROOT)
@@ -1539,11 +1569,28 @@ def run_experiment(manifest_path: Path, key_pool_path: Path) -> Path:
         raise PilotProtocolError("manifest protocol version mismatch")
     output_root = ROOT / "runs" / "scientific" / "finance_memory_state_pilot" / commit / "dev12"
     output_root.mkdir(parents=True, exist_ok=True)
-    config = PilotConfig()
+    config = PilotConfig(prior_provider_requests=prior_provider_requests)
     atomic_json(output_root / "config.json", asdict(config))
     atomic_text(output_root / "git_commit.txt", commit + "\n")
     atomic_text(output_root / "protocol_version.txt", PROTOCOL_VERSION + "\n")
     atomic_json(output_root / "manifest.json", manifest)
+    if cache_source is not None:
+        source = cache_source.resolve()
+        target = output_root / "cache" / "model_responses.jsonl"
+        if not source.exists():
+            raise PilotProtocolError(f"cache source does not exist: {source}")
+        if not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+        atomic_json(
+            output_root / "cache_import.json",
+            {
+                "source": str(source),
+                "source_sha256": sha256_file(source),
+                "target_sha256": sha256_file(target),
+                "identity_rule": config.cache_policy,
+            },
+        )
     atomic_json(
         output_root / "progress_hook_manifest.json",
         {
@@ -1609,10 +1656,10 @@ def run_experiment(manifest_path: Path, key_pool_path: Path) -> Path:
                 last_failure_type = error_type
                 consecutive_systemic = 1
             if isinstance(error, (ChatLimitReached, NoAvailableSiliconFlowKey)) or consecutive_systemic >= 2:
-                write_progress(output_root, manifest, commit)
+                write_progress(output_root, manifest, commit, config)
                 raise
-        write_progress(output_root, manifest, commit)
-    write_progress(output_root, manifest, commit)
+        write_progress(output_root, manifest, commit, config)
+    write_progress(output_root, manifest, commit, config)
     return output_root
 
 
@@ -1634,6 +1681,8 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=ROOT / ".local" / "siliconflow_api_keys.txt",
     )
+    parser.add_argument("--cache-source", type=Path)
+    parser.add_argument("--prior-provider-requests", type=int, default=0)
     return parser.parse_args()
 
 
@@ -1653,7 +1702,12 @@ def main() -> int:
             )
         )
         return 0
-    output_root = run_experiment(args.manifest, args.key_pool)
+    output_root = run_experiment(
+        args.manifest,
+        args.key_pool,
+        cache_source=args.cache_source,
+        prior_provider_requests=args.prior_provider_requests,
+    )
     print(json.dumps({"status": "finished", "output_root": str(output_root)}, ensure_ascii=False))
     return 0
 
