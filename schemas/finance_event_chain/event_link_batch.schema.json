@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["links"],
+  "additionalProperties": false,
+  "properties": {
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["current_event_id", "related", "related_event_ids", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "current_event_id": {"type": "string", "minLength": 1},
+          "related": {"type": "boolean"},
+          "related_event_ids": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "evidence": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

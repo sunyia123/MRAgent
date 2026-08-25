@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["events"],
+  "additionalProperties": false,
+  "properties": {
+    "events": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["name", "summary", "source_news_ids", "importance", "sentiment", "basis"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "summary": {"type": "string", "minLength": 1},
+          "source_news_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "importance": {"type": "number", "minimum": 0, "maximum": 10},
+          "sentiment": {"type": "string", "enum": ["积极", "中性", "消极"]},
+          "basis": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}
