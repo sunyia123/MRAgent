@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -693,16 +694,16 @@ def write_progress(output_root: Path, manifest: Mapping[str, Any], commit: str) 
         v1.atomic_text(FINAL_REPORT_PATH, aggregate_report(results, usage, commit=commit))
 
 
-def run_experiment(manifest_path: Path, key_pool_path: Path) -> Path:
+def run_experiment(
+    manifest_path: Path, key_pool_path: Path, *, cache_source: Path | None = None
+) -> Path:
     if v1.git_status(ROOT).strip():
         raise v1.PilotProtocolError("formal run requires a clean worktree")
     commit = v1.git_commit(ROOT)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest["protocol_version"] != PROTOCOL_VERSION:
         raise v1.PilotProtocolError("manifest protocol version mismatch")
-    output_root = (
-        ROOT / "runs" / "scientific" / "finance_memory_state_pilot_v2" / commit / "unseen_dev12"
-    )
+    output_root = ROOT / "runs" / "scientific" / "finance_pilot_v2" / commit[:12] / "dev12"
     output_root.mkdir(parents=True, exist_ok=True)
     config = v1.PilotConfig(
         protocol_version=PROTOCOL_VERSION,
@@ -717,6 +718,23 @@ def run_experiment(manifest_path: Path, key_pool_path: Path) -> Path:
     v1.atomic_text(output_root / "git_commit.txt", commit + "\n")
     v1.atomic_text(output_root / "protocol_version.txt", PROTOCOL_VERSION + "\n")
     v1.atomic_json(output_root / "manifest.json", manifest)
+    if cache_source is not None:
+        source = cache_source.resolve()
+        target = output_root / "cache" / "model_responses.jsonl"
+        if not source.exists():
+            raise v1.PilotProtocolError(f"cache source does not exist: {source}")
+        if not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+        v1.atomic_json(
+            output_root / "cache_import.json",
+            {
+                "source": str(source),
+                "source_sha256": v1.sha256_file(source),
+                "target_sha256": v1.sha256_file(target),
+                "identity_rule": config.cache_policy,
+            },
+        )
     v1.atomic_json(
         output_root / "progress_hook_manifest.json",
         {
@@ -792,6 +810,7 @@ def parse_args() -> argparse.Namespace:
     mode.add_argument("--run", action="store_true")
     parser.add_argument("--manifest", type=Path, default=MANIFEST_PATH)
     parser.add_argument("--key-pool", type=Path, default=ROOT / ".local" / "siliconflow_api_keys.txt")
+    parser.add_argument("--cache-source", type=Path)
     return parser.parse_args()
 
 
@@ -828,7 +847,7 @@ def main() -> int:
             )
         )
         return 0 if result["usable"] or result["authenticated_balance_unverified"] else 2
-    output_root = run_experiment(args.manifest, args.key_pool)
+    output_root = run_experiment(args.manifest, args.key_pool, cache_source=args.cache_source)
     print(json.dumps({"status": "finished", "output_root": str(output_root)}, ensure_ascii=False))
     return 0
 
