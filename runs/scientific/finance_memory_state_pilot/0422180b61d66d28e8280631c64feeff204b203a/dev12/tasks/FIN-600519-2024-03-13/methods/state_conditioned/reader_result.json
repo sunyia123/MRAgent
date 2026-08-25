@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "综合当前可见信息，白酒板块整体呈超跌反弹态势，政策面（两会促消费）与资金面（外资净买入茅台）形成共振，且技术面呈多头排列，5日涨幅为正，短期动能偏多。尽管存在资金分歧和子品牌价格倒挂等扰动，但整体利好因素占优，预计当日收盘上涨。"
+  },
+  "input_hash": "ce8bba9b158ba569ec04373b8d8b65d3906f2093461580af7a32832df95bc599",
+  "output_hash": "2bc0802dce652b804471ac48b224d245caca5bf47f370536ce17e206bf5b6376",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 2044,
+  "completion_tokens": 92,
+  "latency_seconds": 5.460533099947497,
+  "cost_cny": 0.001114
+}

@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场状态为震荡横盘、放量异常、多头排列，5日涨跌幅为正。可见信息中，白酒板块集体上涨、消费ETF吸金、政策促消费信号明确，且外资日内净买入茅台，机构研报看好，整体偏多。尽管资金面存在分歧，但多头排列和板块领涨趋势占优。记忆集合中，放量异常在空头排列下支持下跌，但当前为多头排列，且无直接匹配案例，故依据当前信息判断上涨概率更大。"
+  },
+  "input_hash": "23ceda88b0e7a285ca2aabbb3198ae4b3e3cb0b678a2eac7371d432193d03add",
+  "output_hash": "5e81bfbcbcbb4fb7d200db4ab01e66024a084e370efd43efd8ef56219669e52f",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 3294,
+  "completion_tokens": 127,
+  "latency_seconds": 7.442049300065264,
+  "cost_cny": 0.001774
+}

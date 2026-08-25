@@ -1,0 +1,9 @@
+{
+  "protocol_version": "finance-memory-state-pilot-v1",
+  "commit": "0422180b61d66d28e8280631c64feeff204b203a",
+  "completed": 9,
+  "total": 12,
+  "failed_records": 3,
+  "provider_requests": 76,
+  "updated_at": "2026-08-25T19:43:05.627300+08:00"
+}

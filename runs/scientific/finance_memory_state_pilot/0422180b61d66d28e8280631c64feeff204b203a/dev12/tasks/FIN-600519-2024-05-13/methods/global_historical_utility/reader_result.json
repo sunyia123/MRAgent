@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场处于上涨趋势、多头排列，技术面偏强。北向资金连续净买入、融资客增持食品饮料行业、行业估值修复预期等资金面信号积极，且管理层强化经销商关系对经营有正面预期。尽管存在主力资金净卖出的滞后信息，但北向资金流入更具领先性，且历史记忆显示在震荡横盘环境下空头排列时下跌概率高，而当前为多头排列，与成功案例（空头排列下跌）不同，更支持上涨。综合判断，当日方向看涨。"
+  },
+  "input_hash": "66f43f49ccf7746b690feb071bd9132b61c8dfa96bd0623c41ae14d1d64a0667",
+  "output_hash": "be2c9bc77b2e16f784ddd5fb73293727f99ef509e5392bba283b3bfd69223f6b",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 3106,
+  "completion_tokens": 132,
+  "latency_seconds": 8.96984519995749,
+  "cost_cny": 0.001685
+}

@@ -1,0 +1,6 @@
+{
+  "source": "D:\\Desktop\\Study\\2-SchoolResearch\\experiment\\MRAgent-finance-memory-state-pilot\\runs\\scientific\\finance_memory_state_pilot\\0422180b61d66d28e8280631c64feeff204b203a\\dev12\\cache\\model_responses.jsonl",
+  "source_sha256": "77d4dca4180c9255561145dde51c45bd1a4c257e8507ada2f2207b380adce6a3",
+  "target_sha256": "77d4dca4180c9255561145dde51c45bd1a4c257e8507ada2f2207b380adce6a3",
+  "identity_rule": "model+temperature+schema+messages content hash"
+}

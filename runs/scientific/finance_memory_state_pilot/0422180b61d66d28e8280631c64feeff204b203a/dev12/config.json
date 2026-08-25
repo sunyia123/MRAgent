@@ -1,0 +1,17 @@
+{
+  "protocol_version": "finance-memory-state-pilot-v1",
+  "model_id": "deepseek-ai/DeepSeek-V4-Flash",
+  "temperature": 0.1,
+  "seed": 66,
+  "candidate_k": 12,
+  "selected_k": 4,
+  "memory_token_budget": 2048,
+  "max_parse_retries": 2,
+  "chat_normal_limit": 96,
+  "chat_hard_limit": 120,
+  "max_concurrency": 4,
+  "reader_prompt_version": "finance-fixed-reader-v1",
+  "selector_prompt_version": "finance-state-selector-v1",
+  "update_prompt_version": "finance-memory-update-v1",
+  "cache_policy": "model+temperature+schema+messages content hash"
+}

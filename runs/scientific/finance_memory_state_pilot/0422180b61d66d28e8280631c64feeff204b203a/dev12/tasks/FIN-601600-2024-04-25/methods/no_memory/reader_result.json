@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "市场状态显示空头排列、高波动且近5日跌幅较大，技术面偏弱；信息真空缺乏利好支撑，预计当日延续下跌趋势。"
+  },
+  "input_hash": "c89b8fbd1ef9cfcf0b6a4dfa1d2366aa08cde3f33c9bcdbb753d8a73b357fea3",
+  "output_hash": "73bb212fba1251aa56c19a776be94b98044b309b71cbf030f062a711422e1d78",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 546,
+  "completion_tokens": 50,
+  "latency_seconds": 23.01542770001106,
+  "cost_cny": 0.000323
+}

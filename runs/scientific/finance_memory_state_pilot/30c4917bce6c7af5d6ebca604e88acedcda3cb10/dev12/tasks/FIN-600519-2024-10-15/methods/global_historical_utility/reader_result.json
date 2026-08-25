@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态为上涨趋势但高波动、缩量，5日跌幅达-7.43%，显示短期动能转弱。可见信息中，飞天茅台批价连续下跌、股东减持、融资净卖出等负面信号占主导，尽管有宏观政策利好和回购支撑，但行业轮动显示消费板块承压。最终记忆集合中，类似环境（上涨趋势、多头排列）下的预测曾失败（如2024-04-24案例），且当前缩量高波动暗示上涨缺乏量能确认。综合判断，当日方向更可能下跌。"
+  },
+  "input_hash": "c4127b00f52f8f409829325813c0efcdb24d47ac523d79b66d8fdce9bb935403",
+  "output_hash": "efe0a96c92a9a1b25b7b3610cde446ae69fef988a36b3c71deee3be5ef46ad0a",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

@@ -1,0 +1,25 @@
+{
+  "task_title": "金融记忆状态可识别性12题先导实验",
+  "process_ids": [
+    105948
+  ],
+  "poll_seconds": 5,
+  "stall_warning_minutes": 20,
+  "status_path": "D:\\Desktop\\Study\\2-SchoolResearch\\experiment\\MRAgent-finance-memory-state-pilot\\runs\\scientific\\finance_memory_state_pilot\\2f02f783a32392a880c844da087f30be81c5e74e\\dev12\\progress_hook_status.json",
+  "stages": [
+    {
+      "name": "完成逐题实验",
+      "kind": "jsonl_lines",
+      "path": "D:\\Desktop\\Study\\2-SchoolResearch\\experiment\\MRAgent-finance-memory-state-pilot\\runs\\scientific\\finance_memory_state_pilot\\2f02f783a32392a880c844da087f30be81c5e74e\\dev12\\results.jsonl",
+      "total": 12,
+      "weight": 0.95
+    },
+    {
+      "name": "生成累计报告",
+      "kind": "file_exists",
+      "path": "D:\\Desktop\\Study\\2-SchoolResearch\\experiment\\MRAgent-finance-memory-state-pilot\\reports\\Finance_金融记忆状态可识别性_先导12题.md",
+      "total": 1,
+      "weight": 0.05
+    }
+  ]
+}

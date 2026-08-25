@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "市场状态显示多头排列，近5日收益为正，且无显著负面新闻，信息真空下技术面主导，预计当日延续上涨趋势。"
+  },
+  "input_hash": "87d4cea6a530a1ae27d844f74b6c36f1c0915206b68f59a36a9dd5e7d63bcb50",
+  "output_hash": "559095195dd4f74e71ae0bf4c6853d1daef8bdc04d7cc3620d0a064b4db77831",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

@@ -1,0 +1,13 @@
+{
+  "outcome_id": "OUT-601600-2024-07-26",
+  "task_id": "FIN-601600-2024-07-26",
+  "observed_at": "2024-07-26T15:30:00+08:00",
+  "matured": true,
+  "outcome_label": "涨",
+  "task_score": {
+    "reference_prediction": "跌",
+    "correct": false,
+    "pct_change": 2.367688022284131
+  },
+  "source_ref": "中国铝业_rolling_log_v7.xlsx#row=20"
+}

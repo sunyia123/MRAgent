@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态为震荡横盘、高波动、量能正常，技术锚点为空头排列，5日跌幅达-4.68%，显示短期下跌趋势明显。最终记忆集合中三个历史案例均处于相同市场状态（震荡横盘、量能正常）且预测下跌成功，验证了空头排列环境下做空逻辑的有效性。尽管震荡横盘可能暗示多空平衡，但当前跌幅较大且技术面偏空，结合历史成功经验，维持下跌判断。"
+  },
+  "input_hash": "7e4245fdf01b0aaa3eb5173f9102643a007f7f2ab7f4bc884035665d48eb71fb",
+  "output_hash": "2ae0e7711f9c18ae24040035a4ed3152ac0b98447ec5205352b7d0b5f9ff8927",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 1880,
+  "completion_tokens": 121,
+  "latency_seconds": 19.722473000059836,
+  "cost_cny": 0.001061
+}

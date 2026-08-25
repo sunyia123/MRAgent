@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态为上涨趋势、多头排列，但历史记忆显示在多头排列环境下预测上涨多次失败（FAIL_1、FAIL_2），而成功案例SUCC_2发生在空头排列环境。当前环境与失败案例高度相似，存在系统性风险。尽管北向资金流入和行业估值修复提供积极信号，但主力资金流出和近期股价下跌表明短期抛压仍存。综合历史教训和资金面分歧，倾向于防御性判断，预测当日下跌。"
+  },
+  "input_hash": "36caaa1ce0f0c2d1431e6d59515bb1b9fbfb88109e7aea1b922caf2478a055d9",
+  "output_hash": "56566cb6f6f956767f20d994cb481f4b6c650cd21697c53979797cbc24cf56eb",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 2695,
+  "completion_tokens": 118,
+  "latency_seconds": 3.4659673999994993,
+  "cost_cny": 0.0014655
+}

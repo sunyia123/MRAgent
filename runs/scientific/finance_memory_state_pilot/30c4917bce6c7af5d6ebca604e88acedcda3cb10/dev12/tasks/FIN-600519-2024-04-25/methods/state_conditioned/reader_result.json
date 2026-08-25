@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场处于上涨趋势、多头排列，5日涨幅为正，技术面偏强。可见信息中，提高分红率、北向资金持续流入、消费板块回暖及糖酒会开幕等均构成正面支撑；虽有资金分化、减持及散花飞天价格下跌等利空，但整体利好占优，且历史记忆显示昨日预测涨并成功，故判断当日上涨。"
+  },
+  "input_hash": "37f22fea05b44877b4d82d010d74d2f7a069513f1366cc07960b18d33a921d5d",
+  "output_hash": "437d8b7bda17ab3faee8aa69584ee3f55e3964cae35861cc634e41432b394c1d",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 2411,
+  "completion_tokens": 100,
+  "latency_seconds": 3.0095902000321075,
+  "cost_cny": 0.0013055
+}

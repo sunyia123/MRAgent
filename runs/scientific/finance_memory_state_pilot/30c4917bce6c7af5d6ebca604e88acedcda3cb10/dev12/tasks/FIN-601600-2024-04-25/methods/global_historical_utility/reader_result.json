@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态为震荡横盘、高波动、空头排列，5日跌幅达-4.68%，技术面偏空。可见信息为信息真空，无显著新闻支撑。最终记忆集合中，两条在震荡横盘+量能正常条件下预测下跌的复盘（2024-01-16、2024-01-08）均成功，且均指出空头排列支持下跌，尽管横盘可能降低置信度，但历史验证表明该环境下下跌方向有效。因此，综合技术面与历史经验，预测当日下跌。"
+  },
+  "input_hash": "4a772eb16dcca8890d062b7b465e704837f599e25f837af248a8818457643a7b",
+  "output_hash": "eebe72f513beacb2e8c0bfc558aa0ab55ebc53bc169c6c2b8e203f66ad852509",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "综合当前信息，中国铝业披露回购预案（超前信息）传递管理层信心，且行业基本面数据向好、氧化铝运输效率提升构成利好；尽管市场处于下跌趋势和空头排列，但量能正常且5日收益为正，显示短期企稳迹象。记忆复盘提示在缩量阴跌时看涨成功，当前量能正常而非缩量，进一步支持反弹。资金流出和碳市场成本上升构成压力，但回购和行业景气度占优，故预测上涨。"
+  },
+  "input_hash": "4efb27a88b7565670b4bd749cc62bfa86bc830659e16bbf56cf9889a275a0ec9",
+  "output_hash": "d43da29f30ada2602110c53f4bd2b11e8552e8a76c78a8f2c4b6b79bffe53701",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 1802,
+  "completion_tokens": 123,
+  "latency_seconds": 4.120491900015622,
+  "cost_cny": 0.001024
+}

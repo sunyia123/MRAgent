@@ -1,0 +1,27 @@
+{
+  "task_id": "FIN-601600-2024-04-25",
+  "target_entity": "中国铝业（601600）",
+  "decision_time": "2024-04-25T09:00:00+08:00",
+  "forecast_horizon": "当日收盘相对前一交易日收盘的方向",
+  "task_goal": "根据决策时点前可见的新闻与市场状态预测当日方向（涨/跌）。",
+  "market_state": {
+    "as_of": "2024-04-24",
+    "trend": "震荡横盘",
+    "volatility": "高波动",
+    "volume": "量能正常",
+    "technical_anchor": "空头排列",
+    "return_5d_pct": -4.6835
+  },
+  "visible_information_ids": [
+    "INFO-cb807fb4c5da"
+  ],
+  "visible_information": [
+    {
+      "information_id": "INFO-cb807fb4c5da",
+      "topic": "综合",
+      "temporal_type": "中性",
+      "summary": "无显著新闻",
+      "insight": "信息真空"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态显示贵州茅台处于上涨趋势但高波动、缩量，且5日收益为-7.434%，表明近期股价承压。可见信息中，飞天茅台批价连续下跌，价差收窄，反映动销压力；杠杆资金持续净卖出，融资减仓食品饮料，显示风险偏好下降；股东减持构成负面信号。尽管有宏观政策加码和公司回购等利好，但短期基本面与资金面偏弱，行业轮动显示消费板块吸引力下降。综合判断，当日收盘方向大概率下跌。"
+  },
+  "input_hash": "e92e434e69647a1c66e12d26089cdfb21d9045193d59faae244d00793f8dc1b6",
+  "output_hash": "d5b9b8460357e4fbbdc5f1f41ee59b9f661cb27e391d691549574a1b462dbb4b",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

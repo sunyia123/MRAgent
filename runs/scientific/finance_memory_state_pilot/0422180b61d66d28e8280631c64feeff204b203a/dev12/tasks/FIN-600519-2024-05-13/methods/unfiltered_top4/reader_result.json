@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场处于上涨趋势、多头排列，5日涨幅为正，技术面偏多。可见信息中，北向资金连续净买入、行业估值修复及融资客增持均构成积极信号，而主力资金净卖出和前期股价下跌属于滞后信息，且被北向资金流入所抵消。历史记忆显示在震荡横盘且空头排列时预测跌有成功案例，但当前环境为上涨趋势和多头排列，与记忆适用条件不符，故应依据当前市场状态和资金流向判断为涨。"
+  },
+  "input_hash": "463dedfa7f7042ac2de8f122e418e5515be35e37b6c3481ed69d11be30897683",
+  "output_hash": "6fba0a8b2b7a7767939ae68f95915ed045dbab577a44b92ef5ed8ed5889ddd63",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 3101,
+  "completion_tokens": 129,
+  "latency_seconds": 6.491573999985121,
+  "cost_cny": 0.0016795
+}

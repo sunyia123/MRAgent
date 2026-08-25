@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场状态为上涨趋势、多头排列，但历史记忆显示在多头排列环境下预测上涨多次失败（FAIL_1、FAIL_2），而成功案例SUCC_2发生在空头排列环境。当前环境与失败案例高度相似，存在系统性风险。同时，可见信息中资金流向分化，张坤减持、融资净卖出与北向增持形成对冲，散花飞天价格下跌亦为行业警示。综合历史教训与当前多空博弈，倾向于防御性判断，预测当日下跌。"
+  },
+  "input_hash": "d56002a07eb6fc6e0a7a0e34cad4c5e320a5d09bc532d7960aac6bd16af2b8d9",
+  "output_hash": "3cfdb6d22a6977efa542c4546eba94d22c8ac3813fd9d607eff022dcc0d3ee89",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 2811,
+  "completion_tokens": 125,
+  "latency_seconds": 4.844425000017509,
+  "cost_cny": 0.0015305
+}

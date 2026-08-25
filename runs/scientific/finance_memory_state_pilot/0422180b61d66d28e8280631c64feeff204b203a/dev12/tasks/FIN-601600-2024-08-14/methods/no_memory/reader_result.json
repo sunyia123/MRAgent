@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "决策时点前可见信息整体偏多：氧化铝价格持续上涨且铝期货同步上行，直接利好中国铝业盈利预期；有色金属价格整体上升，融资客由减仓转为加仓，分析师公开看好，显示资金情绪转积极；社保基金买入资源股及券商给予增持评级，强化机构认可；PPI和CPI上涨印证经济回暖，对有色金属抗通胀属性偏多；多家公司业绩预喜亦提供正向催化。尽管市场状态显示下跌趋势、高波动和空头排列，但短期利好密集且资金转向，预计当日收盘上涨。"
+  },
+  "input_hash": "684abf2efcdb4c2add4b5d361a4890ee64e932251dfaac5e36e662d0c81563d7",
+  "output_hash": "63612e2bdc4b121e162a4e0339b2a60087e87fbec4bcfe8c0706c7fda7dbcbfe",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 1559,
+  "completion_tokens": 140,
+  "latency_seconds": 10.775645700050518,
+  "cost_cny": 0.0009195
+}

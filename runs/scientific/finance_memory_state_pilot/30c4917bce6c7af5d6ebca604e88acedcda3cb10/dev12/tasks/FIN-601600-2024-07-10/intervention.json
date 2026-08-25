@@ -1,0 +1,18 @@
+{
+  "task_id": "FIN-601600-2024-07-10",
+  "intervention_type": "inject_mismatch",
+  "status": "indeterminate_set_at_budget",
+  "target_memory_id": null,
+  "original_memory_ids": [
+    "reflection_2024-01-16_4828899746964504446",
+    "reflection_2024-01-17_1639958207187386258",
+    "reflection_2024-06-14_2353265536331580954",
+    "reflection_2024-06-28_4082160741577564961"
+  ],
+  "intervention_memory_ids": [
+    "reflection_2024-01-16_4828899746964504446",
+    "reflection_2024-01-17_1639958207187386258",
+    "reflection_2024-06-14_2353265536331580954",
+    "reflection_2024-06-28_4082160741577564961"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "跌",
+    "rationale": "当前市场处于下跌趋势且高波动，技术面呈空头排列，近5日跌幅达8.07%。可见信息中，贵金属和铜价暴跌导致有色金属板块连续三日下跌，资金持续净流出形成负反馈，短期缺乏反转动力。尽管有政策利好和北向资金增持等正面因素，但多为中长期或确认性利好，难以抵消当前价格和资金面的下行压力。因此，预计当日收盘方向为下跌。"
+  },
+  "input_hash": "0b840e92a2e23259cbab69172c4d1f2fc140b8dce775435c98f68575a76f942c",
+  "output_hash": "e0280672cdb299f1d7f5dd65418fcbcc681f30c9ce7f572eac330604c8074450",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 1404,
+  "completion_tokens": 113,
+  "latency_seconds": 4.005195599980652,
+  "cost_cny": 0.000815
+}

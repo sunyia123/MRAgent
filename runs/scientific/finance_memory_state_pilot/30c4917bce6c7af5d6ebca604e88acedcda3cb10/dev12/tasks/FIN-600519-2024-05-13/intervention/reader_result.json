@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "综合当前市场状态与可见信息，贵州茅台处于上涨趋势、多头排列，5日涨幅为正。北向资金连续净买入、行业估值修复及融资客加仓等资金面信号积极，管理层强化渠道关系亦属正面。虽有主力资金净卖出和前期股价下跌的滞后信息，但北向资金流入更具领先性，且历史记忆显示在上涨趋势且量能正常环境下，预测涨的成功案例存在（如2024-04-24）。因此判断当日方向为涨。"
+  },
+  "input_hash": "92bcc4b0771d5b7ed397408ba5abe26ffc3c9b3c0c0b4488f53dad79034ceb6a",
+  "output_hash": "3fe896e01d789777ffeb68dc729c842d659f8f743363ca42f765b1421d7fb29f",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

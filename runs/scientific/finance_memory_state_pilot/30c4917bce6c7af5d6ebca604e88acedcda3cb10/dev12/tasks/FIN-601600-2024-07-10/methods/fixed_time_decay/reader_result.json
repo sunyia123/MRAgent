@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场状态为震荡横盘、量能正常、多头排列，5日涨幅3.15%显示短期动能偏强。可见信息为信息真空，无显著利空。记忆中最相关的成功案例（2024-05-29）表明多头排列下应顺应趋势看涨，而两个失败案例（2024-06-14、06-28）均发生在空头排列环境，与今日多头排列不符。因此判断今日上涨概率较大。"
+  },
+  "input_hash": "ef4ae68cf0667dd678f5f3e630f68988fd7fde7b07a43fe225d9a0bc73cd95a1",
+  "output_hash": "fb5b8523398bb660b04a7164d8999ae67080c4abcdc04a95c2f840fbfaf712aa",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

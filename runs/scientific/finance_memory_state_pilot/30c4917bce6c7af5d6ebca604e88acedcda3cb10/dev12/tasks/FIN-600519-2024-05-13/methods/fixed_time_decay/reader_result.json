@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场状态为上涨趋势、正常波动、量能正常且多头排列，与成功案例（2024-04-24）的环境高度吻合，该案例预测涨且实际涨。尽管存在主力资金净卖出的滞后信号，但北向资金连续净买入、行业估值修复及融资客增持等领先或同步信号均指向积极方向，且经营层面经销商座谈会强化渠道信心。综合历史记忆，当前环境更接近成功模式而非失败模式，故预测当日上涨。"
+  },
+  "input_hash": "e061829b8bbe1c4e32641735f59e933dfda8debfabbc9255764ebbee73d34d74",
+  "output_hash": "0f2338a2c53aff7df07320cd0792e896f2f73a323fbce4a35efda4e80482e843",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

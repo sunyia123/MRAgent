@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "综合决策时点可见信息，贵州茅台处于上涨趋势且技术面多头排列，北向资金持续流入、机构加仓及提高分红率构成正向支撑；消费板块整体回暖，糖酒会开幕提供行业催化。尽管存在资金流出和减持等短期利空，但多空博弈中利好因素占优，预计当日收盘上涨。"
+  },
+  "input_hash": "d69785fc27c0de0ab51f19f9e09744a3189d9eab90edf3186756e063acf2ce11",
+  "output_hash": "138e484fedbd091e83dfc2d91a20054920513ca58b334d971ad9ce35f7e4d989",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 1455,
+  "completion_tokens": 91,
+  "latency_seconds": 5.0328986999811605,
+  "cost_cny": 0.0008185
+}

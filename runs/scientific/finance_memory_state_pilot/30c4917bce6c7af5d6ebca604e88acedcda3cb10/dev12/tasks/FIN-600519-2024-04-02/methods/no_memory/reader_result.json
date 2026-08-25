@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "综合决策时点可见信息，贵州茅台年报发布后市场关注度提升，北向资金持续加仓显示外资看好，入选非遗名单及冰淇淋业务增长构成正面催化，政策支持餐饮业间接利好白酒消费场景。尽管融资余额减少和沪指失守3000点带来短期压力，但技术面多头排列、5日收益为正且宽基指数上涨反映风险偏好回升，整体利多因素占优，预计当日收盘上涨。"
+  },
+  "input_hash": "74e1d9981b009240e6bba9281267c640619fb6aafa8913ed8383f07e4434d571",
+  "output_hash": "e9f972761129882760e77e7dad80d7ae6a5e114c4e01737437986aeef87ddd13",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

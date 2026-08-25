@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "宏观政策三连发（政治局促消费、LPR下调、社零增长）直接利好白酒板块估值；行业板块10-22强势拉升、ETF净申购显示资金积极布局；外资逆势加仓释放积极信号。尽管存在经销商降价、融资净卖出等短期压力，但市场处于上涨趋势、多头排列，且历史记忆显示在上涨趋势+量能正常环境下预测涨有成功案例（2024-04-24），而10-22在相似环境下预测跌失败。综合政策面、资金面和技术面，当日更可能延续上涨。"
+  },
+  "input_hash": "4711646db1f9afb1c899cf18c059c9e53227922284e19c6c79a9e0f5f01600de",
+  "output_hash": "245712468521c53d040e2aefab932c5fbf39c403eb4caac83c5bced02f8b3f57",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场处于上涨趋势、多头排列，且5日涨幅为正，技术面偏多。新闻方面，提高分红率、北向资金持续流入、消费板块回暖等正面信号占主导，虽存在资金分化与个别减持利空，但整体利好支撑较强。记忆显示类似上涨趋势环境下曾预测正确，且当前信息面积极因素多于消极因素，故判断当日上涨。"
+  },
+  "input_hash": "999bd3a823a9eb91197d8766db5de6ad98e165fa88f2621796e9aaa7d760e19f",
+  "output_hash": "2639a1f3ee82332aca1b3ab8719e2f36f273f21123f81742b72805698359787c",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 3473,
+  "completion_tokens": 100,
+  "latency_seconds": 10.923282400006428,
+  "cost_cny": 0.0018365
+}

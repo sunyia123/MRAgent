@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场状态为下跌趋势、高波动、缩量、空头排列，但5日涨跌幅为正（+2.60%），显示短期反弹动能。可见信息中，氧化铝价格持续上涨、有色金属价格整体上升、融资客由减仓转加仓、分析师公开看好、社保基金买入资源股、券商给予增持评级，均构成对铝业板块的积极催化。宏观政策密集出台（REITs、碳排放双控）和业绩预喜也提供支撑。尽管历史记忆显示在类似下跌趋势中预测涨曾失败，但当前短期动量为正且行业利好明确，与记忆中的纯下跌环境不同，故判断当日上涨。"
+  },
+  "input_hash": "494b77176c8134369fc9adec81e6e8d4fd7837e906f1963b534bc79df59b73aa",
+  "output_hash": "b494fad92b6645dd307fcae22777326a6b82ba74971568df8862fcf64d585aa0",
+  "cached": true,
+  "request_count": 0,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "latency_seconds": 0.0,
+  "cost_cny": 0.0
+}

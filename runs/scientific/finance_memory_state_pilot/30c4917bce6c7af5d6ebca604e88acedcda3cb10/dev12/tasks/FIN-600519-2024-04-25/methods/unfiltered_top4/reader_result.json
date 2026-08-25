@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场处于上涨趋势、多头排列，5日涨幅为正，技术面偏多。新闻面显示提高分红率、北向资金持续流入、消费板块回暖等积极信号，虽存在资金分歧和个别减持利空，但整体利好占优。记忆中最接近的案例为2024-04-24（上涨趋势、多头排列、量能正常）预测涨且实际涨，验证了该环境下看涨逻辑的有效性。综合判断当日上涨概率较大。"
+  },
+  "input_hash": "51c31f70f866e3fdfdf86536d9262613aa6060ccc617dda49230fabda1aafb6d",
+  "output_hash": "8dea6713e085f815f1cae8d258ffca1f557a3b0a8057d6c65c3caf906a15638e",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 3661,
+  "completion_tokens": 118,
+  "latency_seconds": 2.803874499979429,
+  "cost_cny": 0.0019485
+}

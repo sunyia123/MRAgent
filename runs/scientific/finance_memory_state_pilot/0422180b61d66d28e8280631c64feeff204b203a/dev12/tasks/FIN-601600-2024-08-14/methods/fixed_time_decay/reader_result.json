@@ -1,0 +1,14 @@
+{
+  "parsed": {
+    "prediction": "涨",
+    "rationale": "当前市场虽处下跌趋势、空头排列，但5日涨跌幅为正（+2.60%），显示短期反弹动能。可见信息中氧化铝价格持续上涨、有色金属价格整体上升、融资客由减仓转加仓、分析师公开看好、社保基金买入资源股、券商给予增持评级等均构成利好催化。历史记忆显示，在下跌趋势中若出现短期正向异动，空头排列可能被诱多陷阱利用，需警惕继续追空风险。综合基本面与资金面积极信号，倾向于当日上涨。"
+  },
+  "input_hash": "b33635392c0c2546a94c3d0b3668ec46a9bea04aa3de5aebf1866b66273e2567",
+  "output_hash": "95e3cc415c39a8b5f13bedd2aa43078dfea5586e29a9e7b9e1a6c4a2fe09ec45",
+  "cached": false,
+  "request_count": 1,
+  "prompt_tokens": 3850,
+  "completion_tokens": 134,
+  "latency_seconds": 7.974300600006245,
+  "cost_cny": 0.002059
+}
